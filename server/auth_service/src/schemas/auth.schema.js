@@ -43,3 +43,15 @@ export const resetPasswordSchema = Joi.object({
   token: Joi.string().required(),
   newPassword: Joi.string().min(6).required(),
 });
+
+// guest checkout
+export const guestCheckoutSchema = Joi.object({
+  name: Joi.string().min(2).max(50).required(),
+  email: Joi.string().email().required(),
+  address: Joi.object({
+    street: Joi.string().required(),
+    city: Joi.string().required(),
+    country: Joi.string().required(),
+    postalCode: Joi.string().required(),
+  }).required(),
+});

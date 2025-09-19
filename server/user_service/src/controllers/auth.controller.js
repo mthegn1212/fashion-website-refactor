@@ -4,8 +4,8 @@ import ApiError from "../utils/ApiError.js";
 
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, shippingAddress } = req.body;
-    const user = await userService.createUser(name, email, password, role, shippingAddress);
+    const { name, email, password, role, address } = req.body;
+    const user = await userService.createUser(name, email, password, role, address);
     res.status(201).json(new ApiResponse(201, "User created successfully", user));
   } catch (error) {
     next(error);

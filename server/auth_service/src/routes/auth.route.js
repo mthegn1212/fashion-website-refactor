@@ -8,7 +8,8 @@ import {
   logoutSchema,
   changePasswordSchema,
   forgotPasswordSchema,
-  resetPasswordSchema
+  resetPasswordSchema,
+  guestCheckoutSchema,
 } from "../schemas/auth.schema.js";
 
 const router = express.Router();
@@ -21,5 +22,8 @@ router.post("/logout", validate(logoutSchema), authController.logout);
 router.post("/change-password", validate(changePasswordSchema), authController.changePassword);
 router.post("/forgot-password", validate(forgotPasswordSchema), authController.forgotPassword);
 router.post("/reset-password", validate(resetPasswordSchema), authController.resetPassword);
+
+// Guest checkout route
+router.post("/guest-checkout", validate(guestCheckoutSchema), authController.guestCheckout);
 
 export default router;

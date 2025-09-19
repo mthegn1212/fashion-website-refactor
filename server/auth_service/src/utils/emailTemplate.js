@@ -31,3 +31,25 @@ export const otpTemplate = (otpCode) => {
     `
   };
 };
+
+export const accountCreatedTemplate = (email, password) => {
+  return {
+    subject: "Your New Account Details",
+    html: `
+      <div style="font-family: Arial, sans-serif; line-height:1.6">
+        <h2>Welcome to Our Shop!</h2>
+        <p>We have created an account for you during checkout.</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Password:</strong> ${password}</p>
+        <p>Please log in and change your password after your first login.</p>
+        <br/>
+        <a href="${process.env.FRONTEND_URL || "http://localhost:3000/login"}" 
+           style="display:inline-block;padding:10px 20px;background:#28a745;color:#fff;text-decoration:none;border-radius:5px;">
+          Login Now
+        </a>
+        <br/><br/>
+        <small>For your security, we recommend updating your password immediately.</small>
+      </div>
+    `
+  };
+};
