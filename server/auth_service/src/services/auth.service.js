@@ -67,14 +67,8 @@ export const registerOrAttachGuest = async (name, email, address) => {
 
     // nếu có rawPassword (guest) → gửi mail
     if (rawPassword) {
-      await sendEmail(
-        user.email,
-        "Your new account details",
-        `<p>We created an account for you!</p>
-         <p>Email: ${user.email}</p>
-         <p>Password: ${rawPassword}</p>
-         <p>Please login and change your password.</p>`
-      );
+      const mail = accountCreatedTemplate(user.email, rawPassword);
+      await sendEmail(user.email, mail.subject, mail.html);
     }
 
     // tạo tokens như bình thường
