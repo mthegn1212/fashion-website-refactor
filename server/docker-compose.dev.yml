@@ -12,7 +12,17 @@ services:
       - mongo_data:/data/db
       - ./init-mongo:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD", "mongosh", "--username", "root", "--password", "Thang123", "--eval", "db.adminCommand('ping')"]
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--username",
+          "root",
+          "--password",
+          "Thang123",
+          "--eval",
+          "db.adminCommand('ping')",
+        ]
       interval: 30s
       timeout: 10s
       retries: 5

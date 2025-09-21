@@ -6,6 +6,8 @@ import axios from "axios";
 import { toast } from "react-toastify";
 const Register = () => {
   const [userName, setUserName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gender, setGender] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -38,9 +40,9 @@ const Register = () => {
   };
 
   return (
-    <div>
+    <div className=" m-5  sm:m-10 border border-gray-200">
       <div
-        className=" h-screen flex flex-col items-center justify-center bg-gray-100"
+        className=" py-10 flex flex-col items-center justify-center bg-gray-100"
         style={{ backgroundImage: `url(${assets.about_img})` }}
       >
         <div
@@ -49,171 +51,140 @@ const Register = () => {
           flex flex-col
           bg-white
           shadow-md
-          px-4
-          sm:px-6
-          md:px-8
-          lg:px-10
+          px-6
           py-8
           rounded-3xl
         "
         >
-          <div className="font-medium self-center text-xl sm:text-3xl text-gray-800">
-            Join us Now
+          <div className="font-medium self-center text-2xl text-gray-800">
+            Tạo tài khoản
           </div>
-          <div className="mt-4 self-center text-xl sm:text-sm text-gray-800">
-            Enter your credentials to get access account
+          <div className="mt-2 self-center text-md text-gray-600">
+            Quý khách vui lòng nhập thông tin để đăng ký
           </div>
 
-          <div className="mt-10">
-            <form onSubmit={handleSubmit}>
-              <div className="flex flex-col mb-5">
+          <div className="mt-8">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmit({ userName, phone, gender, email, password });
+              }}
+            >
+              {/* Họ và tên */}
+              <div className="flex flex-col mb-4">
                 <label
                   htmlFor="username"
-                  className="mb-1 text-xs tracking-wide text-gray-600"
+                  className="mb-1  tracking-wide text-gray-600"
                 >
-                  Name:
+                  Họ và tên:
                 </label>
-                <div className="relative">
-                  <div
-                    className="
-                    inline-flex
-                    items-center
-                    justify-center
-                    absolute
-                    left-0
-                    top-0
-                    h-full
-                    w-10
-                    text-gray-400
-                  "
-                  >
-                    {/* <i className="fas fa-user text-blue-500"></i> */}
-                  </div>
-
-                  <input
-                    id="username"
-                    type="text"
-                    name="userName"
-                    className="
-                    text-sm
-                    placeholder-gray-500
-                    pl-10
-                    pr-4
-                    rounded-2xl
-                    border border-gray-400
-                    w-full
-                    py-2
-                    focus:outline-none focus:border-blue-400
-                  "
-                    placeholder="Enter your name"
-                    value={userName}
-                    required
-                    onChange={(e) => setUserName(e.target.value)}
-                  />
-                </div>
+                <input
+                  id="username"
+                  type="text"
+                  className=" pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
+                  placeholder="Nhập họ và tên"
+                  value={userName}
+                  required
+                  onChange={(e) => setUserName(e.target.value)}
+                />
               </div>
-              <div className="flex flex-col mb-5">
+
+              {/* Số điện thoại */}
+              <div className="flex flex-col mb-4">
+                <label
+                  htmlFor="phone"
+                  className="mb-1  tracking-wide text-gray-600"
+                >
+                  Số điện thoại:
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  className="text-sm pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
+                  placeholder="Nhập số điện thoại"
+                  value={phone}
+                  required
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
+
+              {/* Giới tính */}
+              <div className="flex flex-col mb-4">
+                <label
+                  htmlFor="gender"
+                  className="mb-1 tracking-wide text-gray-600"
+                >
+                  Giới tính:
+                </label>
+                <select
+                  id="gender"
+                  className="text-sm pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
+                  value={gender}
+                  required
+                  onChange={(e) => setGender(e.target.value)}
+                >
+                  <option value="">-- Chọn giới tính --</option>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                  <option value="other">Khác</option>
+                </select>
+              </div>
+
+              {/* Email */}
+              <div className="flex flex-col mb-4">
                 <label
                   htmlFor="email"
-                  className="mb-1 text-xs tracking-wide text-gray-600"
+                  className="mb-1  tracking-wide text-gray-600"
                 >
-                  E-Mail Address:
+                  Email:
                 </label>
-                <div className="relative">
-                  <div
-                    required
-                    className="
-                    inline-flex
-                    items-center
-                    justify-center
-                    absolute
-                    left-0
-                    top-0
-                    h-full
-                    w-10
-                    text-gray-400
-                  "
-                  >
-                    {/* <i className="fas fa-at text-blue-500"></i> */}
-                  </div>
-
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    className="
-                    text-sm
-                    placeholder-gray-500
-                    pl-10
-                    pr-4
-                    rounded-2xl
-                    border border-gray-400
-                    w-full
-                    py-2
-                    focus:outline-none focus:border-blue-400
-                  "
-                    placeholder="Enter your email"
-                    value={email}
-                    required
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
+                <input
+                  id="email"
+                  type="email"
+                  className=" pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
+                  placeholder="Nhập email"
+                  value={email}
+                  required
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
+
+              {/* Mật khẩu */}
               <div className="flex flex-col mb-6">
                 <label
                   htmlFor="password"
-                  className="mb-1 text-xs sm:text-sm tracking-wide text-gray-600"
+                  className="mb-1 tracking-wide text-gray-600"
                 >
-                  Password:
+                  Mật khẩu:
                 </label>
-                <div className="relative">
-                  <div
-                    className="
-                    inline-flex
-                    items-center
-                    justify-center
-                    absolute
-                    left-0
-                    top-0
-                    h-full
-                    w-10
-                    text-gray-400
-                  "
-                  ></div>
-
-                  <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    className="
-                    text-sm
-                    placeholder-gray-500
-                    pl-10
-                    pr-4
-                    rounded-2xl
-                    border border-gray-400
-                    w-full
-                    py-2
-                    focus:outline-none focus:border-blue-400
-                  "
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
+                <input
+                  id="password"
+                  type="password"
+                  className="pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
+                  placeholder="Nhập mật khẩu"
+                  value={password}
+                  required
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </div>
 
-              <div className="flex w-full">
-                <button
-                  type="submit"
-                  className="
+              {/* Điều khoản */}
+              <div className=" text-gray-600 mb-3">
+                Khi nhấn "Đăng ký", bạn đồng ý với{" "}
+                <span className="text-blue-500 cursor-pointer">
+                  điều khoản dịch vụ
+                </span>{" "}
+                của chúng tôi.
+              </div>
+
+              {/* Nút đăng ký */}
+              <button
+                type="submit"
+                className="
                   flex
-                  mt-2
                   items-center
                   justify-center
-                  focus:outline-none
                   text-white text-sm
-                  sm:text-base
                   bg-blue-500
                   hover:bg-blue-600
                   rounded-2xl
@@ -223,34 +194,20 @@ const Register = () => {
                   duration-150
                   ease-in
                 "
-                >
-                  <span className="mr-2 uppercase">Sign Up</span>
-                  <span></span>
-                </button>
-              </div>
+              >
+                <span className="uppercase">Đăng ký</span>
+              </button>
             </form>
           </div>
+
+          {/* Link login */}
           <div className="flex justify-center items-center mt-6">
-            <div
-              // target="_blank"
-              className="
-            inline-flex
-            items-center
-            text-gray-700
-            font-medium
-            text-xs text-center
-          "
-            >
-              <span className="ml-2">
-                You have an account?
-                <Link
-                  to={"/login"}
-                  className="text-xs ml-2 text-blue-500 font-semibold"
-                >
-                  Login here
-                </Link>
-              </span>
-            </div>
+            <span className="text-gray-700 ">
+              Đã có tài khoản?
+              <Link to={"/login"} className=" ml-2 text-blue-500 font-semibold">
+                Đăng nhập tại đây
+              </Link>
+            </span>
           </div>
         </div>
       </div>

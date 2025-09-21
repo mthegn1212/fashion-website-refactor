@@ -7,7 +7,7 @@ const FooterContact = () => {
     <>
       <div>
         <div className="flex flex-row items-center gap-2 mb-5">
-          <div class="rounded-full border overflow-hidden max-w-10">
+          <div className="rounded-full border overflow-hidden max-w-10">
             <img className="" src={assets.logo} alt="" />
           </div>
           <p className="prata-regular text-2xl">FIT ME</p>
@@ -25,7 +25,7 @@ const FooterContact = () => {
           </div>
           <div className="flex flex-row items-center gap-3">
             <MdOutlineMail />
-            <span>support@example.com</span>
+            <span>Minhtuit@gmail.com</span>
           </div>
           <div className="flex flex-row items-center gap-3">
             <FaPhoneFlip />

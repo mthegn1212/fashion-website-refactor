@@ -1,38 +1,90 @@
-import React from "react";
-import Title from "../component/Title";
-import { assets } from "../assets/assets";
+import { toast } from "react-toastify";
 const Contact = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    toast.success("Gửi liên hệ thành công!");
+  };
   return (
-    <div>
-      <div className="text-center border-t text-2xl pt-10">
-        <Title text1={"CONTACT"} text2={"US"}></Title>
-      </div>
-      <div className="my-10 flex flex-col justify-center md:flex-row gap-10 md-28">
-        <img
-          className="w-full md:max-w-[450px]"
-          src={assets.contact_img}
-          alt=""
-        />
-        <div className="flex flex-col justify-center items-start gap-6">
-          <p className="font-semibold text-xl text-gray-700">Our Store</p>
-          <p className="text-sm font-semibold text-gray-800">
-            Ho chi Minh <br /> 186 Street 7 orive
-          </p>
-          <p className=" text-sm font-semibold text-gray-800">
-            Tell: (84)032125115 <br /> Email: Addmin Fover@gmail.com
-          </p>
-          <p className=" text-sm font-semibold text-gray-600">
-            Carcreers at Forever
-          </p>
-          <p className=" text-sm font-semibold text-gray-700">
-            Learn more about our teams and job openings
-          </p>
-          <button className="hover:bg-amber-400 bg-gray-900 text-white py-2 px-4 rounded-md">
-            Explore job
-          </button>
+    <>
+      <div>
+        <div className="flex flex-col justify-center lg:flex-row gap-5 p-20">
+          <div className="flex gap-2 w-3/4  flex-col lg:w-1/3">
+            <h1 className="mb-3 text-xl">THÔNG TIN LIÊN HỆ</h1>
+
+            <div className="font-bold">Địa chỉ:</div>
+            <strong>Khu vực HCM</strong>
+            <a href="#" rel="nofollow" target="_blank">
+              CH Quận Tân Bình: 81 Nguyễn Minh Hoàng, P.12, Q. Tân Bình, TP.HCM
+            </a>
+            <a href="#" rel="nofollow" target="_blank">
+              CH Quận 7: 160 Lâm Văn Bền, P. Tân Quy, Q.7, TP. HCM
+            </a>
+
+            <div className="font-bold">Giờ mở cửa:</div>
+            <p>⏰ Thứ 2 - Chủ Nhật: 7:30 - 18:00</p>
+
+            <div className="font-bold">
+              Số điện thoại:{" "}
+              <a className="link" title="0865399080" href="">
+                0865399080
+              </a>
+            </div>
+
+            <div className="font-bold">
+              Email:{" "}
+              <a title="emial.vn " className="link" href="mailto:email.vn ">
+                info@green.vn
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-col w-3/4 lg:w-1/3 ">
+            <h1 className="mb-3 text-xl">LIÊN HỆ VỚI CHÚNG TÔI</h1>
+            <form
+              onSubmit={handleSubmit}
+              className="flex my-5 py-10 flex-col space-y-4 border p-5 rounded-2xl"
+            >
+              <input
+                placeholder="Họ tên*"
+                type="text"
+                className="border p-2 rounded-xl"
+                required=""
+              />
+
+              <input
+                placeholder="Email*"
+                type="email"
+                required=""
+                className="border p-2 rounded-xl"
+              />
+
+              <input
+                placeholder="Số điện thoại*"
+                type="number"
+                className="border p-2 rounded-xl"
+                required=""
+              />
+
+              <label htmlFor="comment">Nội dung</label>
+              <textarea
+                placeholder="Nhập nội dung*"
+                id="comment"
+                className="border p-2 rounded-xl"
+                rows="5"
+                required=""
+              ></textarea>
+
+              <button
+                type="submit"
+                className=" border p-2 rounded-xl bg-amber-300"
+              >
+                Gửi liên hệ của bạn
+              </button>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

@@ -38,46 +38,71 @@ const Login = () => {
     }
   };
   return (
-    <div>
-      <div className="h-screen flex">
-        <div
-          className="hidden lg:flex w-full h-auto lg:w-1/2 justify-around items-center bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${assets.about_img})` }}
-        >
+    <div className="min-h-screen bg-gradient-to-br border m-20">
+      <div className="min-h-screen flex">
+        {/* Left Side - Hero Section */}
+        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
           <div
-            className=" 
-                  bg-black 
-                  opacity-20 
-                  inset-0 
-                  z-0"
-          ></div>
-          <div className="w-full mx-auto px-20 flex-col items-center space-y-6">
-            <h1 className="text-white font-bold text-4xl font-sans">
-              Simple App
-            </h1>
-            <p className="text-white mt-1">The simplest app to use</p>
-            <div className="flex justify-center lg:justify-start mt-6">
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url(${assets.about_img})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/80 via-purple-900/70 to-pink-900/60" />
+
+          <div className="relative z-10 flex flex-col justify-center items-center text-center px-12 py-20">
+            <div className="mb-8 transform hover:scale-105 transition-transform duration-500">
+              <h1 className="text-6xl font-bold text-white mb-4 tracking-wide">
+                FIT ME
+              </h1>
+              <div className="w-20 h-1 bg-gradient-to-r from-pink-400 to-purple-400 mx-auto rounded-full"></div>
+            </div>
+
+            <p className="text-xl text-gray-200 mb-8 leading-relaxed max-w-md">
+              Discover your perfect style with our premium fashion collection
+            </p>
+
+            <div className="space-y-4">
+              <p className="text-lg text-purple-200 font-medium">
+                ✨ Reputation and Quality ✨
+              </p>
               <Link
                 to={"/"}
-                className="hover:bg-indigo-700 hover:text-white hover:-translate-y-1 transition-all duration-500 bg-white text-indigo-800 mt-4 px-4 py-2 rounded-2xl font-bold mb-2"
+                className="inline-flex items-center px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-full hover:from-pink-600 hover:to-purple-700 transform hover:scale-105 hover:-translate-y-1 transition-all duration-300 shadow-lg hover:shadow-xl"
               >
-                Get Started
+                <span>Get Started</span>
+                <svg
+                  className="ml-2 w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M13 7l5 5-5 5M6 12h12"
+                  />
+                </svg>
               </Link>
             </div>
           </div>
         </div>
-        <div className="flex w-full lg:w-1/2 justify-center items-center bg-white space-y-8">
-          <div className="w-full px-8 md:px-32 lg:px-20">
+
+        {/* Right Side - Login Form */}
+        <div className="w-full lg:w-1/2 flex justify-center items-center p-8">
+          <div className="w-full max-w-md">
             <form
               onSubmit={handleSubmit}
-              className="bg-white rounded-md shadow-2xl p-5"
+              className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/20 hover:shadow-3xl transition-all duration-500"
             >
-              <h1 className="text-gray-800 font-bold text-2xl mb-1">
-                Hello Again!
-              </h1>
-              <p className="text-sm font-normal text-gray-600 mb-8">
-                Welcome Back
-              </p>
+              <div className="text-center mb-8">
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
+                  Hello Again!
+                </h1>
+                <p className="text-gray-600 text-lg">
+                  Welcome back to your fashion journey
+                </p>
+                <div className="w-16 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto mt-3 rounded-full"></div>
+              </div>
               <div className="flex items-center border-2 mb-8 py-2 px-3 rounded-2xl">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

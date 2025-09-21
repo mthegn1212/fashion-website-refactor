@@ -16,7 +16,7 @@ const Feature = () => {
     setCartItems,
     navigate,
   } = useContext(ShopContext);
-  const token = "sss";
+  const token = "";
   const logout = () => {
     print("hello");
   };

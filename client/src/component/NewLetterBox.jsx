@@ -1,37 +1,38 @@
-import React from "react";
-
-const NewLetterBox = () => {
+const NewsletterBox = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
+    // TODO: Gửi dữ liệu email đến API hoặc service
   };
+
   return (
-    <div className="text-center">
-      <p className="text-2xl font-semibold ">Subscribe now and get 20% off</p>
-      <p className="text-sm text-gray-500">
-        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Numquam
-        perspiciatis officiis culpa temporibus iste at ipsam minus dolor
-        eligendi vero, ut esse est repellendus possimus ipsa et minima
-        dignissimos rem.
+    <div className="text-center max-w-2xl mx-auto px-4 my-20">
+      <p className="text-2xl font-bold text-gray-800">
+        Đăng ký nhận bản tin và giảm ngay 20%
       </p>
+      <p className="mt-2 text-sm text-gray-500">
+        Nhập email của bạn để nhận các ưu đãi đặc biệt, tin tức sản phẩm mới và
+        khuyến mãi hấp dẫn từ chúng tôi.
+      </p>
+
       <form
         onSubmit={handleSubmit}
-        className="w-full sm:w-1/2 flex items-center gap-3 mx-auto my-6 border pl-3"
+        className="w-full sm:w-3/4 flex items-center gap-3 mx-auto mt-6 border rounded-lg pl-3 overflow-hidden"
       >
         <input
-          className="w-full sm:flex-1 outline-none"
-          type="text"
-          placeholder="Enter your email"
+          className="w-full sm:flex-1 outline-none py-2 text-sm"
+          type="email"
+          placeholder="Nhập email của bạn"
           required
         />
         <button
           type="submit"
-          className="w-full sm:w-auto sm:flex-initial bg-black text-white p-2"
+          className="bg-black text-white px-4 py-2 text-sm font-medium hover:bg-gray-800 transition"
         >
-          Subscribe
+          Đăng ký
         </button>
       </form>
     </div>
   );
 };
 
-export default NewLetterBox;
+export default NewsletterBox;
