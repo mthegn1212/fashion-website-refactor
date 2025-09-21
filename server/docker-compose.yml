@@ -1,105 +1,86 @@
 services:
-  mongo:
+  # auth_service:
+  #   build:
+  #     context: ./auth_service
+  #     dockerfile: Dockerfile
+  #   container_name: fas_auth_service
+  #   restart: always
+  #   env_file:
+  #     - ./auth_service/.env
+  #   depends_on:
+  #     mongo:
+  #       condition: service_healthy
+  #   ports:
+  #     - "8001:8001"
+  #   volumes:
+  #     - ./auth_service/src:/app/src
+  #     - /app/node_modules
+  #   command: npm start
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 60s
+
+  # user service
+  user-mongo:
     image: mongo:6.0
-    container_name: mongo_db
+    container_name: fas_user_mongo
     restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: Thang123
     ports:
-      - "27017:27017"
+      - "27018:27017"
     volumes:
-      - mongo_data:/data/db
-      - ./init-mongo:/docker-entrypoint-initdb.d
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "mongosh",
-          "--username",
-          "root",
-          "--password",
-          "Thang123",
-          "--eval",
-          "db.adminCommand('ping')",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-
-  auth_service:
-    build:
-      context: ./auth_service
-      dockerfile: Dockerfile
-    container_name: auth_service
-    restart: always
-    env_file:
-      - ./auth_service/.env
-    depends_on:
-      mongo:
-        condition: service_healthy
-    ports:
-      - "8001:8001"
-    volumes:
-      - ./auth_service/src:/app/src
-      - /app/node_modules
-    command: npm start
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-
+      - ./data/user_mongo:/data/db
+        # MONGODB_URI="mongodb+srv://Thang:aE4LFV7mVmNu9f1e@cluster0.oneopfs.mongodb.net/"
+  #
   user_service:
     build:
       context: ./user_service
       dockerfile: Dockerfile
-    container_name: user_service
+    container_name: fas_user_service
     restart: always
     env_file:
       - ./user_service/.env
     depends_on:
-      mongo:
-        condition: service_healthy
+      - user-mongo
     ports:
-      - "8002:8002"
+      - "8003:8000"
     volumes:
       - ./user_service/src:/app/src
       - /app/node_modules
     command: npm start
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 60s
 
-  api_gateway:
-    build:
-      context: ./api_gateway
-      dockerfile: Dockerfile
-    container_name: api_gateway
-    restart: always
-    env_file:
-      - ./api_gateway/.env
-    depends_on:
-      auth_service:
-        condition: service_healthy
-      user_service:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./api_gateway/src:/app/src
-      - /app/node_modules
-    command: npm start
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-
-volumes:
-  mongo_data:
+  # api_gateway:
+  #   build:
+  #     context: ./api_gateway
+  #     dockerfile: Dockerfile
+  #   container_name: fas_gateway
+  #   restart: always
+  #   env_file:
+  #     - ./api_gateway/.env
+  #   depends_on:
+  #     auth_service:
+  #       condition: service_healthy
+  #     user_service:
+  #       condition: service_healthy
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./api_gateway/src:/app/src
+  #     - /app/node_modules
+  #   command: npm start
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 60s
+# volumes:
+# mongo_data:
