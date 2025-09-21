@@ -1,24 +1,46 @@
 import User from "../models/user.model.js";
+import Address from "../models/address.model.js";
 import Wishlist from "../models/wishlist.model.js";
 import ApiError from "../utils/ApiError.js";
 import bcrypt from "bcrypt";
 
 // ---------- AUTH LOGIC ----------
-export const createUser = async (name, email, password, role, shippingAddress) => {
+function generateRandomPassword(length = 12) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+  let password = "";
+  for (let i = 0; i < length; i++) {
+    password += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return password;
+}
+
+export const createUser = async (name, email, password, role = "customer", address) => {
   const existing = await User.findOne({ email });
   if (existing) {
     throw new ApiError(400, "Email already exists");
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  // nếu không có password (guest checkout) → generate random
+  const rawPassword = password || generateRandomPassword();
+  const hashedPassword = await bcrypt.hash(rawPassword, 10);
+
   const user = await User.create({
     name,
     email,
     password: hashedPassword,
     role,
-    shippingAddress,
   });
-  return user;
+
+  if (address) {
+    await Address.create({
+      user_id: user._id,
+      ...address,
+      isDefault: true,
+    });
+  }
+
+  // trả về rawPassword nếu là guest → gửi email cho user
+  return { user, rawPassword: password ? null : rawPassword };
 };
 
 export const validateUser = async (email, password) => {
@@ -62,4 +84,35 @@ export const removeFromWishlist = async (userId, productId) => {
 
 export const getWishlist = async (userId) => {
   return await Wishlist.find({ user_id: userId }).populate("product_id");
+};
+
+// ---------- ADDRESS LOGIC ----------
+export const addAddress = async (userId, addressData) => {
+  if (addressData.isDefault) {
+    await Address.updateMany({ user_id: userId }, { isDefault: false });
+  }
+  return await Address.create({ user_id: userId, ...addressData });
+};
+
+export const getAddresses = async (userId) => {
+  return await Address.find({ user_id: userId });
+};
+
+export const updateAddress = async (addressId, addressData) => {
+  if (addressData.isDefault) {
+    const address = await Address.findById(addressId);
+    if (address) {
+      await Address.updateMany({ user_id: address.user_id }, { isDefault: false });
+    }
+  }
+  return await Address.findByIdAndUpdate(addressId, addressData, { new: true });
+};
+
+export const deleteAddress = async (addressId) => {
+  return await Address.findByIdAndDelete(addressId);
+};
+
+export const setDefaultAddress = async (userId, addressId) => {
+  await Address.updateMany({ user_id: userId }, { isDefault: false });
+  return await Address.findByIdAndUpdate(addressId, { isDefault: true }, { new: true });
 };

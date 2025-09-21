@@ -53,3 +53,10 @@ export const resetPassword = async (req, res) => {
   const result = await authService.resetPassword(email, token, newPassword);
   res.status(result.status).json(result);
 };
+
+// Guest checkout
+export const guestCheckout = async (req, res) => {
+  const { name, email, address } = req.body;
+  const result = await authService.registerOrAttachGuest(name, email, address);
+  res.status(result.status).json(result);
+};

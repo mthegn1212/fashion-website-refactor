@@ -50,6 +50,60 @@ export const registerAuthToken = async (name, email, password, role, shippingAdd
   });
 };
 
+// guest checkout call
+// User Service (hàm gọi qua user_service để create user) trả 400 "Email already exists" nếu email tồn tại.
+// Auth Service bắt lỗi, convert thành 409 Conflict với message "Please login to continue".
+// FE hiển thị popup: "Email đã tồn tại, vui lòng đăng nhập để tiếp tục."
+export const registerOrAttachGuest = async (name, email, address) => {
+  try {
+    const response = await axios.post(`${USER_SERVICE_URL}/users`, {
+      name,
+      email,
+      role: "customer",
+      address,
+    });
+
+    const { user, rawPassword } = response.data;
+
+    // nếu có rawPassword (guest) → gửi mail
+    if (rawPassword) {
+      const mail = accountCreatedTemplate(user.email, rawPassword);
+      await sendEmail(user.email, mail.subject, mail.html);
+    }
+
+    // tạo tokens như bình thường
+    const accessToken = jwt.sign(
+      { userId: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "15m" }
+    );
+
+    const token = jwt.sign(
+      { userId: user.id },
+      process.env.JWT_REFRESH_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    await AuthToken.create({
+      user_id: user.id,
+      token,
+      type: "refresh",
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+
+    return new ApiResponse(201, "Guest user created successfully", {
+      accessToken,
+      token,
+      user: { id: user.id, email: user.email, role: user.role },
+    });
+  } catch (err) {
+    if (err.response?.status === 409) {
+      throw new ApiError(409, "Email already exists", "Please login to continue");
+    }
+    throw err;
+  }
+};
+
 // Login user
 export const login = async (email, password) => {
   const response = await axios.post(`${USER_SERVICE_URL}/users/validate`, {
