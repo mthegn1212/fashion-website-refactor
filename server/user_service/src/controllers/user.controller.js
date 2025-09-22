@@ -23,7 +23,7 @@ const userController = {
     }
   },
 
-  // ================= WISHLIST =================
+  // ================= CART =================
   addCart: async (req, res, next) => {
     try {
       const { product_id, quantity } = req.body;
