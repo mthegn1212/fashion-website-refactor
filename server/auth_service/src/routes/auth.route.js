@@ -1,5 +1,5 @@
 import express from "express"
-import * as authController from "../controllers/auth.controller.js";
+import authController from "../controllers/auth.controller.js";
 import validate from "../middlewares/validate.middleware.js";
 import {
   registerSchema,

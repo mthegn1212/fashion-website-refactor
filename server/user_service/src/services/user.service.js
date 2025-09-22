@@ -1,6 +1,6 @@
 import User from "../models/user.model.js";
 import Address from "../models/address.model.js";
-import Wishlist from "../models/wishlist.model.js";
+import Cart from "../models/cart.model.js";
 import ApiError from "../utils/ApiError.js";
 import bcrypt from "bcrypt";
 
@@ -14,7 +14,7 @@ function generateRandomPassword(length = 12) {
   return password;
 }
 
-export const createUser = async (name, email, password, role = "customer", address) => {
+const createUser = async (name, email, password, role = "customer", address) => {
   const existing = await User.findOne({ email });
   if (existing) {
     throw new ApiError(400, "Email already exists");
@@ -43,7 +43,7 @@ export const createUser = async (name, email, password, role = "customer", addre
   return { user, rawPassword: password ? null : rawPassword };
 };
 
-export const validateUser = async (email, password) => {
+const validateUser = async (email, password) => {
   const user = await User.findOne({ email });
   if (!user) return null;
 
@@ -51,54 +51,75 @@ export const validateUser = async (email, password) => {
   return isMatch ? user : null;
 };
 
-export const getUserById = async (id) => {
+const getUserById = async (id) => {
   return await User.findById(id);
 };
 
-export const getUserByEmail = async (email) => {
+const getUserByEmail = async (email) => {
   return await User.findOne({ email });
 };
 
-export const updatePassword = async (id, newPassword) => {
+const updatePassword = async (id, newPassword) => {
   const hashedPassword = await bcrypt.hash(newPassword, 10);
   return await User.findByIdAndUpdate(id, { password: hashedPassword });
 };
 
 // ---------- USER LOGIC ----------
-export const getAllUsers = async () => {
+const getAllUsers = async () => {
   return await User.find();
 };
 
-export const updateRole = async (id, role) => {
+const updateRole = async (id, role) => {
   return await User.findByIdAndUpdate(id, { role }, { new: true });
 };
 
-// ---------- WISHLIST ----------
-export const addToWishlist = async (userId, productId) => {
-  return await Wishlist.create({ user_id: userId, product_id: productId });
+// ---------- CART ----------
+const addToCart = async (userId, productId, quantity = 1) => {
+  const existing = await Cart.findOne({ user_id: userId, product_id: productId });
+  if (existing) {
+    existing.quantity += quantity;
+    return await existing.save();
+  }
+  return await Cart.create({ user_id: userId, product_id: productId, quantity });
 };
 
-export const removeFromWishlist = async (userId, productId) => {
-  return await Wishlist.findOneAndDelete({ user_id: userId, product_id: productId });
+const updateCart = async (userId, productId, quantity) => {
+  return await Cart.findOneAndUpdate(
+    { user_id: userId, product_id: productId },
+    { $set: { quantity } },
+    { new: true }
+  );
 };
 
-export const getWishlist = async (userId) => {
-  return await Wishlist.find({ user_id: userId }).populate("product_id");
+const removeFromCart = async (userId, productId) => {
+  return await Cart.findOneAndDelete({ user_id: userId, product_id: productId });
+};
+
+const getCart = async (userId) => {
+  return await Cart.find({ user_id: userId }).populate("product_id");
+};
+
+const getCartCount = async (userId) => {
+  const result = await Cart.aggregate([
+    { $match: { user_id: new mongoose.Types.ObjectId(userId) } },
+    { $group: { _id: null, total: { $sum: "$quantity" } } },
+  ]);
+  return result[0]?.total || 0;
 };
 
 // ---------- ADDRESS LOGIC ----------
-export const addAddress = async (userId, addressData) => {
+const addAddress = async (userId, addressData) => {
   if (addressData.isDefault) {
     await Address.updateMany({ user_id: userId }, { isDefault: false });
   }
   return await Address.create({ user_id: userId, ...addressData });
 };
 
-export const getAddresses = async (userId) => {
+const getAddresses = async (userId) => {
   return await Address.find({ user_id: userId });
 };
 
-export const updateAddress = async (addressId, addressData) => {
+const updateAddress = async (addressId, addressData) => {
   if (addressData.isDefault) {
     const address = await Address.findById(addressId);
     if (address) {
@@ -108,11 +129,31 @@ export const updateAddress = async (addressId, addressData) => {
   return await Address.findByIdAndUpdate(addressId, addressData, { new: true });
 };
 
-export const deleteAddress = async (addressId) => {
+const deleteAddress = async (addressId) => {
   return await Address.findByIdAndDelete(addressId);
 };
 
-export const setDefaultAddress = async (userId, addressId) => {
+const setDefaultAddress = async (userId, addressId) => {
   await Address.updateMany({ user_id: userId }, { isDefault: false });
   return await Address.findByIdAndUpdate(addressId, { isDefault: true }, { new: true });
 };
+
+export default {
+  createUser,
+  validateUser,
+  getUserById,
+  getUserByEmail,
+  updatePassword,
+  getAllUsers,
+  updateRole,
+  addToCart,
+  updateCart,
+  removeFromCart,
+  getCart,
+  getCartCount,
+  addAddress,
+  getAddresses,
+  updateAddress,
+  deleteAddress,
+  setDefaultAddress
+}
