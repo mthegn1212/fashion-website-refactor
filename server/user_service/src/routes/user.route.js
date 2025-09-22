@@ -7,7 +7,7 @@ import { updateRoleSchema } from "../schemas/user.schema.js";
 const router = express.Router();
 
 // User
-router.get("/getall", userController.getAll);
+router.get("/list/all", userController.getAll);
 router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
 
 // Cart

@@ -27,13 +27,13 @@ export const checkToken = (req, res, next) => {
   }
 };
 
-export const checkRole = (...roles) => {
+export const checkRole = (role) => {
   return (req, res, next) => {
     if (!req.user) {
       return next(new ApiError(401, "Unauthorized", "No user found in request"));
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (!role.includes(req.user.role)) {
       return next(new ApiError(403, "Forbidden", "You don't have permission"));
     }
 

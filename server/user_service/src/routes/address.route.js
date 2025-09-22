@@ -6,11 +6,10 @@ import { addressSchema, updateAddressSchema } from "../schemas/address.schema.js
 
 const router = express.Router();
 
-// Address
-router.post("/address", validate(addressSchema), userController.addAddress);
-router.get("/address", userController.getAddress);
-router.patch("/address/:addressId", validate(updateAddressSchema), userController.updateAddress);
-router.delete("/address/:addressId", userController.deleteAddress);
-router.patch("/address/:addressId/default", userController.setDefaultAddress);
+router.post("/", validate(addressSchema), userController.addAddress);
+router.get("/:userId/address", userController.getAddress);
+router.patch("/:addressId", validate(updateAddressSchema), userController.updateAddress);
+router.delete("/:addressId", userController.deleteAddress);
+router.patch("/:addressId/default", userController.setDefaultAddress);
 
 export default router;

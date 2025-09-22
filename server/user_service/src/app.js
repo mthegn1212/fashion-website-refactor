@@ -22,8 +22,8 @@ app.get("/health", (req, res) => {
 
 // mount routes
 app.use("/users", authRoutes);
-app.use("/users", userRoutes);
 app.use("/users", addressRoutes);
+app.use("/users", userRoutes);
 
 // global error handler
 app.use(errorHandler);
