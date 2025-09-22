@@ -1,29 +1,13 @@
 services:
-  # auth_service:
-  #   build:
-  #     context: ./auth_service
-  #     dockerfile: Dockerfile
-  #   container_name: fas_auth_service
-  #   restart: always
-  #   env_file:
-  #     - ./auth_service/.env
-  #   depends_on:
-  #     mongo:
-  #       condition: service_healthy
-  #   ports:
-  #     - "8001:8001"
-  #   volumes:
-  #     - ./auth_service/src:/app/src
-  #     - /app/node_modules
-  #   command: npm start
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 5
-  #     start_period: 60s
+  auth-mongo:
+    image: mongo:6.0
+    container_name: fas_auth_mongo
+    restart: always
+    ports:
+      - "27019:27017"
+    volumes:
+      - ./data/auth_mongo:/data/db
 
-  # user service
   user-mongo:
     image: mongo:6.0
     container_name: fas_user_mongo
@@ -32,8 +16,30 @@ services:
       - "27018:27017"
     volumes:
       - ./data/user_mongo:/data/db
-        # MONGODB_URI="mongodb+srv://Thang:aE4LFV7mVmNu9f1e@cluster0.oneopfs.mongodb.net/"
-  #
+
+  auth_service:
+    build:
+      context: ./auth_service
+      dockerfile: Dockerfile
+    container_name: fas_auth_service
+    restart: always
+    env_file:
+      - ./auth_service/.env
+    depends_on:
+      - auth-mongo
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./auth_service/src:/app/src
+      - /app/node_modules
+    command: npm start
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
   user_service:
     build:
       context: ./user_service
@@ -45,42 +51,40 @@ services:
     depends_on:
       - user-mongo
     ports:
-      - "8003:8000"
+      - "8002:8002"
     volumes:
       - ./user_service/src:/app/src
       - /app/node_modules
     command: npm start
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 60s
 
-  # api_gateway:
-  #   build:
-  #     context: ./api_gateway
-  #     dockerfile: Dockerfile
-  #   container_name: fas_gateway
-  #   restart: always
-  #   env_file:
-  #     - ./api_gateway/.env
-  #   depends_on:
-  #     auth_service:
-  #       condition: service_healthy
-  #     user_service:
-  #       condition: service_healthy
-  #   ports:
-  #     - "8000:8000"
-  #   volumes:
-  #     - ./api_gateway/src:/app/src
-  #     - /app/node_modules
-  #   command: npm start
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 5
-  #     start_period: 60s
-# volumes:
-# mongo_data:
+  api_gateway:
+    build:
+      context: ./api_gateway
+      dockerfile: Dockerfile
+    container_name: fas_gateway
+    restart: always
+    env_file:
+      - ./api_gateway/.env
+    depends_on:
+      auth_service:
+        condition: service_healthy
+      user_service:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api_gateway/src:/app/src
+      - /app/node_modules
+    command: npm start
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s

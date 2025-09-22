@@ -1,5 +1,5 @@
 // controllers/tag.controller.js
-import * as tagService from "../services/tag.service.js";
+import tagService from "../services/tag.service.js";
 
 const tagController = {
   createTag: async (req, res, next) => {

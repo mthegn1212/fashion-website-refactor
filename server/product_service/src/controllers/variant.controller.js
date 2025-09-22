@@ -1,5 +1,5 @@
 // controllers/variant.controller.js
-import * as variantService from "../services/variant.service.js";
+import variantService from "../services/variant.service.js";
 
 const variantController = {
   createVariant: async (req, res, next) => {

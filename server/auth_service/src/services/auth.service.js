@@ -7,7 +7,13 @@ import { sendEmail } from "../services/email.service.js";
 import ApiResponse from "../utils/Api.response.js";
 import ApiError from "../utils/ApiError.js";
 
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL || "http://localhost:8002";
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL || "http://fas_user_service:8002";
+
+// Helper: lấy user từ response (support cả {data: {...}} và {...})
+const extractUser = (response) => {
+  if (!response || !response.data) return null;
+  return response.data.data ?? response.data;
+};
 
 // Register a new auth token
 export const registerAuthToken = async (name, email, password, role, shippingAddress) => {
@@ -18,26 +24,27 @@ export const registerAuthToken = async (name, email, password, role, shippingAdd
     role,
     shippingAddress,
   });
-  const user = response.data; // { id, email, role }
+
+  const user = extractUser(response);
 
   if (!user) {
     throw new ApiError(400, "Registration Failed", "Could not create user");
   }
 
   const accessToken = jwt.sign(
-    { userId: user.id, role: user.role },
+    { userId: user._id, role: user.role },
     process.env.JWT_SECRET,
     { expiresIn: "15m" }
   );
 
   const token = jwt.sign(
-    { userId: user.id },
+    { userId: user._id },
     process.env.JWT_REFRESH_SECRET,
     { expiresIn: "7d" }
   );
 
   await AuthToken.create({
-    user_id: user.id,
+    user_id: user._id,
     token,
     type: "refresh",
     expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -46,24 +53,26 @@ export const registerAuthToken = async (name, email, password, role, shippingAdd
   return new ApiResponse(201, "User registered successfully", {
     accessToken,
     token,
-    user: { id: user.id, email: user.email, role: user.role },
+    user: { id: user._id, email: user.email, role: user.role },
   });
 };
 
-// guest checkout call
-// User Service (hàm gọi qua user_service để create user) trả 400 "Email already exists" nếu email tồn tại.
-// Auth Service bắt lỗi, convert thành 409 Conflict với message "Please login to continue".
-// FE hiển thị popup: "Email đã tồn tại, vui lòng đăng nhập để tiếp tục."
+// Guest checkout
 export const registerOrAttachGuest = async (name, email, address) => {
   try {
     const response = await axios.post(`${USER_SERVICE_URL}/users`, {
       name,
       email,
-      role: "customer",
+      role: "user",
       address,
     });
 
-    const { user, rawPassword } = response.data;
+    const payload = extractUser(response);
+    const { user, rawPassword } = payload;
+
+    if (!user) {
+      throw new ApiError(400, "Guest creation failed", "User object not returned");
+    }
 
     // nếu có rawPassword (guest) → gửi mail
     if (rawPassword) {
@@ -71,21 +80,20 @@ export const registerOrAttachGuest = async (name, email, address) => {
       await sendEmail(user.email, mail.subject, mail.html);
     }
 
-    // tạo tokens như bình thường
     const accessToken = jwt.sign(
-      { userId: user.id, role: user.role },
+      { userId: user._id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "15m" }
     );
 
     const token = jwt.sign(
-      { userId: user.id },
+      { userId: user._id },
       process.env.JWT_REFRESH_SECRET,
       { expiresIn: "7d" }
     );
 
     await AuthToken.create({
-      user_id: user.id,
+      user_id: user._id,
       token,
       type: "refresh",
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -94,7 +102,7 @@ export const registerOrAttachGuest = async (name, email, address) => {
     return new ApiResponse(201, "Guest user created successfully", {
       accessToken,
       token,
-      user: { id: user.id, email: user.email, role: user.role },
+      user: { id: user._id, email: user.email, role: user.role },
     });
   } catch (err) {
     if (err.response?.status === 409) {
@@ -110,26 +118,27 @@ export const login = async (email, password) => {
     email,
     password,
   });
-  const user = response.data;
+
+  const user = extractUser(response);
 
   if (!user) {
     throw new ApiError(401, "Login Failed", "Invalid email or password");
   }
 
   const accessToken = jwt.sign(
-    { userId: user.id, role: user.role },
+    { userId: user._id, role: user.role },
     process.env.JWT_SECRET,
     { expiresIn: "15m" }
   );
 
   const token = jwt.sign(
-    { userId: user.id },
+    { userId: user._id },
     process.env.JWT_REFRESH_SECRET,
     { expiresIn: "7d" }
   );
 
   await AuthToken.create({
-    user_id: user.id,
+    user_id: user._id,
     token,
     type: "refresh",
     expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
@@ -138,7 +147,7 @@ export const login = async (email, password) => {
   return new ApiResponse(200, "Login successful", {
     accessToken,
     token,
-    user: { id: user.id, email: user.email, role: user.role },
+    user: { id: user._id, email: user.email, role: user.role },
   });
 };
 
@@ -153,10 +162,14 @@ export const refreshAccessToken = async (oldtoken) => {
   }
 
   const response = await axios.get(`${USER_SERVICE_URL}/users/${userId}`);
-  const user = response.data;
+  const user = extractUser(response);
+
+  if (!user) {
+    throw new ApiError(404, "User Not Found", "User does not exist in User Service");
+  }
 
   const newAccessToken = jwt.sign(
-    { userId: user.id, role: user.role },
+    { userId: user._id, role: user.role },
     process.env.JWT_SECRET,
     { expiresIn: "15m" }
   );
@@ -185,6 +198,7 @@ export const logout = async (token) => {
 
 // Change password
 export const changePassword = async (userId, oldPassword, newPassword) => {
+  // validate old password
   await axios.post(`${USER_SERVICE_URL}/users/validate`, {
     userId,
     password: oldPassword,
@@ -200,7 +214,7 @@ export const changePassword = async (userId, oldPassword, newPassword) => {
 // Forgot password
 export const forgotPassword = async (email) => {
   const response = await axios.get(`${USER_SERVICE_URL}/users/by-email/${email}`);
-  const user = response.data;
+  const user = extractUser(response);
 
   if (!user) {
     throw new ApiError(404, "User Not Found", "No account found with that email");
@@ -209,7 +223,7 @@ export const forgotPassword = async (email) => {
   const resetToken = crypto.randomBytes(32).toString("hex");
 
   await AuthToken.create({
-    user_id: user.id,
+    user_id: user._id,
     token: resetToken,
     type: "forgot_password",
     expires_at: new Date(Date.now() + 10 * 60 * 1000),
@@ -226,10 +240,14 @@ export const forgotPassword = async (email) => {
 // Reset password
 export const resetPassword = async (email, token, newPassword) => {
   const response = await axios.get(`${USER_SERVICE_URL}/users/by-email/${email}`);
-  const user = response.data;
+  const user = extractUser(response);
+
+  if (!user) {
+    throw new ApiError(404, "User Not Found", "No account found with that email");
+  }
 
   const storedToken = await AuthToken.findOne({
-    user_id: user.id,
+    user_id: user._id,
     token,
     type: "forgot_password",
   });
@@ -238,7 +256,7 @@ export const resetPassword = async (email, token, newPassword) => {
     throw new ApiError(400, "Invalid Token", "Reset token is invalid or expired");
   }
 
-  await axios.put(`${USER_SERVICE_URL}/users/${user.id}/password`, {
+  await axios.put(`${USER_SERVICE_URL}/users/${user._id}/password`, {
     newPassword,
   });
 

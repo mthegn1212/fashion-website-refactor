@@ -1,5 +1,5 @@
 // controllers/auth.controller.js
-import * as userService from "../services/user.service.js";
+import userService from "../services/user.service.js"; 
 import ApiResponse from "../utils/Api.response.js";
 import ApiError from "../utils/ApiError.js";
 

@@ -1,5 +1,5 @@
 // controllers/brand.controller.js
-import * as brandService from "../services/brand.service.js";
+import brandService from "../services/brand.service.js";
 
 const brandController = {
   createBrand: async (req, res, next) => {

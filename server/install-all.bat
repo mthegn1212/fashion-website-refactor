@@ -7,7 +7,7 @@ REM Set the base directory
 set "BASE_DIR=%CD%"
 
 REM List of services
-set "services=api-gateway auth-service user-service"
+set "services=api_gateway auth_service user_service"
 
 for %%s in (%services%) do (
     echo.

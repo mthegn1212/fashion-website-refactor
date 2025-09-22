@@ -1,5 +1,5 @@
 // controllers/user.controller.js
-import * as userService from "../services/user.service.js";
+import userService from "../services/user.service.js";
 import ApiResponse from "../utils/Api.response.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -82,7 +82,7 @@ const userController = {
     }
   },
 
-  getAddresses: async (req, res, next) => {
+  getAddress: async (req, res, next) => {
     try {
       const addresses = await userService.getAddresses(req.user.id);
       res.json(new ApiResponse(200, "Addresses fetched", addresses));

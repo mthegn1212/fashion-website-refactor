@@ -1,5 +1,5 @@
 // controllers/product.controller.js
-import * as productService from "../services/product.service.js";
+import productService from "../services/product.service.js";
 
 const productController = {
   createProduct: async (req, res, next) => {

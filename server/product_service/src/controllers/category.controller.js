@@ -1,5 +1,5 @@
 // controllers/category.controller.js
-import * as categoryService from "../services/category.service.js";
+import categoryService from "../services/category.service.js";
 
 const categoryController = {
   createCategory: async (req, res, next) => {

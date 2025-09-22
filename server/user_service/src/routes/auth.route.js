@@ -3,10 +3,10 @@ import authController from "../controllers/auth.controller.js";
 
 const router = express.Router();
 
-router.post("/users", authController.register);
-router.post("/users/validate", authController.validate);
-router.get("/users/:id", authController.getById);
-router.get("/users/by-email/:email", authController.getByEmail);
-router.put("/users/:id/password", authController.changePassword);
+router.post("/", authController.register);
+router.post("/validate", authController.validate);
+router.get("/by-email/:email", authController.getByEmail);
+router.get("/:id", authController.getById);
+router.put("/:id/password", authController.changePassword);
 
 export default router;

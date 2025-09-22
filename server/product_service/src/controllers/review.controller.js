@@ -1,5 +1,5 @@
 // controllers/review.controller.js
-import * as reviewService from "../services/review.service.js";
+import reviewService from "../services/review.service.js";
 
 const reviewController = {
   createReview: async (req, res, next) => {

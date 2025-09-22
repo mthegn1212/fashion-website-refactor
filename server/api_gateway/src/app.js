@@ -10,11 +10,11 @@ app.use(cors());
 app.use(bodyParser.json());
 
 // Gateway routes
-app.use("/auth-service", authRoutes);
+app.use("/api/auth", authRoutes);
 
 // test root
 app.get("/", (req, res) => {
-  res.send("🚀 API Gateway is running with auth + user-service");
+  res.send("🚀 API Gateway is running with auth + user service");
 });
 
 // error handler

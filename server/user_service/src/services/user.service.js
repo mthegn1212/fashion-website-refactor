@@ -2,6 +2,7 @@ import User from "../models/user.model.js";
 import Address from "../models/address.model.js";
 import Cart from "../models/cart.model.js";
 import ApiError from "../utils/ApiError.js";
+import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 
 // ---------- AUTH LOGIC ----------
@@ -14,7 +15,7 @@ function generateRandomPassword(length = 12) {
   return password;
 }
 
-const createUser = async (name, email, password, role = "customer", address) => {
+const createUser = async (name, email, password, role = "user", address) => {
   const existing = await User.findOne({ email });
   if (existing) {
     throw new ApiError(400, "Email already exists");
