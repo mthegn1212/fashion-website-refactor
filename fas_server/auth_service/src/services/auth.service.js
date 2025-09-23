@@ -8,7 +8,7 @@ import { sendEmail } from "../services/email.service.js";
 import ApiResponse from "../utils/Api.response.js";
 import ApiError from "../utils/ApiError.js";
 
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL || "http://fas_user_service:8002";
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
 
 /**
  * To unwrap response -> payload
@@ -37,7 +37,13 @@ const getUserFromPayload = (payload) => {
 };
 
 // Register a new auth token
-export const registerAuthToken = async (name, email, password, role, shippingAddress) => {
+export const registerAuthToken = async (
+  name,
+  email,
+  password,
+  role,
+  shippingAddress
+) => {
   try {
     const response = await axios.post(`${USER_SERVICE_URL}/users`, {
       name,
@@ -51,13 +57,17 @@ export const registerAuthToken = async (name, email, password, role, shippingAdd
     const user = getUserFromPayload(payload);
 
     if (!user || !user._id) {
-      throw new ApiError(400, "Registration Failed", "User service did not return created user id");
+      throw new ApiError(
+        400,
+        "Registration Failed",
+        "User service did not return created user id"
+      );
     }
 
     const accessToken = jwt.sign(
       { userId: user._id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "60m" }
     );
 
     const token = jwt.sign(
@@ -80,12 +90,23 @@ export const registerAuthToken = async (name, email, password, role, shippingAdd
     });
   } catch (err) {
     // Map user-service "email already exists" to 409
-    if (err.response?.status === 409 || (err.response?.data?.status === 409)) {
-      throw new ApiError(409, "Email already exists", "Please login to continue");
+    if (err.response?.status === 409 || err.response?.data?.status === 409) {
+      throw new ApiError(
+        409,
+        "Email already exists",
+        "Please login to continue"
+      );
     }
     // Some user-services return 400 for existing email — map that too
-    if (err.response?.status === 400 && err.response?.data?.title?.toLowerCase?.().includes("email")) {
-      throw new ApiError(409, "Email already exists", "Please login to continue");
+    if (
+      err.response?.status === 400 &&
+      err.response?.data?.title?.toLowerCase?.().includes("email")
+    ) {
+      throw new ApiError(
+        409,
+        "Email already exists",
+        "Please login to continue"
+      );
     }
     throw err;
   }
@@ -106,7 +127,11 @@ export const registerOrAttachGuest = async (name, email, address) => {
     const rawPassword = payload?.rawPassword ?? null;
 
     if (!user || !user._id) {
-      throw new ApiError(400, "Guest creation failed", "User object not returned");
+      throw new ApiError(
+        400,
+        "Guest creation failed",
+        "User object not returned"
+      );
     }
 
     // nếu có rawPassword (guest) → gửi mail
@@ -119,7 +144,7 @@ export const registerOrAttachGuest = async (name, email, address) => {
     const accessToken = jwt.sign(
       { userId: user._id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: "60m" }
     );
 
     const token = jwt.sign(
@@ -142,11 +167,22 @@ export const registerOrAttachGuest = async (name, email, address) => {
     });
   } catch (err) {
     if (err.response?.status === 409) {
-      throw new ApiError(409, "Email already exists", "Please login to continue");
+      throw new ApiError(
+        409,
+        "Email already exists",
+        "Please login to continue"
+      );
     }
     // map some common 400->409 user-service behavior
-    if (err.response?.status === 400 && err.response?.data?.title?.toLowerCase?.().includes("email")) {
-      throw new ApiError(409, "Email already exists", "Please login to continue");
+    if (
+      err.response?.status === 400 &&
+      err.response?.data?.title?.toLowerCase?.().includes("email")
+    ) {
+      throw new ApiError(
+        409,
+        "Email already exists",
+        "Please login to continue"
+      );
     }
     throw err;
   }
@@ -158,6 +194,7 @@ export const login = async (email, password) => {
     email,
     password,
   });
+  console.log(response);
 
   const payload = extractPayload(response);
   const user = getUserFromPayload(payload);
@@ -172,11 +209,9 @@ export const login = async (email, password) => {
     { expiresIn: "15m" }
   );
 
-  const token = jwt.sign(
-    { userId: user._id },
-    process.env.JWT_REFRESH_SECRET,
-    { expiresIn: "7d" }
-  );
+  const token = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, {
+    expiresIn: "7d",
+  });
 
   await AuthToken.create({
     user_id: user._id,
@@ -186,9 +221,10 @@ export const login = async (email, password) => {
   });
 
   return new ApiResponse(200, "Login successful", {
-    accessToken,
-    token,
-    user: { id: user._id, email: user.email, role: user.role },
+    OK: "ddđ",
+    // accessToken,
+    // token,
+    // user: { id: user._id, email: user.email, role: user.role },
   });
 };
 
@@ -197,9 +233,17 @@ export const refreshAccessToken = async (oldtoken) => {
   const decoded = jwt.verify(oldtoken, process.env.JWT_REFRESH_SECRET);
   const userId = decoded.userId;
 
-  const storedToken = await AuthToken.findOne({ user_id: userId, type: "refresh", token: oldtoken });
+  const storedToken = await AuthToken.findOne({
+    user_id: userId,
+    type: "refresh",
+    token: oldtoken,
+  });
   if (!storedToken) {
-    throw new ApiError(401, "Token Error", "Refresh token not found or expired");
+    throw new ApiError(
+      401,
+      "Token Error",
+      "Refresh token not found or expired"
+    );
   }
 
   const response = await axios.get(`${USER_SERVICE_URL}/users/${userId}`);
@@ -207,13 +251,17 @@ export const refreshAccessToken = async (oldtoken) => {
   const user = getUserFromPayload(payload);
 
   if (!user || !user._id) {
-    throw new ApiError(404, "User Not Found", "User does not exist in User Service");
+    throw new ApiError(
+      404,
+      "User Not Found",
+      "User does not exist in User Service"
+    );
   }
 
   const newAccessToken = jwt.sign(
     { userId: user._id, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: "15m" }
+    { expiresIn: "60m" }
   );
 
   const newtoken = jwt.sign(
@@ -271,12 +319,18 @@ export const changePassword = async (userId, oldPassword, newPassword) => {
 
 // Forgot password
 export const forgotPassword = async (email) => {
-  const response = await axios.get(`${USER_SERVICE_URL}/users/by-email/${email}`);
+  const response = await axios.get(
+    `${USER_SERVICE_URL}/users/by-email/${email}`
+  );
   const payload = extractPayload(response);
   const user = getUserFromPayload(payload);
 
   if (!user || !user._id) {
-    throw new ApiError(404, "User Not Found", "No account found with that email");
+    throw new ApiError(
+      404,
+      "User Not Found",
+      "No account found with that email"
+    );
   }
 
   const resetToken = crypto.randomBytes(32).toString("hex");
@@ -298,12 +352,18 @@ export const forgotPassword = async (email) => {
 
 // Reset password
 export const resetPassword = async (email, token, newPassword) => {
-  const response = await axios.get(`${USER_SERVICE_URL}/users/by-email/${email}`);
+  const response = await axios.get(
+    `${USER_SERVICE_URL}/users/by-email/${email}`
+  );
   const payload = extractPayload(response);
   const user = getUserFromPayload(payload);
 
   if (!user || !user._id) {
-    throw new ApiError(404, "User Not Found", "No account found with that email");
+    throw new ApiError(
+      404,
+      "User Not Found",
+      "No account found with that email"
+    );
   }
 
   const storedToken = await AuthToken.findOne({
@@ -313,7 +373,11 @@ export const resetPassword = async (email, token, newPassword) => {
   });
 
   if (!storedToken) {
-    throw new ApiError(400, "Invalid Token", "Reset token is invalid or expired");
+    throw new ApiError(
+      400,
+      "Invalid Token",
+      "Reset token is invalid or expired"
+    );
   }
 
   await axios.put(`${USER_SERVICE_URL}/users/${user._id}/password`, {

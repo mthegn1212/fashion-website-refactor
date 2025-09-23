@@ -13,14 +13,15 @@ const authController = {
       role,
       shippingAddress
     );
-    res.status(result.status).json(result);
+    return res.status(result.status).json(result);
   },
 
   // Login
   login: async (req, res) => {
     const { email, password } = req.body;
     const result = await authService.login(email, password);
-    res.status(result.status).json(result);
+    return res.json(result);
+    // res.status(result.status).json(result);
   },
 
   // Refresh token

@@ -9,7 +9,7 @@ const USER_SERVICE_URL =
 // Tạo proxy có custom path
 const userServiceProxy = proxy(USER_SERVICE_URL, {
   proxyReqPathResolver: (req) => {
-    return '/users' + req.url;
+    return "/users" + req.url;
   },
 });
 

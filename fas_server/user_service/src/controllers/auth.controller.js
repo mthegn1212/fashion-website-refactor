@@ -1,5 +1,5 @@
 // controllers/auth.controller.js
-import userService from "../services/user.service.js"; 
+import userService from "../services/user.service.js";
 import ApiResponse from "../utils/Api.response.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -7,8 +7,16 @@ const authController = {
   register: async (req, res, next) => {
     try {
       const { name, email, password, role, address } = req.body;
-      const user = await userService.createUser(name, email, password, role, address);
-      res.status(201).json(new ApiResponse(201, "User created successfully", user));
+      const user = await userService.createUser(
+        name,
+        email,
+        password,
+        role,
+        address
+      );
+      res
+        .status(201)
+        .json(new ApiResponse(201, "User created successfully", user));
     } catch (error) {
       next(error);
     }
@@ -17,10 +25,15 @@ const authController = {
   validate: async (req, res, next) => {
     try {
       const { email, password } = req.body;
-      const user = await userService.validateUser(email, password);
-      if (!user) throw new ApiError(401, "Invalid credentials");
 
-      res.status(200).json(
+      const user = await userService.validateUser(email, password);
+      //
+      if (!user)
+        return res
+          .status(401)
+          .json(new ApiResponse(200, "Validated", "Invalid credentials"));
+
+      return res.status(200).json(
         new ApiResponse(200, "Validated", {
           id: user._id,
           email: user.email,
@@ -61,7 +74,7 @@ const authController = {
     } catch (error) {
       next(error);
     }
-  }
+  },
 };
 
 export default authController;

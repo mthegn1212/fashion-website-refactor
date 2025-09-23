@@ -39,6 +39,8 @@ services:
     volumes:
       - ./user_service/src:/app/src
       - /app/node_modules
+    networks:
+      - backend
 
     # healthcheck:
     #   test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
