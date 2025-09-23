@@ -1,80 +1,109 @@
-// src/services/auth.service.js
 import AuthToken from "../models/authToken.model.js";
-import axios from "axios";
+import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
+import bcrypt from "bcrypt";
 import { resetPasswordTemplate } from "../utils/emailTemplate.js";
-import { sendEmail } from "../services/email.service.js";
-import ApiResponse from "../utils/Api.response.js";
-// import ApiError from "../utils/ApiError.js";
-
-const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
-
-/**
- * To unwrap response -> payload
- * - Supports both: response.data = userDirect OR response.data = { user, rawPassword }
- * - Returns the inner payload (object). Never returns axios response itself.
- */
-const extractPayload = (response) => {
-  if (!response) return null;
-  const body = response.data ?? null;
-  const payload = body?.data ?? body; // supports ApiResponse.data or raw response
-  return payload ?? null;
-};
-
-/**
- * To safe get user object from payload
- * - payload might be user doc, or { user, rawPassword }
- * - Also map id -> _id if needed
- */
-const getUserFromPayload = (payload) => {
-  if (!payload) return null;
-  const user = payload.user ?? payload;
-  if (!user) return null;
-  // normalize id -> _id
-  if (user.id && !user._id) user._id = user.id;
-  return user;
-};
+// import { sendEmail } from "../services/email.service.js";
+import ApiResponse from "../utils/apiResponse.js";
+import ApiError from "../utils/apiError.js";
 
 // Guest checkout
-export const registerOrAttachGuest = async (name, email, address) => {
-  try {
-    const response = await axios.post(`${USER_SERVICE_URL}/users`, {
-      name,
-      email,
-      role: "user",
-      address,
-    });
+// export const registerOrAttachGuest = async (name, email, address) => {
+//   try {
+//     const response = await axios.post(`${USER_SERVICE_URL}/users`, {
+//       name,
+//       email,
+//       role: "user",
+//       address,
+//     });
 
-    const payload = extractPayload(response);
-    const user = getUserFromPayload(payload);
-    const rawPassword = payload?.rawPassword ?? null;
+//     const payload = extractPayload(response);
+//     const user = getUserFromPayload(payload);
+//     const rawPassword = payload?.rawPassword ?? null;
 
-    if (!user || !user._id) {
-      throw new ApiError(
-        400,
-        "Guest creation failed",
-        "User object not returned"
-      );
-    }
+//     if (!user || !user._id) {
+//       throw new ApiError(
+//         400,
+//         "Guest creation failed",
+//         "User object not returned"
+//       );
+//     }
 
-    // nếu có rawPassword (guest) → gửi mail
-    if (rawPassword) {
-      // accountCreatedTemplate may be defined elsewhere — keep existing usage
-      const mail = accountCreatedTemplate(user.email, rawPassword);
-      await sendEmail(user.email, mail.subject, mail.html);
-    }
+//     // nếu có rawPassword (guest) → gửi mail
+//     if (rawPassword) {
+//       // accountCreatedTemplate may be defined elsewhere — keep existing usage
+//       const mail = accountCreatedTemplate(user.email, rawPassword);
+//       await sendEmail(user.email, mail.subject, mail.html);
+//     }
 
+//     const accessToken = jwt.sign(
+//       { userId: user._id, role: user.role },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "60m" }
+//     );
+
+//     const token = jwt.sign(
+//       { userId: user._id },
+//       process.env.JWT_REFRESH_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     await AuthToken.create({
+//       user_id: user._id,
+//       token,
+//       type: "refresh",
+//       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+//     });
+
+//     return new ApiResponse(201, "Guest user created successfully", {
+//       accessToken,
+//       token,
+//       user: { id: user._id, email: user.email, role: user.role },
+//     });
+//   } catch (err) {
+//     if (err.response?.status === 409) {
+//       throw new ApiError(
+//         409,
+//         "Email already exists",
+//         "Please login to continue"
+//       );
+//     }
+//     // map some common 400->409 user-service behavior
+//     if (
+//       err.response?.status === 400 &&
+//       err.response?.data?.title?.toLowerCase?.().includes("email")
+//     ) {
+//       throw new ApiError(
+//         409,
+//         "Email already exists",
+//         "Please login to continue"
+//       );
+//     }
+//     throw err;
+//   }
+// };
+
+// Login user
+
+export const login = async (email, password) => {
+  const user = await User.findOne({ email });
+  if (!user) throw new ApiError(400, "User not found");
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    throw new ApiError(400, "Password is not match");
+  } else {
     const accessToken = jwt.sign(
-      { userId: user._id, role: user.role },
+      { userId: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "60m" }
     );
-
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_REFRESH_SECRET,
-      { expiresIn: "7d" }
+      {
+        expiresIn: "7d",
+      }
     );
 
     await AuthToken.create({
@@ -83,78 +112,18 @@ export const registerOrAttachGuest = async (name, email, address) => {
       type: "refresh",
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     });
-
-    return new ApiResponse(201, "Guest user created successfully", {
+    return {
       accessToken,
       token,
       user: { id: user._id, email: user.email, role: user.role },
-    });
-  } catch (err) {
-    if (err.response?.status === 409) {
-      throw new ApiError(
-        409,
-        "Email already exists",
-        "Please login to continue"
-      );
-    }
-    // map some common 400->409 user-service behavior
-    if (
-      err.response?.status === 400 &&
-      err.response?.data?.title?.toLowerCase?.().includes("email")
-    ) {
-      throw new ApiError(
-        409,
-        "Email already exists",
-        "Please login to continue"
-      );
-    }
-    throw err;
+    };
   }
-};
-
-// Login user
-export const login = async (email, password) => {
-  const response = await axios.post(`${USER_SERVICE_URL}/api/users/validate`, {
-    email,
-    password,
-  });
-
-  const payload = extractPayload(response);
-  const user = getUserFromPayload(payload);
-
-  console.log(response);
-
-  if (!user || !user._id) {
-    throw new ApiError(401, "Login Failed", "Invalid email or password");
-  }
-
-  const accessToken = jwt.sign(
-    { userId: user._id, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: "60m" }
-  );
-
-  const token = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, {
-    expiresIn: "7d",
-  });
-
-  await AuthToken.create({
-    user_id: user._id,
-    token,
-    type: "refresh",
-    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-  });
-
-  return new ApiResponse(200, "Login successful", {
-    accessToken,
-    token,
-    user: { id: user._id, email: user.email, role: user.role },
-  });
 };
 
 // Refresh access token
 export const refreshAccessToken = async (oldtoken) => {
-  const decoded = jwt.verify(oldtoken, process.env.JWT_REFRESH_SECRET);
+  const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+  const decoded = jwt.verify(oldtoken, JWT_REFRESH_SECRET);
   const userId = decoded.userId;
 
   const storedToken = await AuthToken.findOne({
@@ -165,14 +134,12 @@ export const refreshAccessToken = async (oldtoken) => {
   if (!storedToken) {
     throw new ApiError(
       401,
-      "Token Error",
-      "Refresh token not found or expired"
+      "Refresh token not found or expired",
+      "Token Error"
     );
   }
 
-  const response = await axios.get(`${USER_SERVICE_URL}/users/${userId}`);
-  const payload = extractPayload(response);
-  const user = getUserFromPayload(payload);
+  const user = await User.findOne({ _id: userId });
 
   if (!user || !user._id) {
     throw new ApiError(
@@ -198,65 +165,52 @@ export const refreshAccessToken = async (oldtoken) => {
   storedToken.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   await storedToken.save();
 
-  return new ApiResponse(200, "Token refreshed successfully", {
-    accessToken: newAccessToken,
-    token: newtoken,
+  return new ApiResponse({
+    message: "Token refreshed successfully",
+    data: {
+      accessToken: newAccessToken,
+      token: newtoken,
+    },
   });
 };
 
 // Logout user
 export const logout = async (token) => {
-  await AuthToken.deleteOne({ token, type: "refresh" });
-  return new ApiResponse(200, "Logout successful", null);
+  return await AuthToken.deleteOne({ token: token, type: "refresh" });
 };
 
 // Change password
 export const changePassword = async (userId, oldPassword, newPassword) => {
-  // step 1: get user by id
-  const userResp = await axios.get(`${USER_SERVICE_URL}/users/${userId}`);
-  const userPayload = extractPayload(userResp);
-  const user = getUserFromPayload(userPayload);
-
-  if (!user || !user._id) {
+  // Step 1: Lấy user theo ID
+  const user = await User.findOne({ _id: userId });
+  if (!user) {
     throw new ApiError(404, "User not found");
   }
 
-  // step 2: validate old password via user-service using email
-  const validateResp = await axios.post(`${USER_SERVICE_URL}/users/validate`, {
-    email: user.email,
-    password: oldPassword,
-  });
-  const validated = extractPayload(validateResp);
-  const validatedUser = getUserFromPayload(validated);
-
-  if (!validatedUser) {
+  // Step 2: Validate mật khẩu cũ
+  const isValid = await bcrypt.compare(oldPassword, user.password);
+  if (!isValid) {
     throw new ApiError(401, "Invalid old password");
   }
 
-  // step 3: set new password on user service
-  await axios.put(`${USER_SERVICE_URL}/users/${user._id}/password`, {
-    newPassword,
-  });
+  // Step 3: Hash mật khẩu mới và lưu
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
 
-  return new ApiResponse(200, "Password changed successfully", null);
+  // Step 4: Trả response
+  return user;
 };
-
 // Forgot password
 export const forgotPassword = async (email) => {
-  const response = await axios.get(
-    `${USER_SERVICE_URL}/users/by-email/${email}`
-  );
-  const payload = extractPayload(response);
-  const user = getUserFromPayload(payload);
-
-  if (!user || !user._id) {
+  const user = await User.findOne({ email: email });
+  if (!user) {
     throw new ApiError(
       404,
       "User Not Found",
       "No account found with that email"
     );
   }
-
+  // sửa giúp
   const resetToken = crypto.randomBytes(32).toString("hex");
 
   await AuthToken.create({
@@ -266,23 +220,20 @@ export const forgotPassword = async (email) => {
     expires_at: new Date(Date.now() + 10 * 60 * 1000),
   });
 
-  const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}&email=${user.email}`;
+  // const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}&email=${user.email}`;
+  // gửi luôn khỏi gọi
   const { subject, html } = resetPasswordTemplate(resetLink);
 
   await sendEmail(user.email, subject, html);
 
-  return new ApiResponse(200, "Password reset email sent", null);
+  return { email: email, message: "had sent email" };
 };
 
 // Reset password
 export const resetPassword = async (email, token, newPassword) => {
-  const response = await axios.get(
-    `${USER_SERVICE_URL}/users/by-email/${email}`
-  );
-  const payload = extractPayload(response);
-  const user = getUserFromPayload(payload);
+  const user = await User.findOne({ email: email });
 
-  if (!user || !user._id) {
+  if (!user) {
     throw new ApiError(
       404,
       "User Not Found",
@@ -304,11 +255,19 @@ export const resetPassword = async (email, token, newPassword) => {
     );
   }
 
-  await axios.put(`${USER_SERVICE_URL}/users/${user._id}/password`, {
-    newPassword,
-  });
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
 
   await storedToken.deleteOne();
 
   return new ApiResponse(200, "Password reset successful", null);
+};
+
+export default {
+  login,
+  logout,
+  refreshAccessToken,
+  changePassword,
+  resetPassword,
+  forgotPassword,
 };

@@ -3,37 +3,7 @@ import userService from "../services/user.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
 
-const userController = {
-  register: async (req, res) => {
-    const { name, email, password, role, shippingAddress } = req.body;
-    const result = await authService.registerAuthToken(
-      name,
-      email,
-      password,
-      role,
-      shippingAddress
-    );
-    return res.status(result.status).json(result);
-  },
-
-  getAll: async (req, res, next) => {
-    try {
-      const users = await userService.getAllUsers();
-      res.json(new ApiResponse(200, "Users fetched", users));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  updateRole: async (req, res, next) => {
-    try {
-      const user = await userService.updateRole(req.params.id, req.body.role);
-      res.json(new ApiResponse(200, "Role updated", user));
-    } catch (error) {
-      next(error);
-    }
-  },
-
+const cartController = {
   // ================= CART =================
   addCart: async (req, res, next) => {
     try {
@@ -144,4 +114,4 @@ const userController = {
   },
 };
 
-export default userController;
+export default cartController;

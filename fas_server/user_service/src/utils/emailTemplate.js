@@ -14,7 +14,7 @@ export const resetPasswordTemplate = (resetLink) => {
         <br/>
         <small>This link will expire in 15 minutes.</small>
       </div>
-    `
+    `,
   };
 };
 
@@ -28,7 +28,7 @@ export const otpTemplate = (otpCode) => {
         <h3 style="letter-spacing: 3px;">${otpCode}</h3>
         <p>This code will expire in 5 minutes.</p>
       </div>
-    `
+    `,
   };
 };
 
@@ -50,6 +50,6 @@ export const accountCreatedTemplate = (email, password) => {
         <br/><br/>
         <small>For your security, we recommend updating your password immediately.</small>
       </div>
-    `
+    `,
   };
 };

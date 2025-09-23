@@ -17,8 +17,7 @@ app.get("/", (req, res) => {
   res.json({ service: "user_service", status: "ok" });
 });
 
-// mount routes
-// app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 // app.use("/api/users/address", addressRoutes);
 // app.use("/api/users/cart", addressRoutes);

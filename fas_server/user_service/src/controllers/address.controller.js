@@ -3,94 +3,7 @@ import userService from "../services/user.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
 
-const userController = {
-  register: async (req, res) => {
-    const { name, email, password, role, shippingAddress } = req.body;
-    const result = await authService.registerAuthToken(
-      name,
-      email,
-      password,
-      role,
-      shippingAddress
-    );
-    return res.status(result.status).json(result);
-  },
-
-  getAll: async (req, res, next) => {
-    try {
-      const users = await userService.getAllUsers();
-      res.json(new ApiResponse(200, "Users fetched", users));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  updateRole: async (req, res, next) => {
-    try {
-      const user = await userService.updateRole(req.params.id, req.body.role);
-      res.json(new ApiResponse(200, "Role updated", user));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  // ================= CART =================
-  addCart: async (req, res, next) => {
-    try {
-      const { product_id, quantity } = req.body;
-      const cart = await userService.addToCart(
-        req.user.id,
-        product_id,
-        quantity
-      );
-      res.json(new ApiResponse(201, "Added to cart", cart));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  updateCart: async (req, res, next) => {
-    try {
-      const { product_id, quantity } = req.body;
-      const cart = await userService.updateCart(
-        req.user.id,
-        product_id,
-        quantity
-      );
-      res.json(new ApiResponse(200, "Cart updated", cart));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  removeCart: async (req, res, next) => {
-    try {
-      const { product_id } = req.body;
-      await userService.removeFromCart(req.user.id, product_id);
-      res.json(new ApiResponse(200, "Removed from cart"));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  getCart: async (req, res, next) => {
-    try {
-      const cart = await userService.getCart(req.user.id);
-      res.json(new ApiResponse(200, "Cart fetched", cart));
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  getCartCount: async (req, res, next) => {
-    try {
-      const count = await userService.getCartCount(req.user.id);
-      res.json(new ApiResponse(200, "Cart count fetched", { count }));
-    } catch (error) {
-      next(error);
-    }
-  },
-
+const addressController = {
   // ================= ADDRESSES =================
   addAddress: async (req, res, next) => {
     try {
@@ -144,4 +57,4 @@ const userController = {
   },
 };
 
-export default userController;
+export default addressController;

@@ -2,19 +2,27 @@
 import Joi from "joi";
 
 export const addressSchema = Joi.object({
-  street: Joi.string().min(3).max(255).required(),
+  fullName: Joi.string().min(2).max(100).required(),
+  phone: Joi.string()
+    .pattern(/^[0-9]{9,15}$/)
+    .required(),
+  address: Joi.string().min(3).max(255).required(),
+  district: Joi.string().min(2).max(100).required(),
   city: Joi.string().min(2).max(100).required(),
-  state: Joi.string().min(2).max(100).required(),
-  zipCode: Joi.string().min(3).max(20).required(),
-  country: Joi.string().min(2).max(100).required(),
-  isDefault: Joi.boolean().optional()
+  province: Joi.string().min(2).max(100).required(),
+  country: Joi.string().min(2).max(100).default("Vietnam"),
+  isDefault: Joi.boolean().default(false),
 });
 
 export const updateAddressSchema = Joi.object({
-  street: Joi.string().min(3).max(255),
-  city: Joi.string().min(2).max(100),
-  state: Joi.string().min(2).max(100),
-  zipCode: Joi.string().min(3).max(20),
-  country: Joi.string().min(2).max(100),
-  isDefault: Joi.boolean()
+  fullName: Joi.string().min(2).max(100).required(),
+  phone: Joi.string()
+    .pattern(/^[0-9]{9,15}$/)
+    .required(),
+  address: Joi.string().min(3).max(255).required(),
+  district: Joi.string().min(2).max(100).required(),
+  city: Joi.string().min(2).max(100).required(),
+  province: Joi.string().min(2).max(100).required(),
+  country: Joi.string().min(2).max(100).default("Vietnam"),
+  isDefault: Joi.boolean(),
 }).min(1);

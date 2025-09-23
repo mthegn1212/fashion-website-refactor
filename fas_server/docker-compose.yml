@@ -1,29 +1,22 @@
 services:
-  auth_service:
-    build:
-      context: ./auth_service
-      dockerfile: Dockerfile
-    container_name: fas_auth_service
-    restart: always
-    env_file:
-      - ./auth_service/.env
+  # auth_service:
+  #   build:
+  #     context: ./auth_service
+  #     dockerfile: Dockerfile
+  #   container_name: fas_auth_service
+  #   restart: always
+  #   env_file:
+  #     - ./auth_service/.env
 
-    ports:
-      - "8001:8001"
-      # HOST_PORT:CONTAINER_PORT
-    volumes:
-      - ./auth_service/src:/app/src
-      - /app/node_modules
-    command: npm run dev
-
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 5
-    #   start_period: 60s
-    networks:
-      - backend
+  #   ports:
+  #     - "8001:8001"
+  #     # HOST_PORT:CONTAINER_PORT
+  #   volumes:
+  #     - ./auth_service/src:/app/src
+  #     - /app/node_modules
+  #   command: npm run dev
+  # networks:
+  #   - backend
 
   user_service:
     build:
@@ -58,7 +51,6 @@ services:
     env_file:
       - ./api_gateway/.env
     depends_on:
-      - auth_service
       - user_service
     ports:
       - "8000:8000"

@@ -7,9 +7,7 @@ import { updateRoleSchema, registerSchema } from "../schemas/user.schema.js";
 const router = express.Router();
 
 router.post("/register", validate(registerSchema), userController.register);
-
-// User
-router.get("/list/all", userController.getAll);
+router.get("/all", userController.getAll);
 router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
-
+router.post("/profile", userController.getProfile);
 export default router;
