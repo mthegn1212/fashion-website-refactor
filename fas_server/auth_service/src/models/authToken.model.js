@@ -19,7 +19,7 @@ const authTokenSchema = new mongoose.Schema(
     expires_at: {
       type: Date,
       required: true,
-      index: { expires: 0 }
+      index: { expires: 0 },
     },
   },
   {

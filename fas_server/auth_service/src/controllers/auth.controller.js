@@ -20,8 +20,8 @@ const authController = {
   login: async (req, res) => {
     const { email, password } = req.body;
     const result = await authService.login(email, password);
-    return res.json(result);
-    // res.status(result.status).json(result);
+
+    res.status(result.status).json(result);
   },
 
   // Refresh token

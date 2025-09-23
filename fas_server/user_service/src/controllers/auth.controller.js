@@ -1,7 +1,7 @@
 // controllers/auth.controller.js
 import userService from "../services/user.service.js";
-import ApiResponse from "../utils/Api.response.js";
-import ApiError from "../utils/ApiError.js";
+import ApiResponse from "../utils/apiResponse.js";
+import ApiError from "../utils/apiError.js";
 
 const authController = {
   register: async (req, res, next) => {

@@ -190,14 +190,15 @@ export const registerOrAttachGuest = async (name, email, address) => {
 
 // Login user
 export const login = async (email, password) => {
-  const response = await axios.post(`${USER_SERVICE_URL}/users/validate`, {
+  const response = await axios.post(`${USER_SERVICE_URL}/api/users/validate`, {
     email,
     password,
   });
-  console.log(response);
 
   const payload = extractPayload(response);
   const user = getUserFromPayload(payload);
+
+  console.log(response);
 
   if (!user || !user._id) {
     throw new ApiError(401, "Login Failed", "Invalid email or password");
@@ -206,7 +207,7 @@ export const login = async (email, password) => {
   const accessToken = jwt.sign(
     { userId: user._id, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: "15m" }
+    { expiresIn: "60m" }
   );
 
   const token = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, {
@@ -221,10 +222,9 @@ export const login = async (email, password) => {
   });
 
   return new ApiResponse(200, "Login successful", {
-    OK: "ddđ",
-    // accessToken,
-    // token,
-    // user: { id: user._id, email: user.email, role: user.role },
+    accessToken,
+    token,
+    user: { id: user._id, email: user.email, role: user.role },
   });
 };
 

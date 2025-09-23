@@ -1,17 +1,15 @@
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/apiError.js";
+
 const errorHandler = (err, req, res, next) => {
-    console.error(err.stack);
-    if (err instanceof ApiError) {
-        res.status(err.status || 500).json(err.json())
-    }
-    else {
-        res.status(500).json({
-            success: false,
-            status: 500,
-            title: "Internal Server Error",
-            message: err.message,
-            stack: err.stack
-        });
-    }
-}
+  const statusCode = err.statusCode || 500;
+  const message = err.message || "Internal Server Error";
+
+  res.status(statusCode).json({
+    success: false,
+    status: statusCode,
+    title: statusCode === 500 ? "Internal Server Error" : err.title || "Error",
+    message,
+  });
+};
+
 export default errorHandler;

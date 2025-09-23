@@ -1,10 +1,31 @@
 // controllers/user.controller.js
 import userService from "../services/user.service.js";
-import ApiResponse from "../utils/Api.response.js";
-import ApiError from "../utils/ApiError.js";
+import ApiResponse from "../utils/apiResponse.js";
+import ApiError from "../utils/apiError.js";
 
 const userController = {
-  // ================= USERS =================
+  register: async (req, res, next) => {
+    const { name, email, password, role, shippingAddress } = req.body;
+    try {
+      const user = await userService.createUser(
+        name,
+        email,
+        password,
+        role,
+        shippingAddress
+      );
+
+      res.json(
+        new ApiResponse({
+          message: "Create succesfully",
+          data: user,
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
   getAll: async (req, res, next) => {
     try {
       const users = await userService.getAllUsers();
@@ -27,7 +48,11 @@ const userController = {
   addCart: async (req, res, next) => {
     try {
       const { product_id, quantity } = req.body;
-      const cart = await userService.addToCart(req.user.id, product_id, quantity);
+      const cart = await userService.addToCart(
+        req.user.id,
+        product_id,
+        quantity
+      );
       res.json(new ApiResponse(201, "Added to cart", cart));
     } catch (error) {
       next(error);
@@ -37,7 +62,11 @@ const userController = {
   updateCart: async (req, res, next) => {
     try {
       const { product_id, quantity } = req.body;
-      const cart = await userService.updateCart(req.user.id, product_id, quantity);
+      const cart = await userService.updateCart(
+        req.user.id,
+        product_id,
+        quantity
+      );
       res.json(new ApiResponse(200, "Cart updated", cart));
     } catch (error) {
       next(error);
@@ -93,7 +122,10 @@ const userController = {
 
   updateAddress: async (req, res, next) => {
     try {
-      const address = await userService.updateAddress(req.params.addressId, req.body);
+      const address = await userService.updateAddress(
+        req.params.addressId,
+        req.body
+      );
       res.json(new ApiResponse(200, "Address updated", address));
     } catch (error) {
       next(error);
@@ -111,12 +143,15 @@ const userController = {
 
   setDefaultAddress: async (req, res, next) => {
     try {
-      const address = await userService.setDefaultAddress(req.user.id, req.params.addressId);
+      const address = await userService.setDefaultAddress(
+        req.user.id,
+        req.params.addressId
+      );
       res.json(new ApiResponse(200, "Default address set", address));
     } catch (error) {
       next(error);
     }
-  }
+  },
 };
 
 export default userController;

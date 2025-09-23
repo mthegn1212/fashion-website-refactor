@@ -30,7 +30,9 @@ export const checkToken = (req, res, next) => {
 export const checkRole = (role) => {
   return (req, res, next) => {
     if (!req.user) {
-      return next(new ApiError(401, "Unauthorized", "No user found in request"));
+      return next(
+        new ApiError(401, "Unauthorized", "No user found in request")
+      );
     }
 
     if (!role.includes(req.user.role)) {

@@ -18,9 +18,11 @@ app.get("/", (req, res) => {
 });
 
 // mount routes
-app.use("/users", authRoutes);
-app.use("/users", addressRoutes);
-app.use("/users", userRoutes);
+// app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+// app.use("/api/users/address", addressRoutes);
+// app.use("/api/users/cart", addressRoutes);
+// app.use("/api/amind/users", userRoutes);
 
 // global error handler
 app.use(errorHandler);

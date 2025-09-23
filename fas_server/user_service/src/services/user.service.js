@@ -1,13 +1,14 @@
 import User from "../models/user.model.js";
 import Address from "../models/address.model.js";
 import Cart from "../models/cart.model.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 
 // ---------- AUTH LOGIC ----------
 function generateRandomPassword(length = 12) {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
   let password = "";
   for (let i = 0; i < length; i++) {
     password += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -18,7 +19,7 @@ function generateRandomPassword(length = 12) {
 const createUser = async (name, email, password, role = "user", address) => {
   const existing = await User.findOne({ email });
   if (existing) {
-    throw new ApiError(400, "Email already exists");
+    throw new ApiError(400, "Email đã tồn tại", "Bad Request");
   }
 
   // nếu không có password (guest checkout) → generate random
@@ -41,7 +42,7 @@ const createUser = async (name, email, password, role = "user", address) => {
   }
 
   // trả về rawPassword nếu là guest → gửi email cho user
-  return { user, rawPassword: password ? null : rawPassword };
+  return user;
 };
 
 const validateUser = async (email, password) => {
@@ -76,12 +77,19 @@ const updateRole = async (id, role) => {
 
 // ---------- CART ----------
 const addToCart = async (userId, productId, quantity = 1) => {
-  const existing = await Cart.findOne({ user_id: userId, product_id: productId });
+  const existing = await Cart.findOne({
+    user_id: userId,
+    product_id: productId,
+  });
   if (existing) {
     existing.quantity += quantity;
     return await existing.save();
   }
-  return await Cart.create({ user_id: userId, product_id: productId, quantity });
+  return await Cart.create({
+    user_id: userId,
+    product_id: productId,
+    quantity,
+  });
 };
 
 const updateCart = async (userId, productId, quantity) => {
@@ -93,7 +101,10 @@ const updateCart = async (userId, productId, quantity) => {
 };
 
 const removeFromCart = async (userId, productId) => {
-  return await Cart.findOneAndDelete({ user_id: userId, product_id: productId });
+  return await Cart.findOneAndDelete({
+    user_id: userId,
+    product_id: productId,
+  });
 };
 
 const getCart = async (userId) => {
@@ -124,7 +135,10 @@ const updateAddress = async (addressId, addressData) => {
   if (addressData.isDefault) {
     const address = await Address.findById(addressId);
     if (address) {
-      await Address.updateMany({ user_id: address.user_id }, { isDefault: false });
+      await Address.updateMany(
+        { user_id: address.user_id },
+        { isDefault: false }
+      );
     }
   }
   return await Address.findByIdAndUpdate(addressId, addressData, { new: true });
@@ -136,7 +150,11 @@ const deleteAddress = async (addressId) => {
 
 const setDefaultAddress = async (userId, addressId) => {
   await Address.updateMany({ user_id: userId }, { isDefault: false });
-  return await Address.findByIdAndUpdate(addressId, { isDefault: true }, { new: true });
+  return await Address.findByIdAndUpdate(
+    addressId,
+    { isDefault: true },
+    { new: true }
+  );
 };
 
 export default {
@@ -156,5 +174,5 @@ export default {
   getAddresses,
   updateAddress,
   deleteAddress,
-  setDefaultAddress
-}
+  setDefaultAddress,
+};

@@ -4,7 +4,6 @@ import { checkToken } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// Đúng với service name trong docker-compose
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || "http://fas_auth_service:8001";
 
