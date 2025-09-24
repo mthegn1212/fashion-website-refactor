@@ -30,16 +30,17 @@ const createUser = async (name, email, password, role = "user", address) => {
     role,
   });
 
-  if (address) {
-    await Address.create({
-      user_id: user._id,
-      ...address,
-      isDefault: true,
-    });
-  }
-
   return user;
 };
+
+const getUserWithAddress = async (id) => {
+  const user = await User.findById(id);
+  if (!user) return null;
+
+  const address = await Address.findOne({ user_id: id, isDefault: true });
+  return { user, address };
+};
+
 
 const getUserById = async (id) => {
   return await User.findById(id);
@@ -69,4 +70,5 @@ export default {
   updatePassword,
   getAllUsers,
   updateRole,
+  getUserWithAddress
 };

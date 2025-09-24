@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import ApiError from "../utils/ApiError.js";
 
+
 export const checkToken = (req, res, next) => {
   try {
     const authHeader = req.headers["authorization"];

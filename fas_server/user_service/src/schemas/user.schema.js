@@ -1,4 +1,5 @@
 import Joi from "joi";
+import { addressSchema } from "./address.schema.js";
 
 // Update role
 export const updateRoleSchema = Joi.object({
@@ -14,7 +15,7 @@ export const wishlistSchema = Joi.object({
 export const registerSchema = Joi.object({
   name: Joi.string().min(2).max(50).required(),
   email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
+  password: Joi.string().min(6).optional(),
   role: Joi.string().valid("user", "admin").default("user"),
-  shippingAddress: Joi.string().optional(),
+  address: addressSchema.optional()
 });

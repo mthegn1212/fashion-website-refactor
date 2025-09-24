@@ -2,11 +2,12 @@ import express from "express";
 import cors from "cors";
 import bodyParser from "body-parser";
 import errorHandler from "./middleware/errorHandler.middleware.js";
+import dotenv from "dotenv";
 
-import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import morgan from "morgan";
 
+dotenv.config();
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
@@ -14,7 +15,6 @@ app.use(bodyParser.json());
 app.use(morgan("dev"));
 
 // Gateway routes
-app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 
 // test root

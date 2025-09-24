@@ -1,23 +1,25 @@
 // controllers/user.controller.js
 import userService from "../services/user.service.js";
+import addressService from "../services/address.service.js";
 import ApiResponse from "../utils/apiResponse.js";
-import ApiError from "../utils/apiError.js";
 
 const userController = {
   register: async (req, res, next) => {
-    const { name, email, password, role, shippingAddress } = req.body;
+    const { name, email, password, role, address } = req.body;
     try {
-      const user = await userService.createUser(
-        name,
-        email,
-        password,
-        role,
-        shippingAddress
-      );
+      // 1. Tạo user
+      const user = await userService.createUser(name, email, password, role);
+
+      // 2. Nếu có address thì lưu
+      let createdAddress = null;
+      if (address) {
+        createdAddress = await addressService.addAddress(user._id, address);
+      }
+
       res.json(
         new ApiResponse({
-          message: "Create succesfully",
-          data: user,
+          message: "User created successfully",
+          data: { user, address: createdAddress },
         })
       );
     } catch (error) {
@@ -28,9 +30,8 @@ const userController = {
   getAll: async (req, res, next) => {
     try {
       const users = await userService.getAllUsers();
-
       return res.json(
-        new ApiResponse({ success: true, data: users, message: "user fetched" })
+        new ApiResponse({ success: true, data: users, message: "Users fetched" })
       );
     } catch (error) {
       next(error);
@@ -40,7 +41,7 @@ const userController = {
   updateRole: async (req, res, next) => {
     try {
       const user = await userService.updateRole(req.params.id, req.body.role);
-      res.json(new ApiResponse({ data: user, message: "OK update" }));
+      res.json(new ApiResponse({ data: user, message: "Role updated" }));
     } catch (error) {
       next(error);
     }
@@ -49,15 +50,20 @@ const userController = {
   getProfile: async (req, res, next) => {
     try {
       const user = await userService.getUserById(req.params.id);
+      const addresses = await addressService.getAddresses(req.params.id);
+
       res.json(
-        new ApiResponse({ success: true, data: user, message: "get success" })
+        new ApiResponse({
+          success: true,
+          data: { user, addresses },
+          message: "Profile fetched successfully",
+        })
       );
     } catch (error) {
       next(error);
     }
   },
 
-  // For Auth Service to validate login credentials
   validateCredentials: async (req, res, next) => {
     try {
       const { email, password } = req.body;
@@ -70,7 +76,6 @@ const userController = {
     }
   },
 
-  // For Auth Service to get user by email (password reset)
   getByEmail: async (req, res, next) => {
     try {
       const user = await userService.getUserByEmail(req.params.email);

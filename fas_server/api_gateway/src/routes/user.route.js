@@ -4,28 +4,37 @@ import { checkToken, checkRole } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 const USER_SERVICE_URL =
-  process.env.USER_SERVICE_URL || "http://fas_user_service:8002";
+  process.env.USER_SERVICE_URL || "http://fas_user_service:8001";
 
 // Tạo proxy có custom path
 const userServiceProxy = proxy(USER_SERVICE_URL, {
-  proxyReqPathResolver: (req) => {
-    return "/users" + req.url;
-  },
+  proxyReqPathResolver: (req) => req.originalUrl,
 });
+
+// Public routes
+router.post("/auth/login", userServiceProxy);
+router.post("/register", userServiceProxy);
+router.post("/refresh-token", userServiceProxy);
+router.post("/forgot-password", userServiceProxy);
+router.post("/reset-password", userServiceProxy);
+
+// Protected routes
+router.post("/change-password", checkToken, userServiceProxy);
+router.post("/logout", checkToken, userServiceProxy);
 
 // ================= USER =================
 // GET all users (admin only)
-router.get("/list/all", checkToken, checkRole(["admin"]), userServiceProxy);
+router.get("/admin/list/all", checkToken, checkRole(["admin"]), userServiceProxy);
 
 // Update role (admin only)
-router.put("/:id/role", checkToken, checkRole(["admin"]), userServiceProxy);
+router.put("admin/:id/role", checkToken, checkRole(["admin"]), userServiceProxy);
 
 // ================= ADDRESS =================
 // Add address
 router.post("/address", checkToken, userServiceProxy);
 
 // Get address list
-router.get("/address", checkToken, userServiceProxy);
+router.get("/address/:userId", checkToken, userServiceProxy);
 
 // Update address
 router.patch("/address/:addressId", checkToken, userServiceProxy);

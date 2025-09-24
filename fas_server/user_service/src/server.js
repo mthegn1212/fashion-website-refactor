@@ -1,7 +1,7 @@
 import app from "./app.js";
 import mongoose from "./config/db.js";
 
-const PORT = process.env.PORT || 8002;
+const PORT = process.env.PORT || 8001;
 
 async function startServer() {
   try {

@@ -8,7 +8,7 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 8002
+EXPOSE 8001
 CMD ["npm", "run", "dev"]
 
 

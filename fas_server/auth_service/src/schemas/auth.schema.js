@@ -4,9 +4,16 @@ import Joi from "joi";
 export const registerSchema = Joi.object({
   name: Joi.string().min(2).max(50).required(),
   email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
+  password: Joi.string().min(6).optional(),
   role: Joi.string().valid("user", "admin").default("user"),
-  shippingAddress: Joi.string().optional(),
+  address: Joi.object({
+    street: Joi.string().required(),
+    city: Joi.string().required(),
+    state: Joi.string().required(),
+    zipCode: Joi.string().required(),
+    country: Joi.string().required(),
+    isDefault: Joi.boolean().optional()
+  }).optional()
 });
 
 // Đăng nhập

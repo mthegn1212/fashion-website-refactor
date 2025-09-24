@@ -1,9 +1,7 @@
 // controllers/auth.controller.js
-// import userService from "../services/user.service.js";
 import authService from "../services/auth.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
-// import { date } from "joi";
 
 const authController = {
   login: async (req, res, next) => {
