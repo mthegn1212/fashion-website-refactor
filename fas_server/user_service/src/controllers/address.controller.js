@@ -1,14 +1,20 @@
 // controllers/user.controller.js
 import userService from "../services/user.service.js";
 import ApiResponse from "../utils/apiResponse.js";
+import addressService from "../services/address.service.js";
 import ApiError from "../utils/apiError.js";
 
 const addressController = {
   // ================= ADDRESSES =================
   addAddress: async (req, res, next) => {
     try {
-      const address = await userService.addAddress(req.user.id, req.body);
-      res.json(new ApiResponse(201, "Address added", address));
+      const address = await addressService.addAddress(req.user.id, req.body);
+      res.json(
+        new ApiResponse({
+          message: "Ok",
+          data: address,
+        })
+      );
     } catch (error) {
       next(error);
     }
@@ -16,8 +22,8 @@ const addressController = {
 
   getAddress: async (req, res, next) => {
     try {
-      const addresses = await userService.getAddresses(req.user.id);
-      res.json(new ApiResponse(200, "Addresses fetched", addresses));
+      const addresses = await addressService.getAddresses(req.user.id);
+      res.json(new ApiResponse({ data: addresses, message: "OK" }));
     } catch (error) {
       next(error);
     }
@@ -25,11 +31,11 @@ const addressController = {
 
   updateAddress: async (req, res, next) => {
     try {
-      const address = await userService.updateAddress(
+      const address = await addressService.updateAddress(
         req.params.addressId,
         req.body
       );
-      res.json(new ApiResponse(200, "Address updated", address));
+      res.json(new ApiResponse({ data: address, message: "Updated" }));
     } catch (error) {
       next(error);
     }
@@ -37,8 +43,8 @@ const addressController = {
 
   deleteAddress: async (req, res, next) => {
     try {
-      await userService.deleteAddress(req.params.addressId);
-      res.json(new ApiResponse(200, "Address deleted"));
+      await addressService.deleteAddress(req.params.addressId);
+      return res.json(new ApiResponse({ message: "deleted" }));
     } catch (error) {
       next(error);
     }
@@ -46,11 +52,11 @@ const addressController = {
 
   setDefaultAddress: async (req, res, next) => {
     try {
-      const address = await userService.setDefaultAddress(
+      const address = await addressService.setDefaultAddress(
         req.user.id,
         req.params.addressId
       );
-      res.json(new ApiResponse(200, "Default address set", address));
+      res.json(new ApiResponse({ message: "OK", data: address }));
     } catch (error) {
       next(error);
     }

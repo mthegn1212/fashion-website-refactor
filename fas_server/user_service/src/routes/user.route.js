@@ -9,5 +9,9 @@ const router = express.Router();
 router.post("/register", validate(registerSchema), userController.register);
 router.get("/all", userController.getAll);
 router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
+
+// admin blook or delete user
+// router.put("/:id/block", validate(updateRoleSchema), userController.blockUser);
+
 router.post("/profile", userController.getProfile);
 export default router;

@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import addressRoutes from "./routes/address.route.js";
+import cartRoutes from "./routes/cart.route.js";
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import morgan from "morgan";
 
@@ -19,9 +20,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-// app.use("/api/users/address", addressRoutes);
-// app.use("/api/users/cart", addressRoutes);
-// app.use("/api/amind/users", userRoutes);
+app.use("/api/users/address", addressRoutes);
+app.use("/api/users/cart", cartRoutes);
 
 // global error handler
 app.use(errorHandler);
