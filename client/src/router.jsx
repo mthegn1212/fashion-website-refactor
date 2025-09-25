@@ -10,6 +10,7 @@ import Orders from "./pages/Orders";
 import Register from "./pages/Register";
 import { Routes, Route } from "react-router-dom";
 import Product from "./pages/Product";
+import Profile from "./pages/Profile";
 const token = "";
 const Router = () => {
   return (
@@ -28,10 +29,9 @@ const Router = () => {
       <Route path="/collection" element={<Collection />} />
       <Route path="/product/:id" element={<Product />} />
       <Route path="/orders" element={<Orders />} />
-
+      <Route path="/profile" element={<Profile />} />
       {token && (
         <>
-          {/* <Route path="/profile" element={<Profile />} /> */}
           <Route path="/place-order" element={<PlaceOrder />} />
           {/* <Route path="/orders" element={<Order />} /> */}
         </>

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { userService } from "../../services/userService";
+// import { userService } from "../../services/userService";
 import { toast } from "react-toastify";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 const ProfileTab = ({ user }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { UpdateUser } = userService();
+  // const { UpdateUser } = userService();
 
   const [userInfo, setUserInfo] = useState({
     name: "",
@@ -28,15 +28,15 @@ const ProfileTab = ({ user }) => {
     }
   }, [user]);
 
-  const queryClient = useQueryClient();
-  const { mutate, isPending } = useMutation({
-    mutationFn: UpdateUser,
-    onSuccess: (res) => {
-      toast.success("update successfully!");
-      setIsEditing(false);
-      queryClient.invalidateQueries("user");
-    },
-  });
+  // const queryClient = useQueryClient();
+  // const { mutate, isPending } = useMutation({
+  //   mutationFn: UpdateUser,
+  //   onSuccess: (res) => {
+  //     toast.success("update successfully!");
+  //     setIsEditing(false);
+  //     queryClient.invalidateQueries("user");
+  //   },
+  // });
 
   return (
     <>
