@@ -1,5 +1,5 @@
 import Category from '../models/category.model.js';
-import ApiResponse from '../utils/ApiResponse.js';
+import ApiResponse from '../utils/Api.response.js';
 import ApiError from '../utils/ApiError.js';
 
 export const createCategory = async (data) => {
@@ -23,3 +23,10 @@ export const deleteCategory = async (id) => {
   if (!category) throw new ApiError(404, 'Category not found');
   return new ApiResponse(200, category, 'Category deleted');
 };
+
+export default {
+  createCategory,
+  getCategories,
+  updateCategory,
+  deleteCategory,
+}

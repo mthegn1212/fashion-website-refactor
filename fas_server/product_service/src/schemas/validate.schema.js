@@ -31,6 +31,7 @@ export const categorySchema = Joi.object({
 // Tag
 export const tagSchema = Joi.object({
   name: Joi.string().required(),
+  avt: Joi.string().allow(''),
 });
 
 // Brand

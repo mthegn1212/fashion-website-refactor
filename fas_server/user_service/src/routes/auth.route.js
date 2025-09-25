@@ -46,9 +46,4 @@ router.post(
 //   authController.guestCheckout
 // );
 
-// router.post("/validate", authController.validate);
-// router.get("/by-email/:email", authController.getByEmail);
-// router.get("/:id", authController.getById);
-// router.put("/:id/password", authController.changePassword);
-
 export default router;

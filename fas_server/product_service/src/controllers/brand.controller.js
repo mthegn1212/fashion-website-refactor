@@ -36,6 +36,15 @@ const brandController = {
     } catch (err) {
       next(err);
     }
+  },
+
+  updateAvtBrand: async (req, res, next) => {
+    try {
+      const response = await brandService.updateAvtBrand(req.params.id, req.body.avatar);
+      res.status(response.statusCode).json(response);
+    } catch (err) {
+      next(err);
+    }
   }
 };
 

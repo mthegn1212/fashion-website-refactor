@@ -9,6 +9,9 @@ const router = express.Router();
 // User
 router.get("/list/all", userController.getAll);
 router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
+// admin blook or delete user
+// router.put("/:id/block", validate(updateRoleSchema), userController.blockUser);
+// delete
 
 // Cart
 // router.post("/", validate(cartAddSchema), userController.addCart);

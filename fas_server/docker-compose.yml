@@ -16,12 +16,36 @@ services:
     networks:
       - backend
 
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 5
+    #   start_period: 60s
+
+  product_service:
+    build:
+      context: ./product_service
+      dockerfile: Dockerfile
+    container_name: fas_product_service
+    restart: always
+    env_file:
+      - ./product_service/.env
+    command: npm run dev
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./product_service/src:/app/src
+      - /app/node_modules
+    networks:
+      - backend
+
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 5
+    #   start_period: 60s
 
   api_gateway:
     build:
@@ -33,6 +57,7 @@ services:
       - ./api_gateway/.env
     depends_on:
       - user_service
+      - product_service
     ports:
       - "8000:8000"
     command: npm run dev
