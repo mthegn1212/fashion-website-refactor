@@ -5,7 +5,7 @@ import Spinner from "../components/Spinner";
 import { ShopContext } from "../context/ShopContext";
 import * as XLSX from "xlsx";
 import OrderLine from "../components/orders/OrderLine";
-
+import { MdProductionQuantityLimits } from "react-icons/md";
 const Orders = () => {
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -40,8 +40,9 @@ const Orders = () => {
   return (
     <div>
       <div className="bg-white min-h-200 rounded-xl shadow-sm border">
-        <div className="p-6 border-b flex justify-between items-center">
+        <div className="p-4 border-b flex justify-between items-center">
           <h3 className="text-lg font-semibold text-gray-900">
+            <MdProductionQuantityLimits className="text-3xl text-indigo-500" />
             Order Management
           </h3>
           <div className="flex space-x-2">

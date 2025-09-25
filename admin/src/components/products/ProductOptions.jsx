@@ -4,26 +4,33 @@ export default function ProductOptions({ handleChange, form }) {
   const sizes = ["XS", "S", "M", "XL", "XXL"];
   const genders = ["Men", "Woman", "Unisex"];
 
-  const [selectedSize, setSelectedSize] = useState("M");
   const [selectedGender, setSelectedGender] = useState("Woman");
 
+  const [selectedSizes, setSelectedSizes] = useState([sizes[0]]);
+
+  const toggleSize = (size) => {
+    setSelectedSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  };
   return (
     <div className="p-6 shadow-sm border flex justify-between flex-wrap sm:flex-row border-gray-300">
       {/* Size Section */}
       <div className="mb-6">
         <h3 className="font-semibold">Size</h3>
-        <p className="text-sm text-gray-400 mb-2">Pick Available Size</p>
-        <div className="flex gap-3">
+        <p className="text-sm text-gray-400 mb-2">Pick Available Sizes</p>
+        <div className="flex gap-3 flex-wrap">
           {sizes.map((size) => (
             <button
+              type="button"
               key={size}
-              onClick={() => setSelectedSize(size)}
+              onClick={() => toggleSize(size)}
               className={`px-2 py-1 rounded-md border 
-                ${
-                  selectedSize === size
-                    ? "bg-pink-300 border-pink-400 text-black"
-                    : "bg-gray-100 border-gray-300 text-gray-600"
-                }`}
+            ${
+              selectedSizes.includes(size)
+                ? "bg-pink-300 border-pink-400 text-black"
+                : "bg-gray-100 border-gray-300 text-gray-600"
+            }`}
             >
               {size}
             </button>
@@ -37,6 +44,7 @@ export default function ProductOptions({ handleChange, form }) {
         <div className="flex gap-6">
           {genders.map((gender) => (
             <button
+              type="button"
               key={gender}
               onClick={() => setSelectedGender(gender)}
               className="flex items-center gap-2 text-gray-700"

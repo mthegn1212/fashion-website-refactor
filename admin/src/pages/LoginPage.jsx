@@ -6,17 +6,25 @@ import { useMutation } from "@tanstack/react-query";
 import Spinner from "../components/Spinner";
 import { toast, ToastContainer } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
+import { FaLock } from "react-icons/fa";
+import { FaEnvelope } from "react-icons/fa";
+import { useAuth } from "../store/authStore";
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { LoginUser } = userService();
-  const { setToken } = useContext(ShopContext);
-
-  const login = useMutation({
+  const { login } = useAuth();
+  const { navigate } = useContext(ShopContext);
+  const loginMutate = useMutation({
     mutationFn: LoginUser,
     onSuccess: (res) => {
       if (res.success) {
-        setToken(res.data);
+        login({
+          accessToken: res.data.accessToeken,
+          token: res.data.token,
+          user: res.data.user,
+        });
+
         navigate("/");
         console.log("login success");
       } else {
@@ -28,15 +36,17 @@ const LoginPage = () => {
     },
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    login.mutate({ email, password });
+  const handleSubmit = () => {
+    loginMutate.mutate({ email, password });
   };
+
   useEffect(() => {
-    toast.warning("tài khoảng admin:vominhtu1212004@gmail.com, pass: 111111");
+    toast.warning("tài khoảng admin:vominhtu1212004@gmail.com, pass: 123456");
   }, []);
+
   return (
     <>
+      <ToastContainer />
       <div
         className="min-h-screen flex items-center justify-center p-6"
         style={{
@@ -46,7 +56,7 @@ const LoginPage = () => {
         }}
       >
         {login.isPending && <Spinner />}
-        <div className="w-full max-w-130 bg-white/50 rounded-2xl shadow-black shadow-2xl overflow-hidden flex flex-col">
+        <div className="w-full max-w-130 bg-white/50 rounded-2xl shadow-black shadow-2xl flex flex-col">
           {/* Form Section */}
           <div className="flex-1 py-18 md:px-6 px-4 flex flex-col justify-center">
             <div className="max-w-md mx-auto w-full">
@@ -68,7 +78,7 @@ const LoginPage = () => {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  // handleSubmitLogin();
+                  handleSubmit();
                 }}
                 className="space-y-6 text-black  px-8"
               >
@@ -78,7 +88,7 @@ const LoginPage = () => {
                     Email
                   </label>
                   <div className="relative">
-                    {/* <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-red-600 " /> */}
+                    <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-red-600 " />
                     <input
                       type="email"
                       required
@@ -95,7 +105,7 @@ const LoginPage = () => {
                     Password
                   </label>
                   <div className="relative">
-                    {/* <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-800 " /> */}
+                    <FaLock className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-800 " />
                     <input
                       type="password"
                       required

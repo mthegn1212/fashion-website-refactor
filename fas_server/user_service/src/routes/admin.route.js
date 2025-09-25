@@ -10,11 +10,4 @@ const router = express.Router();
 router.get("/list/all", userController.getAll);
 router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
 
-// Cart
-// router.post("/", validate(cartAddSchema), userController.addCart);
-// router.put("/", validate(cartUpdateSchema), userController.updateCart);
-// router.delete("/", validate(cartAddSchema), userController.removeCart);
-// router.get("/", userController.getCart);
-// router.get("/count", userController.getCartCount);
-
 export default router;

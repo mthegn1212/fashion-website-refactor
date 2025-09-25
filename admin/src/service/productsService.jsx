@@ -21,14 +21,14 @@ export const ProductsService = () => {
 
   const createProduct = async ({ data }) => {
     try {
-      const res = await axios.post(backendUrl + resource, data, {
-        headers: {
-          token,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-      console.log(res.data);
-      return res.data;
+      // const res = await axios.post(backendUrl + resource, data, {
+      //   headers: {
+      //     token,
+      //     "Content-Type": "multipart/form-data",
+      //   },
+      // });
+      // console.log(res.data);
+      // return res.data;
     } catch (err) {
       toast.error("Failed to create product: " + (err.message || ""));
       console.error(err);

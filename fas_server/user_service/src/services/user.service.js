@@ -41,7 +41,6 @@ const getUserWithAddress = async (id) => {
   return { user, address };
 };
 
-
 const getUserById = async (id) => {
   return await User.findById(id);
 };
@@ -70,5 +69,5 @@ export default {
   updatePassword,
   getAllUsers,
   updateRole,
-  getUserWithAddress
+  getUserWithAddress,
 };

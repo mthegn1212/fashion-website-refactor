@@ -6,7 +6,7 @@ import { FaChevronCircleLeft } from "react-icons/fa";
 import { GrOverview } from "react-icons/gr";
 import { FaProductHunt } from "react-icons/fa";
 const Sidebar = ({ mobi }) => {
-  const { logOut } = useContext(ShopContext);
+  const { logout } = useContext(ShopContext);
   const location = useLocation();
 
   const isActive = (path) => {
@@ -140,7 +140,7 @@ const Sidebar = ({ mobi }) => {
             <li>
               <Link
                 to={"/login"}
-                onClick={logOut}
+                onClick={logout}
                 className="flex items-center p-3 text-gray-300 rounded-lg hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 hover:text-white group transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg"
               >
                 <svg

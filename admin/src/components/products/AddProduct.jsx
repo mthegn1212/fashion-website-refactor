@@ -15,8 +15,6 @@ import PricingAndStock from "./PricingAndStock";
 import ProductCategory from "./ProductCategory";
 
 const AddProduct = ({ setShowAddModal }) => {
-  const { getAllCategories } = categoriesService();
-  const { getAllBrands } = brandsService();
   const { createProduct } = ProductsService();
 
   const [form, setForm] = useState({
@@ -32,17 +30,8 @@ const AddProduct = ({ setShowAddModal }) => {
     bestseller: false,
     images: [],
   });
-  const [imagePreviews, setImagePreviews] = useState([]);
+  const [images, setImages] = useState([]);
   const maxImage = 5;
-
-  const { data: categories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: getAllCategories,
-  });
-  const { data: brands } = useQuery({
-    queryKey: ["brands"],
-    queryFn: getAllBrands,
-  });
 
   const queryClient = useQueryClient();
   const addProduct = useMutation({
@@ -71,21 +60,28 @@ const AddProduct = ({ setShowAddModal }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.images.length === 0) {
+    if (images.length === 0) {
       toast.error("Must have least 1 image!");
       return;
     }
+    console.log(images);
 
-    if (form.brand == "") {
-      form.brand = brands[0]._id;
-    }
+    // if (form.brand == "") {
+    //   form.brand = brands[0]._id;
+    // }
 
-    if (form.category == "") {
-      form.category = categories[0]._id;
-    }
+    // if (formDataToSend.category == "") {
+    //   formDataToSend.category = categories[0]._id;
+    // }
+
+    // Chuẩn bị form data để gửi
+    const formDataToSend = {
+      ...form,
+      images: images,
+    };
 
     const formData = new FormData();
-    Object.entries(form).forEach(([key, value]) => {
+    Object.entries(formDataToSend).forEach(([key, value]) => {
       if (key === "images") {
         value.forEach((img) => formData.append("images", img));
       } else {
@@ -96,37 +92,10 @@ const AddProduct = ({ setShowAddModal }) => {
     addProduct.mutate({ data: formData });
   };
 
-  const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-
-    const remainingSlots = maxImage - form.images.length;
-    const filesToAdd = files.slice(0, remainingSlots);
-
-    setForm((prev) => ({
-      ...prev,
-      images: [...prev.images, ...filesToAdd],
-    }));
-    setImagePreviews((prev) => [
-      ...prev,
-      ...filesToAdd.map((file) => URL.createObjectURL(file)),
-    ]);
-  };
-
-  const handleRemoveImage = (index) => {
-    setImagePreviews((prev) => prev.filter((_, i) => i !== index));
-    setForm((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index),
-    }));
-  };
-
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-        <div
-          className="absolute inset-0 cursor-pointer"
-          // onClick={() => setShowAddModal(false)}
-        />
+      <div className="fixed inset-0 z-50  flex items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div className="absolute inset-0 cursor-pointer" />
         <div className="relative w-full max-w-5xl h-[90vh] mt-10 rounded-2xl shadow-2xl border border-gray-300 bg-white flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 overflow-y-auto hide-scrollbar p-6">
             <h2 className="text-2xl text-left font-bold inline-flex gap-1 items-center">
@@ -142,7 +111,7 @@ const AddProduct = ({ setShowAddModal }) => {
             </div>
             <form
               onSubmit={handleSubmit}
-              className="pt-2 flex sm:flex-row flex-col  gap-2"
+              className="pt-2 flex sm:flex-row flex-col  gap-2 pb-10"
               // flex-wrap
             >
               {/* left side */}
@@ -156,11 +125,7 @@ const AddProduct = ({ setShowAddModal }) => {
               <div className="flex bg-gray-100 rounded-2xl  flex-col  w-full sm:w-1/3 p-5">
                 {/* <!-- Image gallery --> */}
                 <div className="h-2/3">
-                  <ImageForm
-                    imagePreviews={imagePreviews}
-                    onChange={handleImageChange}
-                    onRemove={handleRemoveImage}
-                  />
+                  <ImageForm images={images} setImages={setImages} />
                 </div>
 
                 <ProductCategory handleChange={handleChange} form={form} />

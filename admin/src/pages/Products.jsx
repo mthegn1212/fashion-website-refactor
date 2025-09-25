@@ -9,8 +9,7 @@ import Spinner from "../components/Spinner";
 import Search from "../components/Search";
 
 const Products = () => {
-  const [showAddModal, setShowAddModal] = useState(true);
-  // false
+  const [showAddModal, setShowAddModal] = useState(false);
   const [search, setSearch] = useState("");
   const { getAllProducts } = ProductsService();
   const [searchResult, setSearchResult] = useState([]);

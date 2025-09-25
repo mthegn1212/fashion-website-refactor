@@ -72,10 +72,8 @@ Một website thương mại điện tử hiện đại chuyên bán quần áo 
 
 ```
 📦 API Gateway (Port: 8000)
-├── 🔐 Auth Service (Port: 8001)
-├── 👤 User Service (Port: 8002)
-├── 🛍️ Product Service (Port: 8003)
-├── 🛒 Cart Service (Port: 8004)
+├── 👤 User Service (Port: 8001)
+├── 🛍️ Product Service (Port: 8002)
 └── 📦 Order Service (Port: 8005)
 ```
 
@@ -89,22 +87,6 @@ Một website thương mại điện tử hiện đại chuyên bán quần áo 
 ## 🏗️ Kiến trúc hệ thống
 
 Dự án sử dụng **Microservices Architecture** với các thành phần chính:
-
-```mermaid
-graph TB
-    Client[React Client :3000] --> Gateway[API Gateway :8000]
-    Gateway --> Auth[Auth Service :8001]
-    Gateway --> User[User Service :8002]
-    Gateway --> Product[Product Service :8003]
-    Gateway --> Cart[Cart Service :8004]
-    Gateway --> Order[Order Service :8005]
-
-    Auth --> MongoDB1[(Auth DB)]
-    User --> MongoDB2[(User DB)]
-    Product --> MongoDB3[(Product DB)]
-    Cart --> MongoDB4[(Cart DB)]
-    Order --> MongoDB5[(Order DB)]
-```
 
 ### **Frontend Architecture**
 

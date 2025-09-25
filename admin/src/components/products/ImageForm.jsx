@@ -1,7 +1,51 @@
+import { useState, useEffect } from "react";
 import { assets } from "../../assets/assets";
 import ImageUpload from "./ImageUpload";
-const ImageForm = ({ imagePreviews, onChange, onRemove }) => {
+
+const ImageForm = ({ images, setImages }) => {
   const maxImage = 4;
+  const [imagePreviews, setImagePreviews] = useState([]);
+
+  useEffect(() => {
+    if (images && images.length > 0) {
+      const previews = images.map((file) => {
+        if (typeof file === "string") {
+          return file; // Nếu là URL string
+        }
+        return URL.createObjectURL(file); // Nếu là File object
+      });
+      setImagePreviews(previews);
+    } else {
+      setImagePreviews([]);
+    }
+
+    // Cleanup function để giải phóng memory
+    return () => {
+      imagePreviews.forEach((preview) => {
+        if (preview.startsWith("blob:")) {
+          URL.revokeObjectURL(preview);
+        }
+      });
+    };
+  }, [images]);
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+
+    if (!files.length) return;
+
+    const remainingSlots = maxImage - images.length;
+    const filesToAdd = files.slice(0, remainingSlots);
+
+    setImages((prev) => [...prev, ...filesToAdd]);
+  };
+
+  const handleRemoveImage = (index) => {
+    if (imagePreviews[index] && imagePreviews[index].startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreviews[index]);
+    }
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  };
   return (
     <div className=" flex gap-5 flex-col m-3">
       {/* if there is at least one item */}
@@ -14,12 +58,11 @@ const ImageForm = ({ imagePreviews, onChange, onRemove }) => {
             <button
               type="button"
               className="absolute top-1 right-1 bg-white/80 hover:bg-red-500 hover:text-white rounded-full p-1 shadow transition z-10"
-              onClick={() => onRemove && onRemove(0)}
+              onClick={() => handleRemoveImage(0)}
               title="Xóa ảnh này"
             >
               <img src={assets.close} alt="X" className="w-4 h-4" />
-            </button>
-
+            </button>{" "}
             <img
               src={imagePreviews[0]}
               alt="Model wearing plain white basic tee."
@@ -39,7 +82,7 @@ const ImageForm = ({ imagePreviews, onChange, onRemove }) => {
               <button
                 type="button"
                 className="absolute top-1 right-1 bg-white/80 hover:bg-red-500 hover:text-white rounded-full p-1 shadow transition z-10"
-                onClick={() => onRemove && onRemove(index + 1)}
+                onClick={() => handleRemoveImage(index + 1)}
                 title="Xóa ảnh này"
               >
                 <img src={assets.close} alt="X" className="w-4 h-4" />
@@ -53,14 +96,14 @@ const ImageForm = ({ imagePreviews, onChange, onRemove }) => {
           ))}
         {imagePreviews.length > 0 && imagePreviews.length < maxImage ? (
           <div className="w-16 h-16 flex items-center justify-center">
-            <ImageUpload miniSize={true} onChange={onChange} />
+            <ImageUpload miniSize={true} onChange={handleImageChange} />
           </div>
         ) : null}
       </div>
       {/* if no items */}
       {imagePreviews.length === 0 ? (
         <div className="flex max-w-100 h-50">
-          <ImageUpload onChange={onChange} />
+          <ImageUpload onChange={handleImageChange} />
         </div>
       ) : null}
     </div>

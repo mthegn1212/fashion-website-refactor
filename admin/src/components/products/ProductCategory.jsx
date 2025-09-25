@@ -1,6 +1,19 @@
-import React from "react";
+import { useQuery } from "@tanstack/react-query";
 
+import { categoriesService } from "../../service/categoriesService";
+
+import { brandsService } from "../../service/brandsService";
 const ProductCategory = ({ handleChange, form }) => {
+  const { getAllCategories } = categoriesService();
+  const { getAllBrands } = brandsService();
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getAllCategories,
+  });
+  const { data: brands } = useQuery({
+    queryKey: ["brands"],
+    queryFn: getAllBrands,
+  });
   return (
     <>
       <div className="flex flex-col mx-5">

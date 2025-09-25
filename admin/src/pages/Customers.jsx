@@ -4,6 +4,7 @@ import { Trash2, User as UserIcon, Mail, Phone, Shield } from "lucide-react";
 import { userService } from "../service/userService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
+import { RiAdminFill } from "react-icons/ri";
 const Customers = () => {
   const [loading, setLoading] = useState(true);
   const { GetAllUser, DeleteUser } = userService();
@@ -26,22 +27,24 @@ const Customers = () => {
     }
   };
 
-  const { data: users, isLoading } = useQuery({
-    queryKey: ["users"],
-    queryFn: GetAllUser,
-  });
+  // const { data: users, isLoading } = useQuery({
+  //   queryKey: ["users"],
+  //   queryFn: GetAllUser,
+  // });
+  const users = [{}];
 
-  if (isLoading) return <p className="text-center mt-10">Đang tải...</p>;
+  // if (isLoading) return <p className="text-center mt-10">Đang tải...</p>;
 
   return (
     <div className="">
-      <h1 className="text-2xl font-bold mb-6 text-green-700">
-        🌿 Quản lý User
+      <h1 className="inline-flex gap-1 items-center text-2xl font-bold mb-6 text-indigo-700">
+        <RiAdminFill />
+        Management User
       </h1>
 
       <div className="overflow-hidden rounded-2xl shadow-lg border border-gray-200">
         <table className="w-full text-sm">
-          <thead className="bg-gradient-to-r from-green-500 to-emerald-500 text-white">
+          <thead className="bg-gradient-to-r from-indigo-500 to-emerald-500 text-white">
             <tr>
               <th className="p-3 text-left ">Tên</th>
               <th className="p-3 text-left flex">Email</th>

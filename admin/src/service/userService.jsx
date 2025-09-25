@@ -9,15 +9,13 @@ export const userService = () => {
 
   const LoginUser = async ({ email, password }) => {
     try {
-      const res = await axios.post(backendUrl + resource + "loginAdmin", {
+      const res = await axios.post(backendUrl + resource + "auth/login", {
         email,
         password,
       });
-
       return res.data;
     } catch (err) {
-      console.error(err);
-      toast.error(err.message);
+      throw err.response;
     }
   };
 

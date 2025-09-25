@@ -24,10 +24,20 @@ router.post("/logout", checkToken, userServiceProxy);
 
 // ================= USER =================
 // GET all users (admin only)
-router.get("/admin/list/all", checkToken, checkRole(["admin"]), userServiceProxy);
+router.get(
+  "/admin/list/all",
+  checkToken,
+  checkRole(["admin"]),
+  userServiceProxy
+);
 
 // Update role (admin only)
-router.put("admin/:id/role", checkToken, checkRole(["admin"]), userServiceProxy);
+router.put(
+  "admin/:id/role",
+  checkToken,
+  checkRole(["admin"]),
+  userServiceProxy
+);
 
 // ================= ADDRESS =================
 // Add address
@@ -41,7 +51,6 @@ router.patch("/address/:addressId", checkToken, userServiceProxy);
 
 // Delete address
 router.delete("/address/:addressId", checkToken, userServiceProxy);
-
 // Set default address
 router.patch("/address/:addressId/default", checkToken, userServiceProxy);
 

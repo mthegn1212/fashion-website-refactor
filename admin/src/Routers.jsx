@@ -13,12 +13,12 @@ const Routers = () => {
       <Routes>
         <Route path="/*" element={<OverView />} />
         <Route path="/products" element={<Products />} />
-        {/* <Route path="/orders" element={<Orders />} />
-        <Route path="/profile" element={<Profile />} />
-       
         <Route path="/customers" element={<Customers />} />
-        <Route path="/inbox" element={<Inbox />} /> */}
-        {/* <Route path="/categories" element={<CategoryBrandManager />} /> */}
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/profile" element={<Profile />} />
+
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/categories" element={<CategoryBrandManager />} />
       </Routes>
     </>
   );
