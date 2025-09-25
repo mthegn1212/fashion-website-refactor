@@ -21,21 +21,56 @@ router.delete("/:id", checkToken, productServiceProxy);
 // BRAND ROUTES
 router.post("/brands", checkToken, checkRole(["admin"]), productServiceProxy);
 router.get("/brands", productServiceProxy);
-router.put("/brands/:id", checkToken, checkRole(["admin"]), productServiceProxy);
-router.delete("/brands/:id", checkToken, checkRole(["admin"]), productServiceProxy);
-router.patch("/brands/:id/avatar", checkToken, checkRole(["admin"]), productServiceProxy);
+router.put(
+  "/brands/:id",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
+router.delete(
+  "/brands/:id",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
+router.patch(
+  "/brands/:id/avatar",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
 
 // CATEGORY ROUTES
-router.post("/categories", checkToken, checkRole(["admin"]), productServiceProxy);
+router.post(
+  "/categories",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
 router.get("/categories", productServiceProxy);
-router.put("/categories/:id", checkToken, checkRole(["admin"]), productServiceProxy);
-router.delete("/categories/:id", checkToken, checkRole(["admin"]), productServiceProxy);
+router.put(
+  "/categories/:id",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
+router.delete(
+  "/categories/:id",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
 
 // TAG ROUTES
 router.post("/tags", checkToken, checkRole(["admin"]), productServiceProxy);
 router.get("/tags", productServiceProxy);
 router.put("/tags/:id", checkToken, checkRole(["admin"]), productServiceProxy);
-router.delete("/tags/:id", checkToken, checkRole(["admin"]), productServiceProxy);
+router.delete(
+  "/tags/:id",
+  checkToken,
+  checkRole(["admin"]),
+  productServiceProxy
+);
 
 // REVIEW ROUTES
 router.post("/reviews", checkToken, productServiceProxy);
@@ -47,7 +82,17 @@ router.delete("/reviews/:id", checkToken, productServiceProxy);
 router.post("/variants", checkToken, checkRole(["admin"]), productServiceProxy);
 router.get("/variants/:id", productServiceProxy);
 router.get("/variants", productServiceProxy);
-router.put("/variants/:id", checkRole(["admin"]), checkToken, productServiceProxy);
-router.delete("/variants/:id", checkRole(["admin"]), checkToken, productServiceProxy);
+router.put(
+  "/variants/:id",
+  checkRole(["admin"]),
+  checkToken,
+  productServiceProxy
+);
+router.delete(
+  "/variants/:id",
+  checkRole(["admin"]),
+  checkToken,
+  productServiceProxy
+);
 
 export default router;

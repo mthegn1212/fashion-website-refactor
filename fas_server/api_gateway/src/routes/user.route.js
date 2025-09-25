@@ -27,7 +27,6 @@ router.post("/profile/:id", checkToken, userServiceProxy);
 
 // ADMIN ONLY ROUTES
 // GET all users (admin only)
-<<<<<<< HEAD
 router.get(
   "/admin/list/all",
   checkToken,
@@ -35,9 +34,6 @@ router.get(
   userServiceProxy
 );
 
-=======
-router.get("/admin/list/all", checkToken, checkRole(["admin"]), userServiceProxy);
->>>>>>> 217a474c905883e822e4607250e8597cfd466163
 // Update role (admin only)
 router.put(
   "admin/:id/role",
