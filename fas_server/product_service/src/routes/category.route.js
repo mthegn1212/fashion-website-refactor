@@ -1,7 +1,7 @@
 import express from 'express';
 import categoryController from '../controllers/category.controller.js';
 import { categorySchema } from '../schemas/validate.schema.js';
-import validate from '../middlewares/validate.js';
+import validate from '../middlewares/validate.middleware.js';
 
 const router = express.Router();
 

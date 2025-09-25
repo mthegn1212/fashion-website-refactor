@@ -1,7 +1,7 @@
 import express from 'express';
 import reviewController from '../controllers/review.controller.js';
 import { reviewSchema } from '../schemas/validate.schema.js';
-import validate from '../middlewares/validate.js';
+import validate from '../middlewares/validate.middleware.js';
 
 const router = express.Router();
 

@@ -7,11 +7,6 @@ import { updateRoleSchema, registerSchema } from "../schemas/user.schema.js";
 const router = express.Router();
 
 router.post("/register", validate(registerSchema), userController.register);
-router.get("/all", userController.getAll);
-router.put("/:id/role", validate(updateRoleSchema), userController.updateRole);
+router.post("/profile/:id", userController.getProfile);
 
-// admin blook or delete user
-// router.put("/:id/block", validate(updateRoleSchema), userController.blockUser);
-
-router.post("/profile", userController.getProfile);
 export default router;

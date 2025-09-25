@@ -19,6 +19,11 @@ app.get("/", (req, res) => {
   res.json({ service: "user_service", status: "ok" });
 });
 
+// health check route
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
 app.use("/api/users/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/users/address", addressRoutes);
