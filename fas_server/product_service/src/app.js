@@ -9,9 +9,12 @@ import tagRoutes from "./routes/tag.route.js";
 import variantRoutes from "./routes/variant.route.js";
 
 import errorHandler from "./middlewares/errorHandler.middleware.js";
+import morgan from "morgan";
 
 dotenv.config();
 const app = express();
+
+app.use(morgan("dev"));
 
 app.use(express.json());
 
@@ -22,7 +25,7 @@ app.get("/", (req, res) => {
 
 // health check route
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+  res.json({ status: "ok con dê" });
 });
 
 // routes

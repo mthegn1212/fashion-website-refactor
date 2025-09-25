@@ -22,9 +22,14 @@ const productController = {
 
   getProducts: async (req, res, next) => {
     try {
-      const { filter = {}, skip = 0, limit = 10, sort = {} } = req.query;
-      const response = await productService.getProducts(filter, { skip, limit, sort });
-      res.status(response.statusCode).json(response);
+      // const { filter = {}, skip = 0, limit = 10, sort = {} } = req.query;
+      // const response = await productService.getProducts(filter, {
+      //   skip,
+      //   limit,
+      //   sort,
+      // });
+      // res.status(response.statusCode).json(response);
+      res.json({ status: "okee  me" });
     } catch (err) {
       next(err);
     }
@@ -32,7 +37,10 @@ const productController = {
 
   updateProduct: async (req, res, next) => {
     try {
-      const response = await productService.updateProduct(req.params.id, req.body);
+      const response = await productService.updateProduct(
+        req.params.id,
+        req.body
+      );
       res.status(response.statusCode).json(response);
     } catch (err) {
       next(err);
@@ -46,7 +54,7 @@ const productController = {
     } catch (err) {
       next(err);
     }
-  }
+  },
 };
 
 export default productController;
