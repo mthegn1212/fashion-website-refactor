@@ -2,11 +2,11 @@ import express from "express";
 import dotenv from "dotenv";
 
 import brandRoutes from "./routes/brand.route.js";
-import categoryRoutes from "./routes/category.route.js";
-import productRoutes from "./routes/product.route.js";
-import reviewRoutes from "./routes/review.route.js";
-import tagRoutes from "./routes/tag.route.js";
-import variantRoutes from "./routes/variant.route.js";
+// import categoryRoutes from "./routes/category.route.js";
+// import productRoutes from "./routes/product.route.js";
+// import reviewRoutes from "./routes/review.route.js";
+// import tagRoutes from "./routes/tag.route.js";
+// import variantRoutes from "./routes/variant.route.js";
 
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import morgan from "morgan";
@@ -30,11 +30,11 @@ app.get("/api/health", (req, res) => {
 
 // routes
 app.use("/api/brands", brandRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/products", productRoutes);
-app.use("/api/reviews", reviewRoutes);
-app.use("/api/tags", tagRoutes);
-app.use("/api/variants", variantRoutes);
+// app.use("/api/categories", categoryRoutes);
+// app.use("/api/products", productRoutes);
+// app.use("/api/reviews", reviewRoutes);
+// app.use("/api/tags", tagRoutes);
+// app.use("/api/variants", variantRoutes);
 
 // error handler
 app.use(errorHandler);
