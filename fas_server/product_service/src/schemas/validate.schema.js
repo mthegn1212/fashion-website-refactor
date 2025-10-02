@@ -1,50 +1,36 @@
 import Joi from "joi";
 
-// Product
+// Product Schema
 export const productSchema = Joi.object({
   name: Joi.string().required(),
-  shortDescription: Joi.string().required(),
-  longDescription: Joi.string().required(),
-  brand: Joi.string().required(), // ObjectId dạng string
-  categories: Joi.array().items(Joi.string().required()).min(1).required(),
-  tags: Joi.array().items(Joi.string()),
-  images: Joi.array().items(Joi.string().uri()).min(1).max(5).required(),
-});
-
-// Variant
-export const variantSchema = Joi.object({
-  product: Joi.string().required(),
-  size: Joi.string().required(),
-  color: Joi.string().required(),
-  type: Joi.string().allow(""),
-  price: Joi.number().min(0).required(),
-  stock: Joi.number().min(0).required(),
-  images: Joi.array().items(Joi.string().uri()).min(1).max(5).required(),
-});
-
-// Category
-export const categorySchema = Joi.object({
-  name: Joi.string().required(),
   description: Joi.string().allow(""),
-});
+  price: Joi.number().positive().required(),
+  brand: Joi.string().hex().length(24).required(), // ObjectId
+  categories: Joi.array().items(Joi.string().hex().length(24)),
+  tags: Joi.array().items(Joi.string().hex().length(24)),
+  inStock: Joi.number().min(0),
+  status: Joi.string().valid("active", "inactive").default("active"),
+}).min(1);
 
-// Tag
+// Review Schema
+export const reviewSchema = Joi.object({
+  product: Joi.string().hex().length(24).required(),
+  user: Joi.string().hex().length(24).required(),
+  rating: Joi.number().min(1).max(5).required(),
+  comment: Joi.string().allow(""),
+}).min(1);
+
+// Tag Schema
 export const tagSchema = Joi.object({
   name: Joi.string().required(),
-  avt: Joi.string().allow(""),
-});
+  slug: Joi.string().required(),
+}).min(1);
 
-// Brand
-export const brandSchema = Joi.object({
+// Variant Schema
+export const variantSchema = Joi.object({
+  product: Joi.string().hex().length(24).required(),
   name: Joi.string().required(),
-  description: Joi.string().allow(""),
-});
-
-// Review
-export const reviewSchema = Joi.object({
-  product: Joi.string().required(),
-  user: Joi.string(), // optional nếu có user
-  username: Joi.string().allow(""), // optional nếu không có user
-  comment: Joi.string().required(),
-  rating: Joi.number().min(1).max(5).required(),
-});
+  price: Joi.number().positive().required(),
+  stock: Joi.number().min(0).default(0),
+  attributes: Joi.object().pattern(Joi.string(), Joi.string()).optional(),
+}).min(1);

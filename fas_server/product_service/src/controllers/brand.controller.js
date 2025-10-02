@@ -5,6 +5,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 
 const brandController = {
+  // Tạo mới brand
   createBrand: async (req, res, next) => {
     try {
       const file = req.file || [];
@@ -15,43 +16,24 @@ const brandController = {
     }
   },
 
+  // Lấy tất cả brands
   getBrands: async (req, res, next) => {
     try {
       const response = await brandService.getBrands();
-      res.json(new ApiResponse({ data: response }));
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
-      console.log(err);
       next(err);
     }
   },
-  // Lấy danh sách brands với pagination và search
-  // getBrands: async (req, res, next) => {
-  //   try {
-  //     const query = {
-  //       page: req.query.page,
-  //       limit: req.query.limit,
-  //       search: req.query.search,
-  //       sortBy: req.query.sortBy,
-  //       sortOrder: req.query.sortOrder,
-  //     };
-
-  //     const response = await brandService.getBrands(query);
-  //     res.status(response.statusCode).json(response);
-  //   } catch (err) {
-  //     next(err);
-  //   }
-  // },
 
   // Lấy brand theo ID
   getBrandById: async (req, res, next) => {
     try {
       const { id } = req.params;
-      if (!id) {
-        throw new ApiError(400, "Brand ID is required");
-      }
+      if (!id) throw new ApiError(400, "Brand ID is required");
 
-      const response = await brandService.getBrandById(id);
-      res.status(response.statusCode).json(response);
+      const brand = await brandService.getBrandById(id);
+      return res.json(new ApiResponse({ data: brand }));
     } catch (err) {
       next(err);
     }
@@ -60,7 +42,6 @@ const brandController = {
   // Cập nhật brand
   updateBrand: async (req, res, next) => {
     try {
-      // Kiểm tra validation errors
       const errors = validationResult(req);
       if (!errors.isEmpty()) {
         return res.status(400).json({
@@ -71,28 +52,35 @@ const brandController = {
       }
 
       const { id } = req.params;
-      if (!id) {
-        throw new ApiError(400, "Brand ID is required");
-      }
+      if (!id) throw new ApiError(400, "Brand ID is required");
 
       const files = req.files || [];
-      const response = await brandService.updateBrand(id, req.body, files);
-      res.status(response.statusCode).json(response);
+      const brand = await brandService.updateBrand(id, req.body, files);
+
+      return res.json(
+        new ApiResponse({
+          data: brand,
+          message: "Brand updated successfully",
+        })
+      );
     } catch (err) {
       next(err);
     }
   },
 
-  // Xóa brand
+  // Xóa brand theo ID
   deleteBrand: async (req, res, next) => {
     try {
       const { id } = req.params;
-      if (!id) {
-        throw new ApiError(400, "Brand ID is required");
-      }
+      if (!id) throw new ApiError(400, "Brand ID is required");
 
-      const response = await brandService.deleteBrand(id);
-      res.status(response.statusCode).json(response);
+      const result = await brandService.deleteBrand(id);
+      return res.json(
+        new ApiResponse({
+          data: result,
+          message: "Brand deleted successfully",
+        })
+      );
     } catch (err) {
       next(err);
     }
@@ -102,17 +90,20 @@ const brandController = {
   updateBrandImage: async (req, res, next) => {
     try {
       const { id } = req.params;
-      if (!id) {
-        throw new ApiError(400, "Brand ID is required");
-      }
+      if (!id) throw new ApiError(400, "Brand ID is required");
 
       const files = req.files;
       if (!files || files.length === 0) {
         throw new ApiError(400, "Image file is required");
       }
 
-      const response = await brandService.updateBrandImage(id, files);
-      res.status(response.statusCode).json(response);
+      const brand = await brandService.updateBrandImage(id, files);
+      return res.json(
+        new ApiResponse({
+          data: brand,
+          message: "Brand image updated",
+        })
+      );
     } catch (err) {
       next(err);
     }
@@ -122,18 +113,21 @@ const brandController = {
   removeBrandImage: async (req, res, next) => {
     try {
       const { id } = req.params;
-      if (!id) {
-        throw new ApiError(400, "Brand ID is required");
-      }
+      if (!id) throw new ApiError(400, "Brand ID is required");
 
-      const response = await brandService.removeBrandImage(id);
-      res.status(response.statusCode).json(response);
+      const brand = await brandService.removeBrandImage(id);
+      return res.json(
+        new ApiResponse({
+          data: brand,
+          message: "Brand image removed",
+        })
+      );
     } catch (err) {
       next(err);
     }
   },
 
-  // Bulk operations
+  // Xóa nhiều brands (bulk)
   deleteBrands: async (req, res, next) => {
     try {
       const { ids } = req.body;
@@ -146,26 +140,27 @@ const brandController = {
 
       for (const id of ids) {
         try {
-          const response = await brandService.deleteBrand(id);
-          results.push({ id, success: true, message: response.message });
+          const result = await brandService.deleteBrand(id);
+          results.push({ id, success: true, message: result.message });
         } catch (error) {
           errors.push({ id, success: false, message: error.message });
         }
       }
 
-      res.status(200).json({
-        success: true,
-        message: `Processed ${ids.length} brands`,
-        data: {
-          successful: results,
-          failed: errors,
-          summary: {
-            total: ids.length,
-            successful: results.length,
-            failed: errors.length,
+      return res.json(
+        new ApiResponse({
+          message: `Processed ${ids.length} brands`,
+          data: {
+            successful: results,
+            failed: errors,
+            summary: {
+              total: ids.length,
+              successful: results.length,
+              failed: errors.length,
+            },
           },
-        },
-      });
+        })
+      );
     } catch (err) {
       next(err);
     }
