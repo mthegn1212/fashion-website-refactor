@@ -32,16 +32,6 @@ router.put(
 router.delete("/:id", brandController.deleteBrand);
 
 // Cập nhật hình ảnh riêng (nếu muốn tách chức năng này)
-router.patch(
-  "/:id/image",
-  upload.any(),
-  brandController.updateBrandImage
-);
-
-// // Xóa hình ảnh riêng
-// router.delete("/:id/image", brandController.removeBrandImage);
-
-// // Xóa nhiều brand cùng lúc (bulk delete)
-// router.delete("/", brandController.deleteBrands);
+router.patch("/:id/image", upload.any(), brandController.updateBrandImage);
 
 export default router;

@@ -1,5 +1,4 @@
 import Category from "../models/category.model.js";
-import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/ApiError.js";
 
 const createCategory = async (data) => {
@@ -11,16 +10,12 @@ const createCategory = async (data) => {
   };
 
   const category = await Category.create(categoryData);
-  return new ApiResponse(201, category, "Category created successfully");
+  return category;
 };
 
 const getCategories = async () => {
   const categories = await Category.find();
-  return new ApiResponse({
-    status: 200,
-    data: categories,
-    message: "Categories retrieved successfully",
-  });
+  return categories;
 };
 
 const updateCategory = async (id, data) => {
@@ -30,22 +25,14 @@ const updateCategory = async (id, data) => {
   });
   if (!category) throw new ApiError(404, "Category not found");
 
-  return new ApiResponse({
-    status: 200,
-    data: category,
-    message: "Category updated successfully",
-  });
+  return category;
 };
 
 const deleteCategory = async (id) => {
   const category = await Category.findByIdAndDelete(id);
   if (!category) throw new ApiError(404, "Category not found");
 
-  return new ApiResponse({
-    status: 200,
-    data: category,
-    message: "Category deleted successfully",
-  });
+  return category;
 };
 
 export default {

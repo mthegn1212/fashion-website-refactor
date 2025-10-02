@@ -1,14 +1,25 @@
 import express from "express";
 import productController from "../controllers/product.controller.js";
-import { productUpdateSchema, productCreateSchema } from "../schemas/product.schema.js";
+import {
+  productUpdateSchema,
+  productCreateSchema,
+} from "../schemas/product.schema.js";
 import validate from "../middlewares/validate.middleware.js";
 
 const router = express.Router();
 
-router.post("/", validate(productCreateSchema), productController.createProduct);
+router.post(
+  "/",
+  validate(productCreateSchema),
+  productController.createProduct
+);
 router.get("/:id", productController.getProductById);
 router.get("/", productController.getProducts);
-router.put("/:id", validate(productUpdateSchema), productController.updateProduct);
+router.put(
+  "/:id",
+  validate(productUpdateSchema),
+  productController.updateProduct
+);
 router.delete("/:id", productController.deleteProduct);
 
 export default router;

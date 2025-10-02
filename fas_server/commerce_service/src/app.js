@@ -21,12 +21,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // root route
 app.get("/", (req, res) => {
-  res.json({ service: "product_service", status: "ok" });
-});
-
-// health check route
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok con dê" });
+  res.json({ service: "ecommerce_service", status: "ok" });
 });
 
 // routes
@@ -34,8 +29,8 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/reviews", reviewRoutes);
-app.use("/api/tags", tagRoutes);
-app.use("/api/variants", variantRoutes);
+// app.use("/api/tags", tagRoutes);
+// app.use("/api/variants", variantRoutes);
 
 // error handler
 app.use(errorHandler);

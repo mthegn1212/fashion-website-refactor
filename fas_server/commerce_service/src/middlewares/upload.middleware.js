@@ -31,9 +31,9 @@ export const removeImage = (file) => {
     const filePath = path.resolve("uploads", file.filename);
     fs.unlink(filePath, (err) => {
       if (err) {
-        console.error("❌ Failed to delete file:", err.message);
+        console.error(" Failed to delete file:", err.message);
       } else {
-        console.log("🗑️ Deleted temp file:", filePath);
+        console.log(" Deleted temp file:", filePath);
       }
     });
   }
