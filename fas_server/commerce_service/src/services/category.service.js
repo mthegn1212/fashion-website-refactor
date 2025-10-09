@@ -2,15 +2,32 @@ import Category from "../models/category.model.js";
 import ApiError from "../utils/ApiError.js";
 
 const createCategory = async (data) => {
-  const categoryData = {
-    name: data.name,
-    description: data.description || "",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
+  try {
+    // console.log("Creating category with data:", data);
+    
+    const categoryData = {
+      name: data.name.trim(),
+      description: data.description?.trim() || "",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
 
-  const category = await Category.create(categoryData);
-  return category;
+    // Check if category already exists
+    const existingCategory = await Category.findOne({ 
+      name: categoryData.name 
+    });
+    
+    if (existingCategory) {
+      throw new Error(`Category with name "${categoryData.name}" already exists`);
+    }
+
+    const category = await Category.create(categoryData);
+    console.log("Category created successfully:", category);
+    return category;
+  } catch (error) {
+    console.error("Error in createCategory service:", error);
+    throw error;
+  }
 };
 
 const getCategories = async () => {

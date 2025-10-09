@@ -4,6 +4,7 @@ import ApiResponse from "../utils/apiResponse.js";
 const categoryController = {
   createCategory: async (req, res, next) => {
     try {
+      console.log(req.body);
       const response = await categoryService.createCategory(req.body);
       console.log(response);
       return res.json(

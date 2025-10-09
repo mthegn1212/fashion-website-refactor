@@ -4,12 +4,14 @@ import {
   productUpdateSchema,
   productCreateSchema,
 } from "../schemas/product.schema.js";
+import { upload } from "../middlewares/upload.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 
 const router = express.Router();
 
 router.post(
   "/",
+  upload.array("images", 4),
   validate(productCreateSchema),
   productController.createProduct
 );

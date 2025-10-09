@@ -29,8 +29,8 @@ app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/reviews", reviewRoutes);
-// app.use("/api/tags", tagRoutes);
-// app.use("/api/variants", variantRoutes);
+app.use("/api/tags", tagRoutes);
+app.use("/api/variants", variantRoutes);
 
 // error handler
 app.use(errorHandler);

@@ -1,12 +1,41 @@
 // controllers/variant.controller.js
 import variantService from "../services/variant.service.js";
+import ApiResponse from "../utils/apiResponse.js";
+import fs from 'fs';
 
 const variantController = {
   createVariant: async (req, res, next) => {
     try {
-      const response = await variantService.createVariant(req.body);
-      res.status(response.statusCode).json(response);
+      console.log('Creating variant with body:', req.body);
+      console.log('Uploaded files:', req.files);
+      
+      const response = await variantService.createVariant(req.body, req.files);
+      console.log('Variant created:', response);
+      
+      return res.status(201).json(
+        new ApiResponse({
+          status: 201,
+          data: response,
+          message: "Variant created successfully",
+        })
+      );
     } catch (err) {
+      console.error('Error in createVariant controller:', err);
+      
+      // Xóa files tạm nếu có lỗi
+      if (req.files) {
+        req.files.forEach(file => {
+          try {
+            if (file.path && fs.existsSync(file.path)) {
+              fs.unlinkSync(file.path);
+              console.log('✓ Deleted temp file in variant controller:', file.path);
+            }
+          } catch (fileError) {
+            console.error('Error deleting temp file:', fileError.message);
+          }
+        });
+      }
+      
       next(err);
     }
   },
@@ -14,7 +43,7 @@ const variantController = {
   getVariantById: async (req, res, next) => {
     try {
       const response = await variantService.getVariantById(req.params.id);
-      res.status(response.statusCode).json(response);
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
     }
@@ -24,7 +53,7 @@ const variantController = {
     try {
       const { filter = {}, skip = 0, limit = 10, sort = {} } = req.query;
       const response = await variantService.getVariants(filter, { skip, limit, sort });
-      res.status(response.statusCode).json(response);
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
     }
@@ -33,7 +62,7 @@ const variantController = {
   updateVariant: async (req, res, next) => {
     try {
       const response = await variantService.updateVariant(req.params.id, req.body);
-      res.status(response.statusCode).json(response);
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
     }
@@ -42,7 +71,7 @@ const variantController = {
   deleteVariant: async (req, res, next) => {
     try {
       const response = await variantService.deleteVariant(req.params.id);
-      res.status(response.statusCode).json(response);
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
     }

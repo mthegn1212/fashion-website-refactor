@@ -1,18 +1,29 @@
+// middlewares/upload.middleware.js
 import multer from "multer";
 import path from "path";
 import fs from "fs";
 
 const uploadDir = "./uploads";
 
-// nếu chưa có folder thì tạo
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Đảm bảo thư mục uploads tồn tại
+const ensureUploadsDir = () => {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log('✓ Created uploads directory');
+  }
+};
+
+ensureUploadsDir();
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + "-" + file.originalname.replace(/\s/g, "")),
+  destination: (req, file, cb) => {
+    ensureUploadsDir(); // Đảm bảo thư mục tồn tại trước khi save
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = Date.now() + "-" + Math.round(Math.random() * 1E9) + path.extname(file.originalname);
+    cb(null, uniqueName);
+  },
 });
 
 const fileFilter = (req, file, cb) => {
@@ -24,17 +35,26 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-export const upload = multer({ storage, fileFilter });
+export const upload = multer({ 
+  storage, 
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+    files: 4 // Maximum 4 files
+  }
+});
 
 export const removeImage = (file) => {
   if (file && file.filename) {
     const filePath = path.resolve("uploads", file.filename);
-    fs.unlink(filePath, (err) => {
-      if (err) {
-        console.error(" Failed to delete file:", err.message);
-      } else {
-        console.log(" Deleted temp file:", filePath);
-      }
-    });
+    if (fs.existsSync(filePath)) {
+      fs.unlink(filePath, (err) => {
+        if (err) {
+          console.error("Failed to delete file:", err.message);
+        } else {
+          console.log("Deleted temp file:", filePath);
+        }
+      });
+    }
   }
 };
