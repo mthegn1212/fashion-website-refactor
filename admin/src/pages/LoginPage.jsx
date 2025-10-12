@@ -1,7 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { assets } from "../assets/assets";
 import Footer from "../components/footer_component/Footer";
-import { userService } from "../service/userService";
 import { useMutation } from "@tanstack/react-query";
 import Spinner from "../components/Spinner";
 import { toast, ToastContainer } from "react-toastify";
@@ -9,24 +8,24 @@ import { ShopContext } from "../context/ShopContext";
 import { FaLock } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa";
 import { useAuth } from "../store/authStore";
+import { authService } from "../service/authService";
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { LoginUser } = userService();
+  const { loginAdmin } = authService();
   const { login } = useAuth();
   const { navigate } = useContext(ShopContext);
+
   const loginMutate = useMutation({
-    mutationFn: LoginUser,
+    mutationFn: loginAdmin,
     onSuccess: (res) => {
       if (res.success) {
         login({
-          accessToken: res.data.accessToeken,
-          token: res.data.token,
+          accessToken: res.data.accessToken,
+          refeshToken: res.data.refeshToken,
           user: res.data.user,
         });
-
-        navigate("/");
-        console.log("login success");
+        navigate("/overview");
       } else {
         toast.error(res.message);
       }

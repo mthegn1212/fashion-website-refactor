@@ -13,7 +13,7 @@ export const refreshTokenSchema = Joi.object({
 
 // Logout
 export const logoutSchema = Joi.object({
-  token: Joi.string().required(),
+  refreshToken: Joi.string().required(),
 });
 
 // Đổi mật khẩu
@@ -46,6 +46,8 @@ export const guestCheckoutSchema = Joi.object({
     state: Joi.string().required(),
     zipCode: Joi.string().required(),
     country: Joi.string().required(),
-    isDefault: Joi.boolean().optional()
-  }).optional().required()
+    isDefault: Joi.boolean().optional(),
+  })
+    .optional()
+    .required(),
 });

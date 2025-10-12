@@ -34,7 +34,7 @@ const DashboardLayout = () => {
             </div>
           )}
           <div className="flex flex-col w-full bg-gray-100">
-            <div className="flex flex-col my-10 mx-5 md:mx-10 lg:mx-10">
+            <div className="flex flex-col">
               <Routers />
             </div>
           </div>

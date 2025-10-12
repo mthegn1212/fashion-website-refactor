@@ -7,7 +7,7 @@ const authTokenSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       required: true,
     },
-    token: {
+    refreshToken: {
       type: String,
       required: true,
     },

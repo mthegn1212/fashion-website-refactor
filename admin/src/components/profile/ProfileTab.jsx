@@ -1,21 +1,12 @@
 import { useEffect, useState } from "react";
-import {
-  Edit,
-  Save,
-  X,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Sparkles,
-} from "lucide-react";
+import { Edit, Save, X, User, Mail, Sparkles } from "lucide-react";
 import { userService } from "../../service/userService";
 import { toast } from "react-toastify";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import AddressManage from "./AddressManage";
 
 const ProfileTab = ({ user }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [loading, setLoading] = useState(false);
   const { UpdateUser } = userService();
 
   const [userInfo, setUserInfo] = useState({
@@ -23,6 +14,7 @@ const ProfileTab = ({ user }) => {
     email: "",
     phone: "",
     address: "",
+    addresses: [],
     avatar: "",
   });
 
@@ -32,21 +24,11 @@ const ProfileTab = ({ user }) => {
         name: user.name || "",
         email: user.email || "",
         phone: user.phone || "",
-        address: user.address || "",
+        addresses: user.addresses || (user.address ? [user.address] : []),
         avatar: user.avatar || "",
       });
     }
   }, [user]);
-
-  const queryClient = useQueryClient();
-  const { mutate, isPending } = useMutation({
-    mutationFn: UpdateUser,
-    onSuccess: (res) => {
-      toast.success("update successfully!");
-      setIsEditing(false);
-      queryClient.invalidateQueries("user");
-    },
-  });
 
   return (
     <>
@@ -54,11 +36,11 @@ const ProfileTab = ({ user }) => {
         {/* Header Section */}
         <div className="flex justify-between items-start mb-8">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl">
+            <div className="p-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl">
               <User className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-gray-900">
                 Thông tin cá nhân
               </h2>
               <p className="text-gray-600">
@@ -68,7 +50,7 @@ const ProfileTab = ({ user }) => {
           </div>
           <button
             onClick={() => setIsEditing((s) => !s)}
-            className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 ${
+            className={`flex items-center space-x-2 px-4 py-1 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 ${
               isEditing
                 ? "bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg hover:shadow-xl"
                 : "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg hover:shadow-xl"
@@ -113,8 +95,9 @@ const ProfileTab = ({ user }) => {
                       name: e.target.value,
                     })
                   }
+                  required
                   disabled={!isEditing}
-                  className={`w-full px-4 py-4 border-2 rounded-xl transition-all duration-300 ${
+                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-300 ${
                     isEditing
                       ? "border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 bg-white"
                       : "border-gray-200 bg-gradient-to-r from-gray-50 to-indigo-50 text-gray-700"
@@ -128,7 +111,6 @@ const ProfileTab = ({ user }) => {
                 )}
               </div>
             </div>
-
             {/* Email Field */}
             <div className="group">
               <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
@@ -143,78 +125,14 @@ const ProfileTab = ({ user }) => {
                   type="email"
                   value={userInfo.email}
                   disabled
-                  className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl bg-gradient-to-r from-gray-100 to-gray-50 text-gray-600 cursor-not-allowed"
+                  className="w-full px-2 py-2 border-1 border-gray-200 rounded-xl bg-gradient-to-r from-gray-100 to-gray-50 text-gray-600 cursor-not-allowed"
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-4">
                   <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
                 </div>
               </div>
             </div>
-
-            {/* Phone Field */}
-            <div className="group">
-              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <Phone className="w-4 h-4 text-indigo-600" />
-                <span>Số điện thoại</span>
-              </label>
-              <div className="relative">
-                <input
-                  type="tel"
-                  value={userInfo.phone}
-                  maxLength={11}
-                  onChange={(e) =>
-                    setUserInfo({
-                      ...userInfo,
-                      phone: e.target.value,
-                    })
-                  }
-                  disabled={!isEditing}
-                  className={`w-full px-4 py-4 border-2 rounded-xl transition-all duration-300 ${
-                    isEditing
-                      ? "border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 bg-white"
-                      : "border-gray-200 bg-gradient-to-r from-gray-50 to-indigo-50 text-gray-700"
-                  } placeholder-gray-400`}
-                  placeholder="Nhập số điện thoại"
-                />
-                {isEditing && (
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-4">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Address Field */}
-            <div className="group lg:col-span-2">
-              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <MapPin className="w-4 h-4 text-indigo-600" />
-                <span>Địa chỉ</span>
-              </label>
-              <div className="relative">
-                <textarea
-                  value={userInfo.address}
-                  onChange={(e) =>
-                    setUserInfo({
-                      ...userInfo,
-                      address: e.target.value,
-                    })
-                  }
-                  disabled={!isEditing}
-                  rows="4"
-                  className={`w-full px-4 py-4 border-2 rounded-xl transition-all duration-300 resize-none ${
-                    isEditing
-                      ? "border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 bg-white"
-                      : "border-gray-200 bg-gradient-to-r from-gray-50 to-indigo-50 text-gray-700"
-                  } placeholder-gray-400`}
-                  placeholder="Nhập địa chỉ của bạn"
-                />
-                {isEditing && (
-                  <div className="absolute top-4 right-4">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <AddressManage user_id={user._id} />
           </div>
 
           {/* Action Buttons */}
@@ -225,8 +143,8 @@ const ProfileTab = ({ user }) => {
                 onClick={() => {
                   if (user) {
                     setUserInfo({
-                      name: user.name || "",
-                      email: user.email || "",
+                      name: user.name,
+                      email: user.email,
                       phone: user.phone || "",
                       address: user.address || "",
                       avatar: user.avatar || "",
@@ -234,14 +152,14 @@ const ProfileTab = ({ user }) => {
                   }
                   setIsEditing(false);
                 }}
-                className="px-8 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all duration-300 font-medium border-2 border-gray-200 hover:border-gray-300"
+                className="px-3 py-1 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all duration-300 font-medium border-2 border-gray-200 hover:border-gray-300"
               >
                 Hủy thay đổi
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 <div className="flex items-center space-x-2">
                   <Save className="w-4 h-4" />

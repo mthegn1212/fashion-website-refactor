@@ -11,18 +11,20 @@ const addressController = {
     }
   },
 
-  getAddressById: async (req, res, next) => {
-    try {
-      const address = await addressService.getAddressById(req.params.id);
-      res.json(new ApiResponse({ data: address }));
-    } catch (error) {
-      next(error);
-    }
-  },
+  // getAddressById: async (req, res, next) => {
+  //   try {
+  //     const address = await addressService.getAddressById(req.params.id);
+  //     res.json(new ApiResponse({ data: address }));
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // },
 
   getAddressByUserId: async (req, res, next) => {
     try {
-      const addresses = await addressService.getAddressByUserId(req.params.userId);
+      const addresses = await addressService.getAddressByUserId(
+        req.params.userId
+      );
       res.json(new ApiResponse({ data: addresses }));
     } catch (error) {
       next(error);
@@ -31,7 +33,10 @@ const addressController = {
 
   updateAddress: async (req, res, next) => {
     try {
-      const address = await addressService.updateAddress(req.params.addressId, req.body);
+      const address = await addressService.updateAddress(
+        req.params.addressId,
+        req.body
+      );
       res.json(new ApiResponse({ message: "Updated", data: address }));
     } catch (error) {
       next(error);
@@ -49,7 +54,10 @@ const addressController = {
 
   setDefaultAddress: async (req, res, next) => {
     try {
-      const address = await addressService.setDefaultAddress(req.user.id, req.params.addressId);
+      const address = await addressService.setDefaultAddress(
+        req.user.id,
+        req.params.addressId
+      );
       res.json(new ApiResponse({ message: "OK", data: address }));
     } catch (error) {
       next(error);

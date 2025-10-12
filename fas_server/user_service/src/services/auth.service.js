@@ -84,100 +84,135 @@ import ApiError from "../utils/apiError.js";
 // };
 
 // Login user
+const authService = {
+  login: async (email, password) => {
+    const user = await User.findOne({ email });
+    if (!user) throw new ApiError(400, "User not found");
 
-export const login = async (email, password) => {
-  const user = await User.findOne({ email });
-  if (!user) throw new ApiError(400, "User not found");
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      throw new ApiError(400, "Password is not match");
+    } else {
+      const accessToken = jwt.sign(
+        { userId: user._id, email: user.email, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: "90m" }
+      );
+      const refreshToken = jwt.sign(
+        { userId: user._id },
+        process.env.JWT_REFRESH_SECRET,
+        {
+          expiresIn: "7d",
+        }
+      );
 
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) {
-    throw new ApiError(400, "Password is not match");
-  } else {
-    const accessToken = jwt.sign(
-      { userId: user._id, email: user.email, role: user.role },
+      await AuthToken.create({
+        user_id: user._id,
+        refreshToken,
+        type: "refresh",
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      });
+      return {
+        accessToken,
+        refreshToken,
+        user: { id: user._id, email: user.email, role: user.role },
+      };
+    }
+  },
+
+  login_admin: async (email, password) => {
+    const user = await User.findOne({ email });
+    if (!user) throw new ApiError(400, "User not found");
+    if (user.role != "admin") {
+      throw new ApiError(400, "Access denied!");
+    } else {
+      console.log("dã login with admin");
+      return await authService.login(email, password);
+    }
+  },
+
+  // Refresh access token
+  refreshAccessToken: async (oldtoken) => {
+    const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
+    let decoded;
+    try {
+      decoded = jwt.verify(oldtoken, JWT_REFRESH_SECRET);
+    } catch (error) {
+      throw new ApiError(
+        401,
+        "Invalid or expired refresh token",
+        "Token Error"
+      );
+    }
+
+    const userId = decoded.userId;
+
+    const storedToken = await AuthToken.findOne({
+      user_id: userId,
+      type: "refresh",
+      token: oldtoken,
+    });
+    if (!storedToken) {
+      throw new ApiError(
+        401,
+        "Refresh token not found or expired",
+        "Token Error"
+      );
+    }
+
+    const user = await User.findOne({ _id: userId });
+
+    if (!user || !user._id) {
+      throw new ApiError(
+        404,
+        "User Not Found",
+        "User does not exist in User Service"
+      );
+    }
+
+    const newAccessToken = jwt.sign(
+      { userId: user._id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "60m" }
     );
-    const token = jwt.sign(
-      { userId: user._id },
+
+    const newtoken = jwt.sign(
+      { userId: userId },
       process.env.JWT_REFRESH_SECRET,
-      {
-        expiresIn: "7d",
-      }
+      { expiresIn: "7d" }
     );
 
-    await AuthToken.create({
-      user_id: user._id,
-      token,
-      type: "refresh",
-      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    storedToken.token = newtoken;
+    storedToken.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await storedToken.save();
+
+    return new ApiResponse({
+      message: "Token refreshed successfully",
+      data: {
+        accessToken: newAccessToken,
+        token: newtoken,
+      },
     });
-    return {
-      accessToken,
-      token,
-      user: { id: user._id, email: user.email, role: user.role },
-    };
-  }
+  },
+  // Logout user
+  logout: async (refreshToken) => {
+    try {
+      const deleted = await AuthToken.findOneAndDelete({
+        refreshToken,
+        type: "refresh",
+      });
+
+      if (!deleted) {
+        throw new ApiError(404, "Refresh token not found", "Logout Error");
+      }
+      return { message: "Logged out successfully" };
+    } catch (error) {
+      throw error;
+    }
+  },
 };
 
-// Refresh access token
-export const refreshAccessToken = async (oldtoken) => {
-  const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
-  const decoded = jwt.verify(oldtoken, JWT_REFRESH_SECRET);
-  const userId = decoded.userId;
-
-  const storedToken = await AuthToken.findOne({
-    user_id: userId,
-    type: "refresh",
-    token: oldtoken,
-  });
-  if (!storedToken) {
-    throw new ApiError(
-      401,
-      "Refresh token not found or expired",
-      "Token Error"
-    );
-  }
-
-  const user = await User.findOne({ _id: userId });
-
-  if (!user || !user._id) {
-    throw new ApiError(
-      404,
-      "User Not Found",
-      "User does not exist in User Service"
-    );
-  }
-
-  const newAccessToken = jwt.sign(
-    { userId: user._id, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: "60m" }
-  );
-
-  const newtoken = jwt.sign(
-    { userId: userId },
-    process.env.JWT_REFRESH_SECRET,
-    { expiresIn: "7d" }
-  );
-
-  storedToken.token = newtoken;
-  storedToken.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  await storedToken.save();
-
-  return new ApiResponse({
-    message: "Token refreshed successfully",
-    data: {
-      accessToken: newAccessToken,
-      token: newtoken,
-    },
-  });
-};
-
-// Logout user
-export const logout = async (token) => {
-  return await AuthToken.deleteOne({ token: token, type: "refresh" });
-};
+export default authService;
 
 // Change password
 export const changePassword = async (userId, oldPassword, newPassword) => {
@@ -263,11 +298,12 @@ export const resetPassword = async (email, token, newPassword) => {
   return new ApiResponse(200, "Password reset successful", null);
 };
 
-export default {
-  login,
-  logout,
-  refreshAccessToken,
-  changePassword,
-  resetPassword,
-  forgotPassword,
-};
+// export default {
+//   login_admin,
+//   login,
+//   logout,
+//   refreshAccessToken,
+//   changePassword,
+//   resetPassword,
+//   forgotPassword,
+// };

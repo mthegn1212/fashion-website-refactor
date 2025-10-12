@@ -7,7 +7,6 @@ const userController = {
   register: async (req, res, next) => {
     const { name, email, password, role, address } = req.body;
     try {
-      // 1. Tạo user
       const user = await userService.createUser(name, email, password, role);
 
       // 2. Nếu có address thì lưu
@@ -31,7 +30,11 @@ const userController = {
     try {
       const users = await userService.getAllUsers();
       return res.json(
-        new ApiResponse({ success: true, data: users, message: "Users fetched" })
+        new ApiResponse({
+          success: true,
+          data: users,
+          message: "Users fetched",
+        })
       );
     } catch (error) {
       next(error);
@@ -50,11 +53,9 @@ const userController = {
   getProfile: async (req, res, next) => {
     try {
       const user = await userService.getUserById(req.params.id);
-      const addresses = await addressService.getAddresses(req.params.id);
-
+      const addresses = await addressService.getAddressByUserId(req.params.id);
       res.json(
         new ApiResponse({
-          success: true,
           data: { user, addresses },
           message: "Profile fetched successfully",
         })
@@ -69,7 +70,11 @@ const userController = {
       const { email, password } = req.body;
       const user = await userService.validateUser(email, password);
       res.json(
-        new ApiResponse({ success: true, data: user, message: "Credentials valid" })
+        new ApiResponse({
+          success: true,
+          data: user,
+          message: "Credentials valid",
+        })
       );
     } catch (error) {
       next(error);

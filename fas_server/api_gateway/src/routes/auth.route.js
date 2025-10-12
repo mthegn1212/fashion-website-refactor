@@ -1,29 +1,24 @@
 import express from "express";
 import proxy from "express-http-proxy";
-import { checkToken } from "../middleware/auth.middleware.js";
+import { checkAccessToken } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-const AUTH_SERVICE_URL =
-  process.env.AUTH_SERVICE_URL || "http://fas_auth_service:8001";
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
 
-// Proxy với custom path
-const authServiceProxy = proxy(AUTH_SERVICE_URL, {
-  proxyReqPathResolver: (req) => {
-    // giữ nguyên path sau /api/auth
-    return `/api/auth${req.url}`;
-  },
+const authServiceProxy = proxy(USER_SERVICE_URL, {
+  proxyReqPathResolver: (req) => req.originalUrl,
 });
 
 // Public routes
 router.post("/login", authServiceProxy);
-router.post("/register", authServiceProxy);
+router.post("/login-admin", authServiceProxy);
 router.post("/refresh-token", authServiceProxy);
 router.post("/forgot-password", authServiceProxy);
 router.post("/reset-password", authServiceProxy);
 
 // Protected routes
-router.post("/change-password", checkToken, authServiceProxy);
-router.post("/logout", checkToken, authServiceProxy);
+router.post("/change-password", checkAccessToken, authServiceProxy);
+router.post("/logout", checkAccessToken, authServiceProxy);
 
 export default router;

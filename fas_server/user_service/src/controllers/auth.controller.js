@@ -21,23 +21,38 @@ const authController = {
     }
   },
 
-  logout: async (req, res, next) => {
+  login_admin: async (req, res, next) => {
     try {
-      const { token } = req.body;
-      if (!token)
-        throw new ApiError(400, "Missing Token", "Refresh token is required");
-      const result = await authService.logout(token);
+      const { email, password } = req.body;
 
-      if (result.deletedCount === 0) {
-        throw new ApiError(404, "Token not found");
-      }
+      const result = await authService.login_admin(email, password);
+
       return res.json(
         new ApiResponse({
-          success: true,
-          status: 200,
-          message: "Logout successful",
+          message: "login success",
+          data: result,
         })
       );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  logout: async (req, res, next) => {
+    try {
+      const { refreshToken } = req.body;
+
+      if (!refreshToken)
+        throw new ApiError(
+          400,
+          "Missing refreshToken",
+          "refreshToken is required"
+        );
+
+      const result = await authService.logout(refreshToken);
+      return new ApiResponse({
+        message: "Logged out successfully",
+      });
     } catch (error) {
       next(error);
     }

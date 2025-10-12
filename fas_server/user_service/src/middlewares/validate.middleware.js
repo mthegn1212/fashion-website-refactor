@@ -10,8 +10,7 @@ import ApiError from "../utils/apiError.js";
 // };
 
 const validate = (schema) => (req, res, next) => {
-  console.log("Validating body:", req.body);   // log body
-  console.log("Using schema:", schema.describe()); // log schema structure
+  console.log("Validating body:", req.body); // log body
 
   const { error } = schema.validate(req.body, { abortEarly: false });
   if (error) {
@@ -19,6 +18,5 @@ const validate = (schema) => (req, res, next) => {
   }
   next();
 };
-
 
 export default validate;

@@ -5,7 +5,8 @@ import errorHandler from "./middleware/errorHandler.middleware.js";
 import dotenv from "dotenv";
 
 import userRoutes from "./routes/user.route.js";
-import productRoutes from "./routes/product.route.js"
+import productRoutes from "./routes/product.route.js";
+import authRoutes from "./routes/auth.route.js";
 import morgan from "morgan";
 
 dotenv.config();
@@ -16,8 +17,9 @@ app.use(bodyParser.json());
 app.use(morgan("dev"));
 
 // Gateway routes
+app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/products", productRoutes)
+app.use("/api/products", productRoutes);
 
 // test root
 app.get("/", (req, res) => {

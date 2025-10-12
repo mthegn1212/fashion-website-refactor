@@ -13,61 +13,52 @@ function generateRandomPassword(length = 12) {
   return password;
 }
 
-const createUser = async (name, email, password, role = "user", address) => {
-  const existing = await User.findOne({ email });
-  if (existing) {
-    throw new ApiError(400, "Email đã tồn tại", "Bad Request");
-  }
+const userService = {
+  createUser: async (name, email, password, role = "user", address) => {
+    const existing = await User.findOne({ email });
+    if (existing) {
+      throw new ApiError(400, "Email đã tồn tại", "Bad Request");
+    }
 
-  // nếu không có password (guest checkout) → generate random
-  const rawPassword = password || generateRandomPassword();
-  const hashedPassword = await bcrypt.hash(rawPassword, 10);
+    // nếu không có password (guest checkout) → generate random
+    const rawPassword = password || generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
-  const user = await User.create({
-    name,
-    email,
-    password: hashedPassword,
-    role,
-  });
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+    });
 
-  return user;
+    return user;
+  },
+
+  getUserWithAddress: async (id) => {
+    const user = await User.findById(id);
+    if (!user) return null;
+
+    const address = await Address.findOne({ user_id: id, isDefault: true });
+    return { user, address };
+  },
+
+  getUserById: async (id) => {
+    return await User.findById(id);
+  },
+
+  getUserByEmail: async (email) => {
+    return await User.findOne({ email });
+  },
+  updatePassword: async (id, newPassword) => {
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    return await User.findByIdAndUpdate(id, { password: hashedPassword });
+  },
+  getAllUsers: async () => {
+    return await User.find();
+  },
+  updateRole: async (id, role) => {
+    return await User.findByIdAndUpdate(id, { role }, { new: true });
+  },
 };
 
-const getUserWithAddress = async (id) => {
-  const user = await User.findById(id);
-  if (!user) return null;
-
-  const address = await Address.findOne({ user_id: id, isDefault: true });
-  return { user, address };
-};
-
-const getUserById = async (id) => {
-  return await User.findById(id);
-};
-
-const getUserByEmail = async (email) => {
-  return await User.findOne({ email });
-};
-
-const updatePassword = async (id, newPassword) => {
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-  return await User.findByIdAndUpdate(id, { password: hashedPassword });
-};
-
-const getAllUsers = async () => {
-  return await User.find();
-};
-
-const updateRole = async (id, role) => {
-  return await User.findByIdAndUpdate(id, { role }, { new: true });
-};
-
-export default {
-  createUser,
-  getUserById,
-  getUserByEmail,
-  updatePassword,
-  getAllUsers,
-  updateRole,
-  getUserWithAddress,
-};
+export default userService;

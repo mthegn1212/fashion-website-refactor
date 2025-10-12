@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { User, Shield, Settings, Camera, Edit3 } from "lucide-react";
-import { assets } from "../assets/assets";
+import { assets } from "../../assets/assets";
 import { useQuery } from "@tanstack/react-query";
-import { userService } from "../service/userService";
-import Spinner from "../components/Spinner";
-import SecurityTab from "../components/profile/securityTab";
-import ProfileTab from "../components/profile/ProfileTab";
+import { userService } from "../../service/userService";
+import Spinner from "../../components/Spinner";
+import SecurityTab from "./securityTab";
+import ProfileTab from "./ProfileTab";
+import { useAuth } from "../../store/authStore";
+import ProfileHeader from "./ProfileHeader";
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("profile");
+  const { getProfile } = userService();
+  const { user } = useAuth();
 
-  const { GetUserInfo } = userService();
-  const { data: user, isLoading } = useQuery({
+  const { data: userData, isLoading } = useQuery({
     queryKey: ["user"],
-    queryFn: GetUserInfo,
+    queryFn: () => getProfile(user?.id),
+    enabled: !!user?.id,
   });
 
   const tabs = [
@@ -31,47 +35,15 @@ const Profile = () => {
     },
   ];
 
+  const profile = userData;
+
   return (
     <>
       {isLoading && <Spinner />}
-      {user && (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-8">
+      {profile && (
+        <div className="min-h-screen py-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Enhanced Header with Gradient Background */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-2xl shadow-xl mb-8">
-              <div className="absolute inset-0 bg-black/20"></div>
-              <div className="relative p-8">
-                <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                  <div className="relative group">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-                    <div className="relative">
-                      <img
-                        src={user.avatar || assets.profile_icon}
-                        alt="Avatar"
-                        className="w-24 h-24 rounded-full object-cover border-4 border-white/50 backdrop-blur-sm"
-                      />
-                      <button className="absolute bottom-0 right-0 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-white transition-colors">
-                        <Camera className="w-4 h-4 text-gray-700" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="text-center sm:text-left">
-                    <h1 className="text-3xl font-bold text-white mb-2">
-                      {user.name || "Người dùng"}
-                    </h1>
-                    <p className="text-white/80 text-lg">{user.email}</p>
-                    <div className="mt-3 flex flex-wrap gap-2 justify-center sm:justify-start">
-                      <span className="px-3 py-1 bg-white/20 backdrop-blur-sm text-white text-sm rounded-full">
-                        {user.role === "admin" ? "Quản trị viên" : "Người dùng"}
-                      </span>
-                      <span className="px-3 py-1 bg-green-500/20 backdrop-blur-sm text-white text-sm rounded-full">
-                        Đã xác thực
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ProfileHeader profile={profile} />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Enhanced Sidebar */}
@@ -88,7 +60,7 @@ const Profile = () => {
                         <button
                           key={tab.id}
                           onClick={() => setActiveTab(tab.id)}
-                          className={`w-full group relative overflow-hidden rounded-xl p-4 text-left transition-all duration-300 ${
+                          className={`w-full group relative overflow-hidden rounded-xl p-2 text-left transition-all duration-300 ${
                             activeTab === tab.id
                               ? "bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg transform scale-105"
                               : "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-indigo-50 hover:shadow-md"
@@ -146,12 +118,10 @@ const Profile = () => {
               {/* Main Content */}
               <div className="lg:col-span-8 xl:col-span-9">
                 <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
-                  {/* Profile Tab */}
-                  {activeTab === "profile" && user && (
-                    <ProfileTab user={user} />
+                  {activeTab === "profile" && profile && (
+                    <ProfileTab user={profile} />
                   )}
 
-                  {/* Security Tab */}
                   {activeTab === "security" && <SecurityTab />}
                 </div>
               </div>

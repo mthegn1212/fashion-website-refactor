@@ -2,49 +2,12 @@ import axios from "axios";
 import { useContext } from "react";
 import { ShopContext } from "../context/ShopContext";
 import { toast } from "react-toastify";
-
+import api from "./api";
 export const userService = () => {
-  const { backendUrl, setToken, token } = useContext(ShopContext);
+  const { backendUrl } = useContext(ShopContext);
   const resource = "/api/users/";
 
-  const LoginUser = async ({ email, password }) => {
-    try {
-      const res = await axios.post(backendUrl + resource + "auth/login", {
-        email,
-        password,
-      });
-      return res.data;
-    } catch (err) {
-      throw err.response;
-    }
-  };
-
-  const SendOTP = async (data) => {
-    try {
-      const res = await axios.post(backendUrl + resource + "send-otp", {
-        email: data,
-      });
-      return res.data;
-    } catch (err) {
-      console.error(err.message);
-      throw new Error(err.response?.data?.message || err.message);
-    }
-  };
-
-  const VerifyOTP = async ({ tokenOTP, confirmOTP }) => {
-    try {
-      const res = await axios.post(backendUrl + resource + "verify-otp", {
-        otpToken: tokenOTP,
-        OTP: confirmOTP,
-      });
-      return res.data;
-    } catch (err) {
-      toast.error(err.message);
-      throw new Error(err.message);
-    }
-  };
-
-  const Register = async ({ name, email, password }) => {
+  const register = async ({ name, email, password }) => {
     try {
       const res = await axios.post(backendUrl + resource + "register", {
         name,
@@ -57,7 +20,7 @@ export const userService = () => {
     }
   };
 
-  const GetAllUser = async () => {
+  const getAllUser = async () => {
     try {
       const res = await axios.get(backendUrl + resource, {
         headers: {
@@ -88,17 +51,37 @@ export const userService = () => {
     }
   };
 
-  const GetUserInfo = async () => {
+  const getProfile = async (id) => {
     try {
-      const res = await axios.get(
-        backendUrl + resource + "profile",
+      const res = await api.get(resource + "/" + id);
+      if (res.data.success) {
+        return res.data.data.user;
+      }
+    } catch (err) {
+      toast.error(err.response.data);
+      throw err.response.data;
+    }
+  };
 
-        {
-          headers: {
-            token,
-          },
-        }
-      );
+  const getUserAddress = async (user_id) => {
+    try {
+      const res = await api.get(resource + "address/" + user_id);
+      if (res.data.success) {
+        return res.data.data;
+      }
+    } catch (err) {
+      toast.error(err.response.data);
+      throw err.response.data;
+    }
+  };
+  const addAddress = async ({ label, detail, phone, isDefault = "false" }) => {
+    try {
+      const res = await api.post(resource + "address/", {
+        label,
+        detail,
+        phone,
+        isDefault,
+      });
       if (res.data.success) {
         return res.data.data;
       } else {
@@ -110,7 +93,6 @@ export const userService = () => {
       return [];
     }
   };
-
   const UpdateUser = async ({ userInfo }) => {
     try {
       const res = await axios.put(
@@ -179,13 +161,14 @@ export const userService = () => {
     }
   };
   return {
-    LoginUser,
-    Register,
+    register,
+    getProfile,
+    getUserAddress,
+    addAddress,
+
     DeleteUser,
-    SendOTP,
-    VerifyOTP,
-    GetAllUser,
-    GetUserInfo,
+    getAllUser,
+
     UpdateUser,
     ChangePassword,
     GetSummary,
