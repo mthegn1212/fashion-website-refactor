@@ -12,7 +12,11 @@ const router = express.Router();
 // add address
 router.post("/", validate(addressSchema), addressController.addAddress);
 router.get("/:userId", addressController.getAddressByUserId);
-router.patch("/:addressId", validate(updateAddressSchema), addressController.updateAddress);
+router.patch(
+  "/:addressId",
+  validate(updateAddressSchema),
+  addressController.updateAddress
+);
 router.delete("/:addressId", addressController.deleteAddress);
 // Đặt làm mặc định hiển thị, order
 router.patch("/:addressId/default", addressController.setDefaultAddress);

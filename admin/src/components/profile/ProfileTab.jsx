@@ -7,7 +7,6 @@ import AddressManage from "./AddressManage";
 
 const ProfileTab = ({ user }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const { UpdateUser } = userService();
 
   const [userInfo, setUserInfo] = useState({
     name: "",
@@ -73,7 +72,9 @@ const ProfileTab = ({ user }) => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            mutate({ userInfo });
+            toast.success("oke");
+            setIsEditing(false);
+            // mutate({ userInfo });
           }}
           className="space-y-8"
         >
@@ -158,12 +159,12 @@ const ProfileTab = ({ user }) => {
               </button>
               <button
                 type="submit"
-                disabled={isPending}
+                // disabled={isPending}
                 className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 <div className="flex items-center space-x-2">
                   <Save className="w-4 h-4" />
-                  <span>{isPending ? "Đang lưu..." : "Lưu thay đổi"}</span>
+                  <span>Lưu thay đổi</span>
                 </div>
               </button>
             </div>

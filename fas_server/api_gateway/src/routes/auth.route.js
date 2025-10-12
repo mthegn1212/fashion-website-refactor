@@ -1,14 +1,13 @@
 import express from "express";
 import proxy from "express-http-proxy";
 import { checkAccessToken } from "../middleware/auth.middleware.js";
+import createServiceProxy from "../lib/proxyFactory.js";
 
 const router = express.Router();
 
 const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
 
-const authServiceProxy = proxy(USER_SERVICE_URL, {
-  proxyReqPathResolver: (req) => req.originalUrl,
-});
+const authServiceProxy = createServiceProxy(USER_SERVICE_URL);
 
 // Public routes
 router.post("/login", authServiceProxy);

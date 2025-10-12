@@ -103,11 +103,6 @@ const Profile = () => {
                               </div>
                             </div>
                           </div>
-                          {activeTab === tab.id && (
-                            <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-                              <Edit3 className="w-4 h-4 text-white/80" />
-                            </div>
-                          )}
                         </button>
                       );
                     })}

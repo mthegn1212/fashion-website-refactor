@@ -126,7 +126,6 @@ const authService = {
     if (user.role != "admin") {
       throw new ApiError(400, "Access denied!");
     } else {
-      console.log("dã login with admin");
       return await authService.login(email, password);
     }
   },
@@ -150,7 +149,7 @@ const authService = {
     const storedToken = await AuthToken.findOne({
       user_id: userId,
       type: "refresh",
-      token: oldtoken,
+      refreshToken: oldtoken,
     });
     if (!storedToken) {
       throw new ApiError(
@@ -176,13 +175,7 @@ const authService = {
       { expiresIn: "60m" }
     );
 
-    const newtoken = jwt.sign(
-      { userId: userId },
-      process.env.JWT_REFRESH_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    storedToken.token = newtoken;
+    storedToken.refreshToken = oldtoken;
     storedToken.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     await storedToken.save();
 
@@ -190,7 +183,7 @@ const authService = {
       message: "Token refreshed successfully",
       data: {
         accessToken: newAccessToken,
-        token: newtoken,
+        refreshToken: refreshToken,
       },
     });
   },

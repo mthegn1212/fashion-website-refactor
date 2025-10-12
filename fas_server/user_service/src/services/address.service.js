@@ -27,9 +27,11 @@ const addressService = {
       ...addressData,
     });
   },
+
   deleteAddress: async (addressId) => {
     return await Address.findByIdAndDelete(addressId);
   },
+
   setDefaultAddress: async (userId, addressId) => {
     await Address.updateMany({ user_id: userId }, { isDefault: false });
     return await Address.findByIdAndUpdate(

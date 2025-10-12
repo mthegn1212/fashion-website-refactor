@@ -37,7 +37,7 @@ export const userService = () => {
       toast.error(err.message);
     }
   };
-  const DeleteUser = async ({ userId }) => {
+  const deleteUser = async ({ userId }) => {
     try {
       const res = await axios.delete(backendUrl + resource + userId, {
         headers: {
@@ -63,36 +63,6 @@ export const userService = () => {
     }
   };
 
-  const getUserAddress = async (user_id) => {
-    try {
-      const res = await api.get(resource + "address/" + user_id);
-      if (res.data.success) {
-        return res.data.data;
-      }
-    } catch (err) {
-      toast.error(err.response.data);
-      throw err.response.data;
-    }
-  };
-  const addAddress = async ({ label, detail, phone, isDefault = "false" }) => {
-    try {
-      const res = await api.post(resource + "address/", {
-        label,
-        detail,
-        phone,
-        isDefault,
-      });
-      if (res.data.success) {
-        return res.data.data;
-      } else {
-        toast.error(res.data.message);
-      }
-      return [];
-    } catch (err) {
-      toast.error(err.message);
-      return [];
-    }
-  };
   const UpdateUser = async ({ userInfo }) => {
     try {
       const res = await axios.put(
@@ -119,10 +89,10 @@ export const userService = () => {
     }
   };
 
-  const ChangePassword = async ({ currentPassword, newPassword }) => {
+  const changePassword = async ({ currentPassword, newPassword }) => {
     try {
-      const res = await axios.post(
-        backendUrl + resource + "profile/change-password",
+      const res = await api.post(
+        resource + "profile/change-password",
         {
           currentPassword,
           newPassword,
@@ -160,17 +130,81 @@ export const userService = () => {
       return [];
     }
   };
+
+  // api for address
+  const getUserAddress = async (user_id) => {
+    try {
+      const res = await api.get(resource + "address/" + user_id);
+      if (res.data.success) {
+        return res.data.data;
+      }
+    } catch (err) {
+      toast.error(err.response.data);
+      throw err.response.data;
+    }
+  };
+
+  const addAddress = async ({ label, detail, phone, isDefault = "false" }) => {
+    try {
+      const res = await api.post(resource + "address/", {
+        label,
+        detail,
+        phone,
+        isDefault,
+      });
+      if (res.data.success) {
+        return res.data.data;
+      } else {
+        toast.error(res.data.message);
+      }
+      return [];
+    } catch (err) {
+      throw err.response.data;
+    }
+  };
+
+  const setDefaultAddress = async (addressId) => {
+    try {
+      const res = await api.patch(
+        resource + "address/" + addressId + "/default"
+      );
+      if (res.data.success) {
+        return res.data.data;
+      } else {
+        toast.error(res.data.message);
+      }
+      return [];
+    } catch (err) {
+      throw err.response.data;
+    }
+  };
+
+  const deleteAddress = async (addressId) => {
+    try {
+      const res = await api.delete(resource + "address/" + addressId);
+      if (res.data.success) {
+        return res.data.data;
+      } else {
+        toast.error(res.data.message);
+      }
+      return [];
+    } catch (err) {
+      throw err.response.data;
+    }
+  };
   return {
+    // User
     register,
     getProfile,
+    getAllUser,
+    deleteUser,
+    UpdateUser,
+    changePassword,
+    GetSummary,
+    // address
     getUserAddress,
     addAddress,
-
-    DeleteUser,
-    getAllUser,
-
-    UpdateUser,
-    ChangePassword,
-    GetSummary,
+    setDefaultAddress,
+    deleteAddress,
   };
 };

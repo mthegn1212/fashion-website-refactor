@@ -4,9 +4,12 @@ import ApiResponse from "../utils/apiResponse.js";
 const addressController = {
   addAddress: async (req, res, next) => {
     try {
-      const address = await addressService.addAddress(req.user.id, req.body);
+      const userId = req.headers["x-user-id"];
+      const address = await addressService.addAddress(userId, req.body);
       res.json(new ApiResponse({ message: "OK", data: address }));
+      return [];
     } catch (error) {
+      throw error;
       next(error);
     }
   },
@@ -54,13 +57,15 @@ const addressController = {
 
   setDefaultAddress: async (req, res, next) => {
     try {
+      const userId = req.headers["x-user-id"];
       const address = await addressService.setDefaultAddress(
-        req.user.id,
+        userId,
         req.params.addressId
       );
       res.json(new ApiResponse({ message: "OK", data: address }));
     } catch (error) {
-      next(error);
+      throw error;
+      // next(error);
     }
   },
 };

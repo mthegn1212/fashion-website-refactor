@@ -60,12 +60,12 @@ const authController = {
   // Refresh token
   refreshToken: async (req, res, next) => {
     try {
-      const { token } = req.body;
-      if (!token)
+      const { refreshToken } = req.body;
+      if (!refreshToken)
         throw new ApiError(400, "Refresh token is required", "Missing Token");
 
-      const result = await authService.refreshAccessToken(token);
-      res.status(result.status).json(result);
+      const result = await authService.refreshAccessToken(refreshToken);
+      // res.status(result.status).json(result);
     } catch (error) {
       next(error);
     }

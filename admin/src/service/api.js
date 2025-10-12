@@ -48,7 +48,7 @@ api.interceptors.response.use(
     if (
       !originalRequest ||
       originalRequest._retry ||
-      originalRequest.url?.includes("/auth/refresh-token")
+      originalRequest.url?.includes("/api/auth/refresh-token")
     ) {
       return Promise.reject(error);
     }
@@ -59,7 +59,10 @@ api.interceptors.response.use(
           // Token hết hạn => thử refresh
           originalRequest._retry = true;
 
-          const { refreshToken, logout, user, login } = useAuth.getState();
+          const { logout, user, login } = useAuth.getState();
+          const refreshToken = localStorage.getItem("refreshToken");
+          const accessToken = localStorage.getItem("accessToken");
+          console.log("refresh:", refreshToken);
           if (!refreshToken) {
             logout?.();
             return Promise.reject(error);
@@ -67,8 +70,8 @@ api.interceptors.response.use(
 
           if (isRefreshing) {
             return new Promise((resolve, reject) => {
-              addSubscriber((token) => {
-                originalRequest.headers.Authorization = `Bearer ${token}`;
+              addSubscriber((accessToken) => {
+                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
                 resolve(api(originalRequest));
               });
             });
@@ -80,6 +83,7 @@ api.interceptors.response.use(
               refreshToken,
             });
 
+            console.log("result:", resp.data);
             const data = resp.data;
             const newAccess = data.accessToken;
             const newRefresh = data.refreshToken;

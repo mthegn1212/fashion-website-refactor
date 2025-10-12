@@ -8,7 +8,7 @@ export const loginSchema = Joi.object({
 
 // Refresh token
 export const refreshTokenSchema = Joi.object({
-  token: Joi.string().required(),
+  refreshToken: Joi.string().required(),
 });
 
 // Logout

@@ -1,33 +1,37 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { MapPin, PlusCircle } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Edit, MapPin, PlusCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import Spinner from "../Spinner";
 import { userService } from "../../service/userService";
 import { toast } from "react-toastify";
 
 const AddressManage = ({ user_id }) => {
-  const { getUserAddress, addAddress } = userService();
-  const [editingAddressIndex, setEditingAddressIndex] = useState(-1);
+  const { getUserAddress, addAddress, deleteAddress, setDefaultAddress } =
+    userService();
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [addressDraft, setAddressDraft] = useState({
-    label: "",
+    lable: "",
     detail: "",
     phone: "",
     isDefault: false,
   });
 
+  const queryClient = useQueryClient();
+
   const { data: addressData, isLoading } = useQuery({
     queryKey: ["address"],
     queryFn: () => getUserAddress(user_id),
   });
-
-  const { addMutate, AddPending } = useMutation({
+  //add address
+  const { mutate: addMutate, isPending: addPending } = useMutation({
     mutationFn: addAddress,
     onSuccess: (res) => {
-      toast.success("Add successfully!");
+      setIsAddingAddress(false);
+      setAddressDraft({ label: "", text: "", phone: "", isDefault: false });
+      queryClient.invalidateQueries(["address"]);
     },
     onError: () => {
-      toast.error("Add successfully!");
+      toast.error("Add failed!");
     },
   });
 
@@ -41,39 +45,32 @@ const AddressManage = ({ user_id }) => {
       return;
     }
     addMutate(addressDraft);
-    setIsAddingAddress(false);
-    setAddressDraft({ label: "", text: "", phone: "", isDefault: false });
   };
 
-  // const editAddress = (index) => {
-  //   const a = userInfo.addresses[index];
-  //   setAddressDraft({
-  //     label: a.label || "",
-  //     text: a.text || a.address || "",
-  //     phone: a.phone || "",
-  //     isDefault: !!a.isDefault,
-  //   });
-  //   setEditingAddressIndex(index);
-  //   setIsAddingAddress(true);
-  // };
+  const { mutate: deleteMutate, isPending: deletePending } = useMutation({
+    mutationFn: deleteAddress,
+    onSuccess: (res) => {
+      toast.success("Deleted!");
+      queryClient.invalidateQueries(["address"]);
+    },
+    onError: () => {
+      toast.error("Add failed!");
+    },
+  });
 
-  // const deleteAddress = (index) => {
-  //   const addresses = [...(userInfo.addresses || [])];
-  //   addresses.splice(index, 1);
-  //   setUserInfo((s) => ({ ...s, addresses }));
-  // };
-
-  // const setDefaultAddress = (index) => {
-  //   const addresses = (userInfo.addresses || []).map((a, i) => ({
-  //     ...a,
-  //     isDefault: i === index,
-  //   }));
-  //   setUserInfo((s) => ({ ...s, addresses }));
-  // };
-
+  const { mutate: updateMutate, isPending: updatePending } = useMutation({
+    mutationFn: setDefaultAddress,
+    onSuccess: (res) => {
+      toast.success("Updated!");
+      queryClient.invalidateQueries(["address"]);
+    },
+    onError: () => {
+      toast.error("uppdate failed!");
+    },
+  });
   return (
     <>
-      {isLoading && <Spinner />}
+      {(isLoading || addPending || deletePending) && <Spinner />}
       <div className="group lg:col-span-2">
         <div className="flex flex-row justify-between">
           <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
@@ -91,7 +88,6 @@ const AddressManage = ({ user_id }) => {
                   phone: "",
                   isDefault: false,
                 });
-                // setEditingAddressIndex(-1);
               }}
               className="inline-flex items-center gap-2 px-3 py-2 hover:bg-gray-300 bg-indigo-50 text-indigo-700 rounded-md"
             >
@@ -125,35 +121,28 @@ const AddressManage = ({ user_id }) => {
                         SĐT: {addr.phone}
                       </div>
                     )}
-
-                    {addr.isDefault && (
-                      <div className="inline-block mt-2 px-2 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-full">
-                        Mặc định
-                      </div>
-                    )}
                   </div>
 
                   <div className="flex flex-col items-end space-y-2">
                     <div className="flex space-x-2">
+                      {addr.isDefault ? (
+                        <div className="inline-block mt-2 px-2 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-full">
+                          Mặc định
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => updateMutate(addr._id)}
+                          className="inline-block mt-2 px-2 py-1 text-xs bg-gray-400 text-black hover:bg-gray-200 rounded-full"
+                          title="Đặt làm mặc định"
+                        >
+                          Đặt làm mặc định
+                        </button>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => setDefaultAddress(addr._id || idx)}
-                        className="p-2 rounded-md bg-green-50 text-green-600 hover:bg-green-100"
-                        title="Đặt làm mặc định"
-                      >
-                        <Check className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => editAddress(addr._id || idx)}
-                        className="p-2 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100"
-                        title="Chỉnh sửa"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteAddress(addr._id || idx)}
+                        onClick={() => deleteMutate(addr._id)}
                         className="p-2 rounded-md bg-red-50 text-red-600 hover:bg-red-100"
                         title="Xóa"
                       >
@@ -190,14 +179,13 @@ const AddressManage = ({ user_id }) => {
                     onChange={(e) =>
                       setAddressDraft((s) => ({
                         ...s,
-                        text: e.target.value,
+                        detail: e.target.value,
                       }))
                     }
                     placeholder="Địa chỉ chi tiết ví dụ: 12 Nguyễn Huệ, Quận 1, Hồ Chí Minh, Việt Nam"
                     className="w-full px-3 py-2 border rounded"
                   />
                   <input
-                    type="tel"
                     value={addressDraft.phone}
                     onChange={(e) =>
                       setAddressDraft((s) => ({
@@ -205,6 +193,7 @@ const AddressManage = ({ user_id }) => {
                         phone: e.target.value,
                       }))
                     }
+                    maxLength="10"
                     placeholder="Số điện thoại"
                     className="w-full px-3 py-2 border rounded"
                   />
@@ -241,9 +230,7 @@ const AddressManage = ({ user_id }) => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          saveAddress();
-                        }}
+                        onClick={() => saveAddress()}
                         className="px-3 py-2 rounded bg-indigo-600 text-white"
                       >
                         Lưu
