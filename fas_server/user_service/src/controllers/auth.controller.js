@@ -50,9 +50,9 @@ const authController = {
         );
 
       const result = await authService.logout(refreshToken);
-      return new ApiResponse({
-        message: "Logged out successfully",
-      });
+      return res.json(
+        new ApiResponse({ message: "Logged out successfully", data: result })
+      );
     } catch (error) {
       next(error);
     }
@@ -60,12 +60,13 @@ const authController = {
   // Refresh token
   refreshToken: async (req, res, next) => {
     try {
+      console.log("refesh:", req.body);
       const { refreshToken } = req.body;
       if (!refreshToken)
         throw new ApiError(400, "Refresh token is required", "Missing Token");
 
       const result = await authService.refreshAccessToken(refreshToken);
-      // res.status(result.status).json(result);
+      return res.json(result);
     } catch (error) {
       next(error);
     }
@@ -84,6 +85,7 @@ const authController = {
         new ApiResponse({ message: " change password success!" })
       );
     } catch (error) {
+      // throw error;
       next(error);
     }
   },

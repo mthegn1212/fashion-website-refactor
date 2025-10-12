@@ -89,33 +89,6 @@ export const userService = () => {
     }
   };
 
-  const changePassword = async ({ currentPassword, newPassword }) => {
-    try {
-      const res = await api.post(
-        resource + "profile/change-password",
-        {
-          currentPassword,
-          newPassword,
-        },
-        {
-          headers: {
-            token,
-          },
-        }
-      );
-      if (res.data.success) {
-        return res.data;
-      } else {
-        console.log(res.data);
-        toast.error(res.data.message);
-      }
-      return [];
-    } catch (err) {
-      toast.error(err.message);
-      return [];
-    }
-  };
-
   const GetSummary = async () => {
     try {
       const res = await axios.get(backendUrl + "/api/summary", {
@@ -199,7 +172,7 @@ export const userService = () => {
     getAllUser,
     deleteUser,
     UpdateUser,
-    changePassword,
+
     GetSummary,
     // address
     getUserAddress,

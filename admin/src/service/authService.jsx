@@ -27,6 +27,16 @@ export const authService = () => {
     }
   };
 
+  const logout = async (refreshToken) => {
+    try {
+      const res = await api.post(resource + "/logout", {
+        refreshToken: refreshToken,
+      });
+      return res.data;
+    } catch (err) {
+      throw err.response || err;
+    }
+  };
   const sendOTP = async (data) => {
     try {
       const res = await api.post(resource + "send-otp", { email: data });
@@ -49,11 +59,31 @@ export const authService = () => {
       throw new Error(err.message);
     }
   };
+  const changePassword = async ({ userId, oldPassword, newPassword }) => {
+    console.log(userId);
+    try {
+      const res = await api.post(resource + "/change-password", {
+        userId,
+        oldPassword,
+        newPassword,
+      });
+      if (res.data.success) {
+        return res.data;
+      } else {
+        console.log(res.data);
+        toast.error(res.data.message);
+      }
+      return [];
+    } catch (err) {
+      throw err.response.data;
+    }
+  };
 
   return {
     loginAdmin,
     loginUser,
-
+    logout,
+    changePassword,
     sendOTP,
     verifyOTP,
   };

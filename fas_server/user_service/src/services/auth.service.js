@@ -96,13 +96,13 @@ const authService = {
       const accessToken = jwt.sign(
         { userId: user._id, email: user.email, role: user.role },
         process.env.JWT_SECRET,
-        { expiresIn: "90m" }
+        { expiresIn: "30m" }
       );
       const refreshToken = jwt.sign(
         { userId: user._id },
         process.env.JWT_REFRESH_SECRET,
         {
-          expiresIn: "7d",
+          expiresIn: "2d",
         }
       );
 
@@ -174,7 +174,6 @@ const authService = {
       process.env.JWT_SECRET,
       { expiresIn: "60m" }
     );
-
     storedToken.refreshToken = oldtoken;
     storedToken.expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     await storedToken.save();
@@ -183,79 +182,94 @@ const authService = {
       message: "Token refreshed successfully",
       data: {
         accessToken: newAccessToken,
-        refreshToken: refreshToken,
+        refreshToken: oldtoken,
       },
     });
   },
   // Logout user
   logout: async (refreshToken) => {
     try {
-      const deleted = await AuthToken.findOneAndDelete({
+      // Try to remove by exact refreshToken first
+      let deleted = await AuthToken.findOneAndDelete({
         refreshToken,
         type: "refresh",
       });
 
-      if (!deleted) {
-        throw new ApiError(404, "Refresh token not found", "Logout Error");
-      }
+      // If not found, attempt to decode token to find user and remove tokens for that user
+      // if (!deleted) {
+      //   try {
+      //     const decoded = jwt.verify(
+      //       refreshToken,
+      //       process.env.JWT_REFRESH_SECRET
+      //     );
+      //     const userId = decoded.userId;
+      //     // delete all refresh tokens for that user (safe fallback)
+      //     deleted = await AuthToken.deleteMany({
+      //       user_id: userId,
+      //       type: "refresh",
+      //     });
+      //   } catch (e) {
+      //     // couldn't decode -> token invalid or tampered
+      //     throw new ApiError(404, "Refresh token not found", "Logout Error");
+      //   }
+      // }
+
       return { message: "Logged out successfully" };
     } catch (error) {
       throw error;
     }
   },
+  // Change password
+  changePassword: async (userId, oldPassword, newPassword) => {
+    // Step 1: Lấy user theo ID
+    const user = await User.findOne({ _id: userId });
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    // Step 2: Validate mật khẩu cũ
+    const isValid = await bcrypt.compare(oldPassword, user.password);
+    if (!isValid) {
+      throw new ApiError(401, "Invalid old password");
+    }
+
+    // Step 3: Hash mật khẩu mới và lưu
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    // Step 4: Trả response
+    return user;
+  },
+  // Forgot password
+  forgotPassword: async (email) => {
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new ApiError(
+        404,
+        "User Not Found",
+        "No account found with that email"
+      );
+    }
+    // sửa giúp
+    // const resetToken = crypto.randomBytes(32).toString("hex");
+    // await AuthToken.create({
+    //   user_id: user._id,
+    //   token: resetToken,
+    //   type: "forgot_password",
+    //   expires_at: new Date(Date.now() + 10 * 60 * 1000),
+    // });
+
+    // // const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}&email=${user.email}`;
+    // // gửi luôn khỏi gọi
+    // const { subject, html } = resetPasswordTemplate(resetLink);
+
+    // await sendEmail(user.email, subject, html);
+
+    return { email: email, message: "had sent email" };
+  },
 };
 
 export default authService;
-
-// Change password
-export const changePassword = async (userId, oldPassword, newPassword) => {
-  // Step 1: Lấy user theo ID
-  const user = await User.findOne({ _id: userId });
-  if (!user) {
-    throw new ApiError(404, "User not found");
-  }
-
-  // Step 2: Validate mật khẩu cũ
-  const isValid = await bcrypt.compare(oldPassword, user.password);
-  if (!isValid) {
-    throw new ApiError(401, "Invalid old password");
-  }
-
-  // Step 3: Hash mật khẩu mới và lưu
-  user.password = await bcrypt.hash(newPassword, 10);
-  await user.save();
-
-  // Step 4: Trả response
-  return user;
-};
-// Forgot password
-export const forgotPassword = async (email) => {
-  const user = await User.findOne({ email: email });
-  if (!user) {
-    throw new ApiError(
-      404,
-      "User Not Found",
-      "No account found with that email"
-    );
-  }
-  // sửa giúp
-  const resetToken = crypto.randomBytes(32).toString("hex");
-
-  await AuthToken.create({
-    user_id: user._id,
-    token: resetToken,
-    type: "forgot_password",
-    expires_at: new Date(Date.now() + 10 * 60 * 1000),
-  });
-
-  // const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}&email=${user.email}`;
-  // gửi luôn khỏi gọi
-  const { subject, html } = resetPasswordTemplate(resetLink);
-
-  await sendEmail(user.email, subject, html);
-
-  return { email: email, message: "had sent email" };
-};
 
 // Reset password
 export const resetPassword = async (email, token, newPassword) => {

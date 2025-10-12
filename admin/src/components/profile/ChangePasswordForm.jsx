@@ -2,21 +2,12 @@ import { userService } from "../../service/userService";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import {
-  CheckCircle,
-  Lock,
-  Key,
-  AlertTriangle,
-  CheckCircle2,
-  Shield,
-} from "lucide-react";
-
+import { Lock, Key, AlertTriangle, CheckCircle2, Shield } from "lucide-react";
+import { useAuth } from "../../store/authStore";
+import Spinner from "../Spinner";
+import { authService } from "../../service/authService";
 const ChangePasswordForm = ({ setShowEdit }) => {
-  const [showPasswords, setShowPasswords] = useState({
-    current: false,
-    new: false,
-    confirm: false,
-  });
+  const { user } = useAuth();
 
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
@@ -24,9 +15,10 @@ const ChangePasswordForm = ({ setShowEdit }) => {
     confirmPassword: "",
   });
 
-  const { ChangePassword } = userService();
+  const { changePassword } = authService();
+
   const { mutate, isPending } = useMutation({
-    mutationFn: ChangePassword,
+    mutationFn: changePassword,
     onSuccess: (res) => {
       if (res.success) {
         toast.success("Đổi mật khẩu thành công!");
@@ -36,10 +28,13 @@ const ChangePasswordForm = ({ setShowEdit }) => {
         toast.success(res.message);
       }
     },
+    onError: (err) => {
+      toast.error(err.message);
+    },
   });
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    // Check confirm password trước khi gọi API
+
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       toast.error("Mật khẩu xác nhận không khớp!");
       return;
@@ -49,17 +44,12 @@ const ChangePasswordForm = ({ setShowEdit }) => {
       toast.error("Mật khẩu mới phải có ít nhất 6 ký tự!");
       return;
     }
+
     mutate({
-      currentPassword: passwordData.currentPassword,
+      userId: user.id,
+      oldPassword: passwordData.currentPassword,
       newPassword: passwordData.newPassword,
     });
-  };
-
-  const togglePasswordVisibility = (field) => {
-    setShowPasswords((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
   };
 
   const getPasswordStrength = (password) => {
@@ -84,6 +74,7 @@ const ChangePasswordForm = ({ setShowEdit }) => {
   };
   return (
     <>
+      {isPending && <Spinner />}
       <div className="bg-white border border-gray-200 rounded-xl p-6">
         <div className="flex items-center space-x-3 mb-6">
           <div className="p-2 bg-indigo-100 rounded-lg">
@@ -101,7 +92,6 @@ const ChangePasswordForm = ({ setShowEdit }) => {
             </label>
             <div className="relative">
               <input
-                // type={showPasswords.current ? "text" : "password"}
                 type="password"
                 value={passwordData.currentPassword}
                 onChange={(e) =>
@@ -161,7 +151,7 @@ const ChangePasswordForm = ({ setShowEdit }) => {
             </label>
             <div className="relative">
               <input
-                type={showPasswords.confirm ? "text" : "password"}
+                type="password"
                 value={passwordData.confirmPassword}
                 onChange={(e) =>
                   setPasswordData({
@@ -220,7 +210,6 @@ const ChangePasswordForm = ({ setShowEdit }) => {
             <button
               type="submit"
               disabled={
-                isPending ||
                 passwordData.newPassword !== passwordData.confirmPassword
               }
               className="px-2 py-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl hover:from-emerald-600 hover:to-teal-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"

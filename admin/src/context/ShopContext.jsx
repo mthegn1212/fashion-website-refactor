@@ -1,6 +1,7 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext } from "react";
 import { useAuth } from "../store/authStore";
 import { useNavigate } from "react-router-dom";
+
 export const ShopContext = createContext();
 
 const ShopContextProvider = ({ children }) => {
@@ -8,7 +9,6 @@ const ShopContextProvider = ({ children }) => {
   const currency = "đ";
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
-
   const value = {
     accessToken,
     login,

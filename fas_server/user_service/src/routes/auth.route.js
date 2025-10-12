@@ -25,7 +25,7 @@ router.post(
 
 router.post(
   "/change-password",
-  //   validate(changePasswordSchema),
+  validate(changePasswordSchema),
   authController.changePassword
 );
 router.post(

@@ -19,10 +19,11 @@ const LoginPage = () => {
   const loginMutate = useMutation({
     mutationFn: loginAdmin,
     onSuccess: (res) => {
+      console.log(res.data);
       if (res.success) {
         login({
           accessToken: res.data.accessToken,
-          refeshToken: res.data.refeshToken,
+          refreshToken: res.data.refreshToken,
           user: res.data.user,
         });
         navigate("/overview");

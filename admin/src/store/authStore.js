@@ -5,14 +5,14 @@ export const useAuth = create((set) => ({
   refreshToken: localStorage.getItem("refreshToken") || "",
   user: JSON.parse(localStorage.getItem("user") || "null"),
 
-  login: ({ accessToken, refeshToken, user }) => {
+  login: ({ accessToken, refreshToken, user }) => {
     localStorage.setItem("accessToken", accessToken);
-    localStorage.setItem("refreshToken", refeshToken);
+    localStorage.setItem("refreshToken", refreshToken);
     localStorage.setItem("user", JSON.stringify(user));
 
     set({
       accessToken,
-      refreshToken: refeshToken,
+      refreshToken: refreshToken,
       user,
     });
   },
