@@ -1,11 +1,11 @@
-import { userService } from "../../service/userService";
+import { userService } from "../../services/userService";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { Lock, Key, AlertTriangle, CheckCircle2, Shield } from "lucide-react";
 import { useAuth } from "../../store/authStore";
-import Spinner from "../Spinner";
-import { authService } from "../../service/authService";
+import Spinner from "../common/Spinner";
+import { authService } from "../../services/authService";
 const ChangePasswordForm = ({ setShowEdit }) => {
   const { user } = useAuth();
 

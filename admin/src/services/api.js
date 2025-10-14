@@ -62,7 +62,7 @@ api.interceptors.response.use(
           const { logout, user, login } = useAuth.getState();
           const refreshToken = localStorage.getItem("refreshToken");
           const accessToken = localStorage.getItem("accessToken");
-          console.log("refresh:", refreshToken);
+
           if (!refreshToken) {
             logout?.();
             return Promise.reject(error);

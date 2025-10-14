@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { userService } from "../service/userService";
-import Spinner from "../components/Spinner";
+import { userService } from "../services/userService";
+import Spinner from "../components/common/Spinner";
 
 const OverView = () => {
   const { GetSummary } = userService();

@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
-import { Edit, Save, X, User, Mail, Sparkles } from "lucide-react";
-import { userService } from "../../service/userService";
+import {
+  Edit,
+  Save,
+  X,
+  User,
+  Mail,
+  Sparkles,
+  Phone,
+  Calendar,
+} from "lucide-react";
+import { userService } from "../../services/userService";
 import { toast } from "react-toastify";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AddressManage from "./AddressManage";
+import ProfileHeader from "./ProfileHeader";
 
 const ProfileTab = ({ user }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -15,6 +25,24 @@ const ProfileTab = ({ user }) => {
     address: "",
     addresses: [],
     avatar: "",
+    gender: "",
+    dob: "",
+  });
+
+  const { UpdateUser } = userService();
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: UpdateUser,
+    onSuccess: (res) => {
+      toast.success("Cập nhật thông tin thành công");
+      queryClient.invalidateQueries(["profile", user?._id]);
+      setIsEditing(false);
+    },
+    onError: (err) => {
+      console.error(err);
+      toast.error(err.message || "Cập nhật thất bại");
+    },
   });
 
   useEffect(() => {
@@ -25,6 +53,8 @@ const ProfileTab = ({ user }) => {
         phone: user.phone || "",
         addresses: user.addresses || (user.address ? [user.address] : []),
         avatar: user.avatar || "",
+        gender: user.gender || "",
+        dob: user.dob ? user.dob.split("T")[0] : "",
       });
     }
   }, [user]);
@@ -33,18 +63,13 @@ const ProfileTab = ({ user }) => {
     <>
       <div className="p-8">
         {/* Header Section */}
+        <ProfileHeader profile={user} />
         <div className="flex justify-between items-start mb-8">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl">
-              <User className="w-6 h-6 text-white" />
-            </div>
             <div>
               <h2 className="text-xl font-bold text-gray-900">
                 Thông tin cá nhân
               </h2>
-              <p className="text-gray-600">
-                Quản lý thông tin tài khoản của bạn
-              </p>
             </div>
           </div>
           <button
@@ -72,9 +97,14 @@ const ProfileTab = ({ user }) => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            toast.success("oke");
-            setIsEditing(false);
-            // mutate({ userInfo });
+            // Prepare payload
+            const payload = {
+              userInfo: {
+                ...userInfo,
+                _id: user?._id,
+              },
+            };
+            updateMutation.mutate(payload);
           }}
           className="space-y-8"
         >
@@ -84,7 +114,6 @@ const ProfileTab = ({ user }) => {
               <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
                 <User className="w-4 h-4 text-indigo-600" />
                 <span>Họ và tên</span>
-                <Sparkles className="w-3 h-3 text-yellow-500" />
               </label>
               <div className="relative">
                 <input
@@ -112,27 +141,79 @@ const ProfileTab = ({ user }) => {
                 )}
               </div>
             </div>
-            {/* Email Field */}
+
+            {/* Phone Field */}
             <div className="group">
               <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <Mail className="w-4 h-4 text-indigo-600" />
-                <span>Email</span>
-                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                  Không thể thay đổi
-                </span>
+                <Phone className="w-4 h-4 text-indigo-600" />
+                <span>Số điện thoại</span>
               </label>
-              <div className="relative">
+              <div>
                 <input
-                  type="email"
-                  value={userInfo.email}
-                  disabled
-                  className="w-full px-2 py-2 border-1 border-gray-200 rounded-xl bg-gradient-to-r from-gray-100 to-gray-50 text-gray-600 cursor-not-allowed"
+                  type="tel"
+                  value={userInfo.phone}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, phone: e.target.value })
+                  }
+                  disabled={!isEditing}
+                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
+                    isEditing
+                      ? "border-indigo-200 focus:border-indigo-400 focus:ring-0 bg-white"
+                      : "border-gray-200 bg-gray-50 text-gray-700"
+                  }`}
+                  placeholder="Số điện thoại"
                 />
-                <div className="absolute inset-y-0 right-0 flex items-center pr-4">
-                  <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-                </div>
               </div>
             </div>
+            {/* Gender Field */}
+            <div className="group">
+              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
+                <Sparkles className="w-4 h-4 text-indigo-600" />
+                <span>Giới tính</span>
+              </label>
+              <div>
+                <select
+                  value={userInfo.gender}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, gender: e.target.value })
+                  }
+                  disabled={!isEditing}
+                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
+                    isEditing
+                      ? "border-indigo-200 bg-white"
+                      : "border-gray-200 bg-gray-50 text-gray-700"
+                  }`}
+                >
+                  <option value="">Chọn</option>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                  <option value="other">Khác</option>
+                </select>
+              </div>
+            </div>
+            {/* DOB Field */}
+            <div className="group">
+              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
+                <Calendar className="w-4 h-4 text-indigo-600" />
+                <span>Ngày sinh</span>
+              </label>
+              <div>
+                <input
+                  type="date"
+                  value={userInfo.dob}
+                  onChange={(e) =>
+                    setUserInfo({ ...userInfo, dob: e.target.value })
+                  }
+                  disabled={!isEditing}
+                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
+                    isEditing
+                      ? "border-indigo-200 bg-white"
+                      : "border-gray-200 bg-gray-50 text-gray-700"
+                  }`}
+                />
+              </div>
+            </div>
+
             <AddressManage user_id={user._id} />
           </div>
 

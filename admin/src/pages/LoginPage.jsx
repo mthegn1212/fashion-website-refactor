@@ -2,13 +2,13 @@ import { useContext, useEffect, useState } from "react";
 import { assets } from "../assets/assets";
 import Footer from "../components/footer_component/Footer";
 import { useMutation } from "@tanstack/react-query";
-import Spinner from "../components/Spinner";
+import Spinner from "../components/common/Spinner";
 import { toast, ToastContainer } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
 import { FaLock } from "react-icons/fa";
 import { FaEnvelope } from "react-icons/fa";
 import { useAuth } from "../store/authStore";
-import { authService } from "../service/authService";
+import { authService } from "../services/authService";
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +46,6 @@ const LoginPage = () => {
 
   return (
     <>
-      <ToastContainer />
       <div
         className="min-h-screen flex items-center justify-center p-6"
         style={{
@@ -145,7 +144,6 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
-      <Footer />
     </>
   );
 };

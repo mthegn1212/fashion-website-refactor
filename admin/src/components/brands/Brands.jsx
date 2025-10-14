@@ -1,8 +1,8 @@
 import { useState } from "react";
 import BrandModel from "./BrandModel";
-import { brandsService } from "../../service/brandsService";
+import { brandsService } from "../../services/brandsService";
 import { useQuery } from "@tanstack/react-query";
-import Spinner from "../Spinner";
+import Spinner from "../common/Spinner";
 import { toast } from "react-toastify";
 
 const Brands = () => {
@@ -22,7 +22,7 @@ const Brands = () => {
     queryKey: ["brands"],
     queryFn: getAllBrands,
     select: (data) => (Array.isArray(data) ? [...data].reverse() : []),
-    
+
     retry: 1,
   });
 

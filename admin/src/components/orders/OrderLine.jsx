@@ -1,9 +1,9 @@
 import { useContext, useState } from "react";
-import { orderService } from "../../service/ordersService";
+import { orderService } from "../../services/ordersService";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ShopContext } from "../../context/ShopContext";
 import { toast } from "react-toastify";
-import Spinner from "../../components/Spinner";
+import Spinner from "../common/Spinner";
 import OrderDetail from "./OrderDetail";
 
 const OrderLine = ({ orders, order, index }) => {

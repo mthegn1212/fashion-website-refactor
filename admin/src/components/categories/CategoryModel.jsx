@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { categoriesService } from "../../service/categoriesService";
+import { categoriesService } from "../../services/categoriesService";
 import { toast } from "react-toastify";
 
 const CategoryModel = ({

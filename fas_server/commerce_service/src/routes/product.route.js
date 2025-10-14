@@ -17,6 +17,7 @@ router.post(
 );
 router.get("/:id", productController.getProductById);
 router.get("/", productController.getProducts);
+
 router.put(
   "/:id",
   validate(productUpdateSchema),

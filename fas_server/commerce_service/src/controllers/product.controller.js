@@ -1,17 +1,17 @@
 // controllers/product.controller.js
 import productService from "../services/product.service.js";
-import fs from 'fs';
+import fs from "fs";
 import ApiResponse from "../utils/apiResponse.js";
 
 const productController = {
   createProduct: async (req, res, next) => {
     try {
-      console.log('Creating product with body:', req.body);
-      console.log('Uploaded files:', req.files);
-      
+      console.log("Creating product with body:", req.body);
+      console.log("Uploaded files:", req.files);
+
       const response = await productService.createProduct(req.body, req.files);
-      console.log('Product created:', response);
-      
+      console.log("Product created:", response);
+
       return res.status(201).json(
         new ApiResponse({
           status: 201,
@@ -20,23 +20,23 @@ const productController = {
         })
       );
     } catch (err) {
-      console.error('Error in createProduct controller:', err);
-      
+      console.error("Error in createProduct controller:", err);
+
       if (req.files) {
-        req.files.forEach(file => {
+        req.files.forEach((file) => {
           try {
             if (file.path && fs.existsSync(file.path)) {
               fs.unlinkSync(file.path);
-              console.log('✓ Deleted temp file in controller:', file.path);
+              console.log("✓ Deleted temp file in controller:", file.path);
             } else {
-              console.log('ℹ️ File already deleted or not exists:', file.path);
+              console.log("ℹ️ File already deleted or not exists:", file.path);
             }
           } catch (fileError) {
-            console.error('Error deleting temp file:', fileError.message);
+            console.error("Error deleting temp file:", fileError.message);
           }
         });
       }
-      
+
       next(err);
     }
   },
@@ -46,7 +46,7 @@ const productController = {
       const response = await productService.getProductById(req.params.id);
       return res.json(new ApiResponse({ data: response }));
     } catch (err) {
-      next(err);
+      throw err;
     }
   },
 
@@ -58,10 +58,10 @@ const productController = {
       //   limit,
       //   sort,
       // });
-      // return res.json(new ApiResponse({ data: response }));
-      res.json({ status: "okee  me" });
+      const response = await productService.getProducts();
+      return res.json(new ApiResponse({ data: response }));
     } catch (err) {
-      next(err);
+      throw err;
     }
   },
 

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { categoriesService } from "../../service/categoriesService";
+import { categoriesService } from "../../services/categoriesService";
 
-import { brandsService } from "../../service/brandsService";
+import { brandsService } from "../../services/brandsService";
 const ProductCategory = ({ handleChange, form }) => {
   const { getAllCategories } = categoriesService();
   const { getAllBrands } = brandsService();

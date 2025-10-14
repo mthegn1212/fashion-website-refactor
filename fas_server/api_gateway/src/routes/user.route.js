@@ -13,14 +13,8 @@ router.get("/:id", checkAccessToken, userServiceProxy);
 
 // ADMIN ONLY ROUTES
 // GET all users (admin only)
-router.get(
-  "/admin/list/all",
-  checkAccessToken,
-  checkRole(["admin"]),
-  userServiceProxy
-);
+router.get("/", checkAccessToken, checkRole(["admin"]), userServiceProxy);
 
-// Update role (admin only)
 router.put(
   "admin/:id/role",
   checkAccessToken,

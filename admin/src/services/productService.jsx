@@ -2,20 +2,32 @@ import { useContext } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
+import api from "./api";
 
-export const ProductsService = () => {
+export const productService = () => {
   const { backendUrl, token } = useContext(ShopContext);
   const resource = "/api/products/";
 
   const getAllProducts = async () => {
     try {
-      const res = await axios.get(backendUrl + resource);
-
-      return res.data;
+      const res = await api.get(resource);
+      return res.data.data;
     } catch (err) {
       toast.error("Failed to fetch products: " + (err.message || ""));
       console.error(err);
-      return [];
+      throw err;
+    }
+  };
+
+  const getProductById = async (id) => {
+    try {
+      const res = await api.get(resource + id);
+      if (res.data.success) return res.data.data;
+      throw new Error(res.data.message || "Failed to fetch product");
+    } catch (err) {
+      toast.error("Failed to fetch product: " + (err.message || ""));
+      console.error(err);
+      throw err;
     }
   };
 
@@ -61,5 +73,11 @@ export const ProductsService = () => {
     }
   };
 
-  return { getAllProducts, createProduct, updateProduct, deleteProduct };
+  return {
+    getAllProducts,
+    getProductById,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+  };
 };

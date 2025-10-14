@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { categoriesService } from "../../service/categoriesService";
+import { categoriesService } from "../../services/categoriesService";
 
 import { toast } from "react-toastify";
 import { useQuery } from "@tanstack/react-query";
-import Spinner from "../Spinner";
+import Spinner from "../common/Spinner";
 import CategoryModel from "./CategoryModel";
 
 const Categories = () => {

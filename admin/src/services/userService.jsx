@@ -22,19 +22,14 @@ export const userService = () => {
 
   const getAllUser = async () => {
     try {
-      const res = await axios.get(backendUrl + resource, {
-        headers: {
-          token: token,
-        },
-      });
+      const res = await api.get(resource);
       if (res.data.success) {
         return res.data.data;
       } else {
         toast.error(res.data.message);
       }
     } catch (err) {
-      console.error(err);
-      toast.error(err.message);
+      throw err;
     }
   };
   const deleteUser = async ({ userId }) => {

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { categoriesService } from "../../service/categoriesService";
-import { ProductsService } from "../../service/productsService";
-import { brandsService } from "../../service/brandsService";
+import { categoriesService } from "../../services/categoriesService";
+import { ProductsService } from "../../services/productService";
+import { brandsService } from "../../services/brandsService";
 import ImageForm from "./ImageForm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import { ShopContext } from "../../context/ShopContext";
-import Spinner from "../Spinner";
+import Spinner from "../common/Spinner";
 import ProductGeneral from "./ProductGeneral";
 import { IoMdAddCircle } from "react-icons/io";
 import ProductOptions from "./ProductOptions";

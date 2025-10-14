@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { toast } from "react-toastify";
-import { brandsService } from "../../service/brandsService";
+import { brandsService } from "../../services/brandsService";
 import { useQuery } from "@tanstack/react-query";
-import Spinner from "../Spinner";
+import Spinner from "../common/Spinner";
 import LogoUpload from "./LogoUpload";
 
 const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {

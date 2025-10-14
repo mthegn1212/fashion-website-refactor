@@ -54,8 +54,9 @@ const userService = {
     return await User.findByIdAndUpdate(id, { password: hashedPassword });
   },
   getAllUsers: async () => {
-    return await User.find();
+    return await User.find({ role: { $ne: "admin" } });
   },
+
   updateRole: async (id, role) => {
     return await User.findByIdAndUpdate(id, { role }, { new: true });
   },

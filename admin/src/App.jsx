@@ -1,11 +1,10 @@
 import { useContext } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ShopContext } from "./context/ShopContext";
-import DashboardLayout from "./pages/DashboardLayout";
-import LoginPage from "./pages/LoginPage";
+import { AuthLayout, DashboardLayout } from "@layout";
 
 function App() {
-  const { accessToken } = useContext(ShopContext);
+  const { accessToken } = useContext(ShopContext) || {};
 
   return (
     <div className="overflow-x-hidden">
@@ -13,7 +12,7 @@ function App() {
         <Route
           path="/login"
           element={
-            accessToken ? <Navigate to="/overview" replace /> : <LoginPage />
+            accessToken ? <Navigate to="/overview" replace /> : <AuthLayout />
           }
         />
 

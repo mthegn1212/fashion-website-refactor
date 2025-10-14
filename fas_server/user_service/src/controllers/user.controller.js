@@ -37,7 +37,7 @@ const userController = {
         })
       );
     } catch (error) {
-      next(error);
+      throw error;
     }
   },
 

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Edit, MapPin, PlusCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
-import Spinner from "../Spinner";
-import { userService } from "../../service/userService";
+import Spinner from "../common/Spinner";
+import { userService } from "../../services/userService";
 import { toast } from "react-toastify";
 
 const AddressManage = ({ user_id }) => {

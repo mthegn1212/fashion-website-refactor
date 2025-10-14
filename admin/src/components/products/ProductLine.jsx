@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { Link } from "react-router-dom";
 import ActionButton from "./ActionButton";
 import { ShopContext } from "../../context/ShopContext";
 
@@ -22,7 +23,12 @@ const ProductLine = ({ product }) => {
             {/* Name & Code */}
             <div className="col-span-2 min-w-0">
               <div className="font-semibold text-gray-900 truncate">
-                {product.name}
+                <Link
+                  to={`/products/${product._id}`}
+                  className="hover:underline text-gray-900"
+                >
+                  {product.name}
+                </Link>
               </div>
               <div className="text-xs text-gray-500">
                 Code: <span className="font-mono">{product.barcode}</span>
