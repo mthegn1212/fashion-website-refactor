@@ -1,6 +1,4 @@
-// controllers/product.controller.js
 import productService from "../services/product.service.js";
-import fs from "fs";
 import ApiResponse from "../utils/apiResponse.js";
 
 const productController = {
@@ -9,82 +7,291 @@ const productController = {
       console.log("Creating product with body:", req.body);
       console.log("Uploaded files:", req.files);
 
-      const response = await productService.createProduct(req.body, req.files);
-      console.log("Product created:", response);
+      const product = await productService.createProduct(req.body, req.files);
+      console.log("Product created:", product._id);
 
       return res.status(201).json(
         new ApiResponse({
           status: 201,
-          data: response,
+          data: product,
           message: "Product created successfully",
         })
       );
-    } catch (err) {
-      console.error("Error in createProduct controller:", err);
-
-      if (req.files) {
-        req.files.forEach((file) => {
-          try {
-            if (file.path && fs.existsSync(file.path)) {
-              fs.unlinkSync(file.path);
-              console.log("✓ Deleted temp file in controller:", file.path);
-            } else {
-              console.log("ℹ️ File already deleted or not exists:", file.path);
-            }
-          } catch (fileError) {
-            console.error("Error deleting temp file:", fileError.message);
-          }
-        });
-      }
-
-      next(err);
+    } catch (error) {
+      console.error("Error in createProduct controller:", error);
+      next(error);
     }
   },
 
   getProductById: async (req, res, next) => {
     try {
-      const response = await productService.getProductById(req.params.id);
-      return res.json(new ApiResponse({ data: response }));
-    } catch (err) {
-      throw err;
+      const product = await productService.getProductById(req.params.id);
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  getProductBySlug: async (req, res, next) => {
+    try {
+      const product = await productService.getProductBySlug(req.params.slug);
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
     }
   },
 
   getProducts: async (req, res, next) => {
     try {
-      // const { filter = {}, skip = 0, limit = 10, sort = {} } = req.query;
-      // const response = await productService.getProducts(filter, {
-      //   skip,
-      //   limit,
-      //   sort,
-      // });
-      const response = await productService.getProducts();
-      return res.json(new ApiResponse({ data: response }));
-    } catch (err) {
-      throw err;
+      const {
+        page = 1,
+        limit = 10,
+        sort = "-createdAt",
+        category,
+        brand,
+        minPrice,
+        maxPrice,
+        featured,
+        search
+      } = req.query;
+
+      const result = await productService.getProducts({}, {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sort,
+        category,
+        brand,
+        minPrice,
+        maxPrice,
+        featured,
+        search
+      });
+
+      return res.json(
+        new ApiResponse({
+          data: result.products,
+          pagination: result.pagination,
+          message: "Products retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  getFeaturedProducts: async (req, res, next) => {
+    try {
+      const {
+        page = 1,
+        limit = 10
+      } = req.query;
+
+      const result = await productService.getProducts({}, {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        featured: true,
+        sort: "-createdAt"
+      });
+
+      return res.json(
+        new ApiResponse({
+          data: result.products,
+          pagination: result.pagination,
+          message: "Featured products retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
     }
   },
 
   updateProduct: async (req, res, next) => {
     try {
-      const response = await productService.updateProduct(
+      const product = await productService.updateProduct(
         req.params.id,
-        req.body
+        req.body,
+        req.files
       );
-      return res.json(new ApiResponse({ data: response }));
-    } catch (err) {
-      next(err);
+
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product updated successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
     }
   },
 
   deleteProduct: async (req, res, next) => {
     try {
-      const response = await productService.deleteProduct(req.params.id);
-      return res.json(new ApiResponse({ data: response }));
-    } catch (err) {
-      next(err);
+      const product = await productService.deleteProduct(req.params.id);
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product deleted successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
     }
   },
+
+  getProductsByCategory: async (req, res, next) => {
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        sort = "-createdAt"
+      } = req.query;
+
+      const result = await productService.getProducts({}, {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sort,
+        category: req.params.categoryId
+      });
+
+      return res.json(
+        new ApiResponse({
+          data: result.products,
+          pagination: result.pagination,
+          message: "Products by category retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  getProductsByBrand: async (req, res, next) => {
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        sort = "-createdAt"
+      } = req.query;
+
+      const result = await productService.getProducts({}, {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sort,
+        brand: req.params.brandId
+      });
+
+      return res.json(
+        new ApiResponse({
+          data: result.products,
+          pagination: result.pagination,
+          message: "Products by brand retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  searchProducts: async (req, res, next) => {
+    try {
+      const {
+        page = 1,
+        limit = 10,
+        sort = "-createdAt"
+      } = req.query;
+
+      const result = await productService.getProducts({}, {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        sort,
+        search: req.query.q
+      });
+
+      return res.json(
+        new ApiResponse({
+          data: result.products,
+          pagination: result.pagination,
+          message: "Products search completed successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  addProductImages: async (req, res, next) => {
+    try {
+      const product = await productService.addProductImages(
+        req.params.id, 
+        req.files
+      );
+
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product images added successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  setPrimaryImage: async (req, res, next) => {
+    try {
+      const { imageUrl } = req.body;
+      
+      const product = await productService.setPrimaryImage(
+        req.params.id, 
+        imageUrl
+      );
+
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Primary image set successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // THÊM: Method removeProductImage (đang bị thiếu)
+  removeProductImage: async (req, res, next) => {
+    try {
+      const { imageUrl } = req.body;
+      
+      // TẠM THỜI: Gọi updateProduct để xóa ảnh
+      // HOẶC: Thêm method removeProductImage trong service
+      const updatedProduct = await productService.updateProduct(
+        req.params.id,
+        { 
+          $pull: { secondaryImages: imageUrl } 
+          // Cần xử lý special case nếu đây là primaryImage
+        }
+      );
+
+      return res.json(
+        new ApiResponse({
+          data: updatedProduct,
+          message: "Image removed successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
 };
 
 export default productController;

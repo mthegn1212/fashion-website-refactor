@@ -40,14 +40,14 @@ const ProductSchema = new mongoose.Schema(
         ref: "Tag",
       },
     ],
-    images: {
+    // Giảm số lượng ảnh ở product level, ưu tiên dùng variant images để tiết kiệm bộ nhớ
+    primaryImage: {
+      type: String,
+      default: "",
+    },
+    secondaryImages: {
       type: [String],
-      validate: {
-        validator: function (arr) {
-          return arr.length >= 1 && arr.length <= 4;
-        },
-        message: "Product must have 1-4 images",
-      },
+      default: [],
     },
     slug: {
       type: String,
@@ -55,6 +55,12 @@ const ProductSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       index: true,
+    },
+    // Thêm cached price để tối ưu performance
+    cachedPrice: {
+      min: { type: Number, default: 0 },
+      max: { type: Number, default: 0 },
+      currency: { type: String, default: "VND" }
     },
     isActive: {
       type: Boolean,
@@ -84,10 +90,11 @@ const ProductSchema = new mongoose.Schema(
   }
 );
 
+// Indexes
 ProductSchema.index({ "categories": 1 });
 ProductSchema.index({ "tags": 1 });
 ProductSchema.index({ createdAt: -1 });
-ProductSchema.index({ "priceRange": 1 });
+ProductSchema.index({ "cachedPrice.min": 1, "cachedPrice.max": 1 });
 
 ProductSchema.index({
   name: "text",
@@ -95,6 +102,7 @@ ProductSchema.index({
   longDescription: "text",
 });
 
+// Virtuals
 ProductSchema.virtual("displayName").get(function () {
   return this.name;
 });
@@ -111,26 +119,33 @@ ProductSchema.virtual("reviews", {
   foreignField: "product",
 });
 
-ProductSchema.virtual("averageRating").get(function () {
-  // This would be calculated from reviews
-  return 0;
+// Virtual cho tất cả ảnh (product + variants)
+ProductSchema.virtual("allImages").get(function () {
+  const productImages = [
+    this.primaryImage, 
+    ...(this.secondaryImages || [])
+  ].filter(img => img && img !== "");
+  
+  return productImages;
 });
 
-ProductSchema.virtual("totalReviews").get(function () {
-  // This would be calculated from reviews
-  return 0;
+// Virtual cho giá hiển thị
+ProductSchema.virtual("displayPrice").get(function () {
+  if (this.cachedPrice.min === this.cachedPrice.max) {
+    return this.cachedPrice.min;
+  }
+  return {
+    min: this.cachedPrice.min,
+    max: this.cachedPrice.max,
+    formatted: `${this.cachedPrice.min.toLocaleString()}₫ - ${this.cachedPrice.max.toLocaleString()}₫`
+  };
 });
 
-ProductSchema.virtual("priceRange").get(function () {
-  // This would be calculated from variants
-  return { min: 0, max: 0 };
+ProductSchema.virtual("hasMultiplePrices").get(function () {
+  return this.cachedPrice.min !== this.cachedPrice.max;
 });
 
-ProductSchema.virtual("totalStock").get(function () {
-  // This would be calculated from variants
-  return 0;
-});
-
+// Pre-save hook
 ProductSchema.pre("save", function (next) {
   if (this.isModified("name")) {
     this.slug = this.name
@@ -142,7 +157,6 @@ ProductSchema.pre("save", function (next) {
       .replace(/^-|-$/g, "");
   }
 
-  // Generate meta fields if not provided
   if (!this.metaTitle) {
     this.metaTitle = this.name;
   }
@@ -153,6 +167,7 @@ ProductSchema.pre("save", function (next) {
   next();
 });
 
+// Static methods
 ProductSchema.statics.findBySlug = function (slug) {
   return this.findOne({ slug, isActive: true })
     .populate("brand")
@@ -197,6 +212,26 @@ ProductSchema.statics.searchProducts = function (query) {
     .populate("categories")
     .populate("tags")
     .sort({ score: { $meta: "textScore" } });
+};
+
+// Method để cập nhật cached price
+ProductSchema.methods.updateCachedPrice = async function () {
+  const Variant = mongoose.model("Variant");
+  const variants = await Variant.find({ 
+    product: this._id, 
+    isActive: true 
+  });
+  
+  if (variants.length > 0) {
+    const prices = variants.map(v => v.price);
+    this.cachedPrice.min = Math.min(...prices);
+    this.cachedPrice.max = Math.max(...prices);
+  } else {
+    this.cachedPrice.min = 0;
+    this.cachedPrice.max = 0;
+  }
+  
+  return this.save();
 };
 
 ProductSchema.methods.softDelete = function () {

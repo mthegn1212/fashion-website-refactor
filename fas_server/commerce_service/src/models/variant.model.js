@@ -6,17 +6,20 @@ const VariantSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
       required: [true, "Product reference is required"],
+      index: true,
     },
     size: {
       type: String,
       required: [true, "Size is required"],
       trim: true,
       uppercase: true,
+      index: true,
     },
     color: {
       type: String,
       required: [true, "Color is required"],
       trim: true,
+      index: true,
     },
     type: {
       type: String,
@@ -26,6 +29,7 @@ const VariantSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Price is required"],
       min: [0, "Price cannot be negative"],
+      index: true,
     },
     stock: {
       type: Number,
@@ -33,13 +37,15 @@ const VariantSchema = new mongoose.Schema(
       min: [0, "Stock cannot be negative"],
       default: 0,
     },
+    // Variant có thể có ảnh riêng
     images: {
       type: [String],
+      default: [],
       validate: {
         validator: function (arr) {
-          return arr.length >= 1 && arr.length <= 5;
+          return arr.length <= 3;
         },
-        message: "Variant must have 1-5 images",
+        message: "Variant cannot have more than 3 images",
       },
     },
     sku: {
@@ -47,10 +53,12 @@ const VariantSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       uppercase: true,
+      index: true,
     },
     isActive: {
       type: Boolean,
       default: true,
+      index: true,
     },
   },
   {
@@ -60,14 +68,9 @@ const VariantSchema = new mongoose.Schema(
   }
 );
 
-VariantSchema.index({ product: 1 });
-VariantSchema.index({ size: 1 });
-VariantSchema.index({ color: 1 });
-VariantSchema.index({ sku: 1 });
-VariantSchema.index({ isActive: 1 });
-VariantSchema.index({ price: 1 });
 VariantSchema.index({ createdAt: -1 });
 
+// Virtuals
 VariantSchema.virtual("displayName").get(function () {
   return `${this.color} ${this.size} - ${this.type || "Standard"}`;
 });
@@ -82,8 +85,12 @@ VariantSchema.virtual("stockStatus").get(function () {
   return "in-stock";
 });
 
+VariantSchema.virtual("formattedPrice").get(function () {
+  return `${this.price.toLocaleString()}₫`;
+});
+
+// Pre-save hook
 VariantSchema.pre("save", function (next) {
-  // Generate SKU if not provided
   if (!this.sku) {
     this.sku = `VAR-${this.product.toString().slice(-6)}-${this.color
       .slice(0, 3)
@@ -92,6 +99,35 @@ VariantSchema.pre("save", function (next) {
   next();
 });
 
+// Post-save hook để cập nhật cached price của product
+VariantSchema.post("save", async function () {
+  const Product = mongoose.model("Product");
+  await Product.findByIdAndUpdate(this.product, {
+    $set: { lastPriceUpdate: new Date() }
+  });
+});
+
+VariantSchema.post("findOneAndUpdate", async function () {
+  const Product = mongoose.model("Product");
+  const variant = await this.model.findOne(this.getQuery());
+  if (variant) {
+    await Product.findByIdAndUpdate(variant.product, {
+      $set: { lastPriceUpdate: new Date() }
+    });
+  }
+});
+
+VariantSchema.post("findOneAndDelete", async function () {
+  const Product = mongoose.model("Product");
+  const variant = await this.model.findOne(this.getQuery());
+  if (variant) {
+    await Product.findByIdAndUpdate(variant.product, {
+      $set: { lastPriceUpdate: new Date() }
+    });
+  }
+});
+
+// Static methods
 VariantSchema.statics.findByProduct = function (productId) {
   return this.find({ product: productId, isActive: true });
 };
@@ -104,6 +140,14 @@ VariantSchema.statics.findBySku = function (sku) {
   return this.findOne({ sku, isActive: true });
 };
 
+VariantSchema.statics.findLowStock = function (threshold = 10) {
+  return this.find({ 
+    stock: { $gt: 0, $lte: threshold }, 
+    isActive: true 
+  });
+};
+
+// Instance methods
 VariantSchema.methods.softDelete = function () {
   this.isActive = false;
   return this.save();
