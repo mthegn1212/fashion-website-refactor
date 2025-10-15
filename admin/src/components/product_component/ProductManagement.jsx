@@ -60,11 +60,11 @@ export default function ProductManagement({ data = [] }) {
       <ProductTable displayed={displayed} deleteData={deleteData} />
 
       {/* Phân trang */}
-      {/* <Paginate
+      <Paginate
         filtered={filtered}
         numberPage={dataPerPage}
         setCurrentPage={setCurrentPage}
-      /> */}
+      />
     </div>
   );
 }

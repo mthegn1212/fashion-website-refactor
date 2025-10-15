@@ -10,6 +10,8 @@ import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import ProductPage from "./pages/ProductPage";
 import ProductDetail from "./components/product_component/ProductDetail";
+import ProductDetail1 from "./components/product_component/ProductDetail1";
+import AddProduct from "./components/products/AddProduct";
 
 const Routers = () => {
   return (
@@ -18,6 +20,7 @@ const Routers = () => {
         <Route path="/overview" element={<OverView />} />
         <Route path="/products" element={<ProductPage />} />
         <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/products/add" element={<AddProduct />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/profile" element={<ProfilePage />} />

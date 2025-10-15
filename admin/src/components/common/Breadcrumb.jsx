@@ -27,8 +27,10 @@ export default function Breadcrumb() {
 
   const routeNameMap = {
     customers: "Quản lý khách hàng",
+    categories: "Danh mục và thương hiệu",
     orders: "Quản lý đơn hàng",
     products: "Sản phẩm",
+    add: "Thêm mới",
     dashboard: "Bảng điều khiển",
     settings: "Cài đặt hệ thống",
   };

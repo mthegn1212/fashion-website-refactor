@@ -94,7 +94,8 @@ api.interceptors.response.use(
               refreshToken: newRefresh,
               user,
             });
-
+            // cập nhật global header
+            api.defaults.headers.common.Authorization = `Bearer ${newAccess}`;
             onRefreshed(newAccess);
             isRefreshing = false;
 

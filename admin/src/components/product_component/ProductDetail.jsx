@@ -41,17 +41,14 @@ const ProductDetail = ({ product: propProduct, setShowAddModal = null }) => {
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-        <div className="absolute inset-0 cursor-pointer" onClick={close} />
-        <div className="relative w-full max-w-4xl h-[90vh] mt-10 rounded-2xl shadow-2xl border border-gray-300 bg-white flex flex-col overflow-hidden">
+      <div className=" flex items-center justify-center">
+        <div className="relative w-full  mt-10 rounded-2xl shadow-2xl border border-gray-300 bg-white flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 overflow-y-auto hide-scrollbar p-6">
             <h2 className="text-2xl text-left">{product.name}</h2>
             <div
               onClick={close}
               className="absolute top-4 right-4 cursor-pointer"
-            >
-              X
-            </div>
+            ></div>
             <form className="pt-2">
               {/* Image gallery */}
 

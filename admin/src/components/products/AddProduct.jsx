@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { categoriesService } from "../../services/categoriesService";
-import { ProductsService } from "../../services/productService";
+import { productService } from "@services";
 import { brandsService } from "../../services/brandsService";
 import ImageForm from "./ImageForm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import PricingAndStock from "./PricingAndStock";
 import ProductCategory from "./ProductCategory";
 
 const AddProduct = ({ setShowAddModal }) => {
-  const { createProduct } = ProductsService();
+  const { createProduct } = productService();
 
   const [form, setForm] = useState({
     name: "",

@@ -10,7 +10,7 @@ export const brandsService = () => {
       const res = await axios.get(backendUrl + "/api/brands");
       return res.data.data;
     } catch (err) {
-      toast.error("Failed to fetch categories: " + (err.message || ""));
+      // toast.error("Failed to fetch categories: " + (err.message || ""));
       console.error(err);
       return null;
     }

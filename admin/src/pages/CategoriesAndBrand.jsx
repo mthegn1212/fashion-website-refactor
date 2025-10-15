@@ -1,13 +1,11 @@
 import { useState } from "react";
-import Categories from "../components/categories/Categories";
-import Brands from "../components/brands/Brands";
+import Categories from "../components/brand_category_component/Categories";
+import Brands from "../components/brand_category_component/Brands";
 
 export default function CategoryBrandManager() {
   return (
-    <div className="flex flex-col gap-6">
-      {/* Category Management */}
+    <div className="flex sm:flex-row flex-col gap-6 min-h-screen rounded-lg mb-20">
       <Categories />
-      {/* Brand Management */}
       <Brands />
     </div>
   );

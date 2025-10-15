@@ -3,6 +3,7 @@ import { IoMdAdd } from "react-icons/io";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { Link } from "react-router-dom";
 
 export default function ProductFeature({
   data = [],
@@ -47,12 +48,12 @@ export default function ProductFeature({
     <>
       <div className="flex flex-wrap items-center justify-between mb-4 gap-3">
         <div className="flex gap-2">
-          <button
-            onClick={exportExcel}
+          <Link
+            to={"/products/add"}
             className="bg-indigo-500 text-white px-2 py-1 rounded-lg hover:bg-indigo-600 flex items-center gap-1"
           >
             <IoMdAdd size={16} /> Thêm
-          </button>
+          </Link>
           <button
             onClick={exportExcel}
             className="bg-emerald-500 text-white px-2 py-1 rounded-lg hover:bg-emerald-600 flex items-center gap-1"
