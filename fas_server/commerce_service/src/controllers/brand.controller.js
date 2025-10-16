@@ -8,10 +8,18 @@ const brandController = {
   // Tạo mới brand
   createBrand: async (req, res, next) => {
     try {
-      const file = req.file || [];
+      // Lấy file đã upload (nếu có)
+      const file = req.file;
+
+      // Tạo brand thông qua service
       const brand = await brandService.createBrand(req.body, file);
-      return res.json(new ApiResponse({ data: brand }));
+
+      return res.json(
+        new ApiResponse({ data: brand, message: "Brand created" })
+      );
+      // return "ok";
     } catch (err) {
+      // throw err;
       next(err);
     }
   },

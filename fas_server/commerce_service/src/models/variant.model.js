@@ -21,10 +21,6 @@ const VariantSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
-    type: {
-      type: String,
-      trim: true,
-    },
     price: {
       type: Number,
       required: [true, "Price is required"],
@@ -100,32 +96,32 @@ VariantSchema.pre("save", function (next) {
 });
 
 // Post-save hook để cập nhật cached price của product
-VariantSchema.post("save", async function () {
-  const Product = mongoose.model("Product");
-  await Product.findByIdAndUpdate(this.product, {
-    $set: { lastPriceUpdate: new Date() }
-  });
-});
+// VariantSchema.post("save", async function () {
+//   const Product = mongoose.model("Product");
+//   await Product.findByIdAndUpdate(this.product, {
+//     $set: { lastPriceUpdate: new Date() },
+//   });
+// });
 
-VariantSchema.post("findOneAndUpdate", async function () {
-  const Product = mongoose.model("Product");
-  const variant = await this.model.findOne(this.getQuery());
-  if (variant) {
-    await Product.findByIdAndUpdate(variant.product, {
-      $set: { lastPriceUpdate: new Date() }
-    });
-  }
-});
+// VariantSchema.post("findOneAndUpdate", async function () {
+//   const Product = mongoose.model("Product");
+//   const variant = await this.model.findOne(this.getQuery());
+//   if (variant) {
+//     await Product.findByIdAndUpdate(variant.product, {
+//       $set: { lastPriceUpdate: new Date() },
+//     });
+//   }
+// });
 
-VariantSchema.post("findOneAndDelete", async function () {
-  const Product = mongoose.model("Product");
-  const variant = await this.model.findOne(this.getQuery());
-  if (variant) {
-    await Product.findByIdAndUpdate(variant.product, {
-      $set: { lastPriceUpdate: new Date() }
-    });
-  }
-});
+// VariantSchema.post("findOneAndDelete", async function () {
+//   const Product = mongoose.model("Product");
+//   const variant = await this.model.findOne(this.getQuery());
+//   if (variant) {
+//     await Product.findByIdAndUpdate(variant.product, {
+//       $set: { lastPriceUpdate: new Date() },
+//     });
+//   }
+// });
 
 // Static methods
 VariantSchema.statics.findByProduct = function (productId) {
@@ -141,9 +137,9 @@ VariantSchema.statics.findBySku = function (sku) {
 };
 
 VariantSchema.statics.findLowStock = function (threshold = 10) {
-  return this.find({ 
-    stock: { $gt: 0, $lte: threshold }, 
-    isActive: true 
+  return this.find({
+    stock: { $gt: 0, $lte: threshold },
+    isActive: true,
   });
 };
 

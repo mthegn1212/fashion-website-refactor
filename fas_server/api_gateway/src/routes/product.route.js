@@ -17,54 +17,6 @@ router.get("/", productServiceProxy);
 router.put("/:id", checkAccessToken, productServiceProxy);
 router.delete("/:id", checkAccessToken, productServiceProxy);
 
-// BRAND ROUTES
-router.post(
-  "/brands",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.get("/brands", productServiceProxy);
-router.put(
-  "/brands/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.delete(
-  "/brands/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.patch(
-  "/brands/:id/avatar",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-
-// CATEGORY ROUTES
-router.post(
-  "/categories",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.get("/categories", productServiceProxy);
-router.put(
-  "/categories/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.delete(
-  "/categories/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-
 // TAG ROUTES
 router.post(
   "/tags",

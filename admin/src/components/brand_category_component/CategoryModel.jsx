@@ -2,12 +2,7 @@ import { useEffect, useState } from "react";
 import { categoriesService } from "../../services/categoriesService";
 import { toast } from "react-toastify";
 
-const CategoryModel = ({
-  refetch,
-  setShowCategoryModal,
-  editing,
-  category,
-}) => {
+const CategoryModel = ({ refetch, setShowModal, editing, category }) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const { updateCategory, createCategory } = categoriesService();
@@ -18,25 +13,25 @@ const CategoryModel = ({
     }
   }, [category]);
 
-  const handleEditCategory = async () => {
+  const handleEdit = async () => {
     if (name.trim() === "") return;
     const newCategory = { name, description };
     const res = await updateCategory(category._id, newCategory);
     if (res && res.success) {
       toast.success("Category updated!");
-      setShowCategoryModal(false);
+      setShowModal(false);
       if (refetch) refetch();
     } else {
       toast.error(res.message);
     }
   };
 
-  const handleAddCategory = async () => {
+  const handleAdd = async () => {
     if (name.trim() === "") return;
     const res = await createCategory({ name, description });
     if (res && res.success) {
       toast.success("Category added!");
-      setShowCategoryModal(false);
+      setShowModal(false);
       refetch();
     } else {
       toast.error(res?.message || "Add failed");
@@ -45,8 +40,8 @@ const CategoryModel = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (editing) return handleEditCategory();
-    handleAddCategory();
+    if (editing) return handleEdit();
+    handleAdd();
   };
 
   return (
@@ -79,7 +74,7 @@ const CategoryModel = ({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            onClick={() => setShowCategoryModal(false)}
+            onClick={() => setShowModal(false)}
             className="px-4 py-2 text-gray-600 hover:text-black"
           >
             cancel

@@ -32,12 +32,6 @@ const BrandSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    slug: {
-      type: String,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
   },
   {
     timestamps: true,
@@ -48,7 +42,6 @@ const BrandSchema = new mongoose.Schema(
 
 // Index cho search và performance
 BrandSchema.index({ name: 1 });
-BrandSchema.index({ slug: 1 });
 BrandSchema.index({ isActive: 1 });
 BrandSchema.index({ createdAt: -1 });
 
@@ -57,22 +50,7 @@ BrandSchema.virtual("displayName").get(function () {
   return this.name;
 });
 
-// Pre-save middleware để tạo slug
-BrandSchema.pre("save", function (next) {
-  if (this.isModified("name")) {
-    this.slug = this.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
-  }
-  next();
-});
-
 // Static methods
-BrandSchema.statics.findBySlug = function (slug) {
-  return this.findOne({ slug, isActive: true });
-};
 
 BrandSchema.statics.findActive = function () {
   return this.find({ isActive: true });

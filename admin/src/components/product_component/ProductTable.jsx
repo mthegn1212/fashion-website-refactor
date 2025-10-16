@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const ProductTable = ({ displayed, deleteData }) => {
+  console.log(displayed);
   return (
     <div className="overflow-x-auto rounded-t-xl border border-gray-300 shadow-md bg-white">
       <table className="w-full text-sm text-gray-700">
@@ -27,9 +28,8 @@ const ProductTable = ({ displayed, deleteData }) => {
               <td className="px-2 py-1 border">
                 <img
                   src={
-                    p.images && p.images.length > 0
-                      ? p.images[0]
-                      : "https://via.placeholder.com/60x60?text=No+Image"
+                    p.primaryImage ||
+                    "https://via.placeholder.com/60x60?text=No+Image"
                   }
                   alt={p.name}
                   className="w-14 h-14 object-cover rounded-lg border"
@@ -44,6 +44,7 @@ const ProductTable = ({ displayed, deleteData }) => {
                 >
                   {p.name}
                 </Link>
+                <p>{p.displayPrice.formatted}</p>
               </td>
 
               {/* Mô tả ngắn */}

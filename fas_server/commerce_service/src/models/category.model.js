@@ -21,13 +21,6 @@ const CategorySchema = new mongoose.Schema(
       default: true,
       index: true,
     },
-    slug: {
-      type: String,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      index: true, 
-    },
   },
   {
     timestamps: true,
@@ -48,20 +41,16 @@ CategorySchema.pre("save", function (next) {
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9\s]/g, "") 
+      .replace(/[^a-z0-9\s]/g, "")
       .trim()
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "");
-    
+
     console.log(`Generated slug: ${this.slug} from name: ${this.name}`);
   }
   next();
 });
-
-CategorySchema.statics.findBySlug = function (slug) {
-  return this.findOne({ slug, isActive: true });
-};
 
 CategorySchema.statics.findActive = function () {
   return this.find({ isActive: true });

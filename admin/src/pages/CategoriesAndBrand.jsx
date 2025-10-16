@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Categories from "../components/brand_category_component/Categories";
 import Brands from "../components/brand_category_component/Brands";
 

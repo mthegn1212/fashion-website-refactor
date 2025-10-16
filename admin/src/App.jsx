@@ -1,10 +1,11 @@
 import { useContext } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { ShopContext } from "./context/ShopContext";
+
 import { AuthLayout, DashboardLayout } from "@layout";
+import { useAuth } from "./store/authStore";
 
 function App() {
-  const { accessToken } = useContext(ShopContext) || {};
+  const { accessToken } = useAuth();
 
   return (
     <div className="overflow-x-hidden">

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import BrandModel from "./BrandModel";
 import { brandsService } from "../../services/brandsService";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import { toast } from "react-toastify";
 import { Plus } from "lucide-react";
-import { FiEdit2, FiTrash2, FiGlobe } from "react-icons/fi";
+import { FiEdit2, FiTrash2 } from "react-icons/fi";
 
 const Brands = () => {
-  const [showBrandModal, setShowBrandModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(false);
   const [brand, setBrand] = useState(null);
 
@@ -16,7 +16,7 @@ const Brands = () => {
 
   const {
     isLoading,
-    data: brandsData,
+    data: brands,
     error,
     refetch,
   } = useQuery({
@@ -26,81 +26,27 @@ const Brands = () => {
     retry: 1,
   });
 
-  const brands =
-    brandsData && brandsData.length
-      ? brandsData
-      : [
-          {
-            _id: "b1",
-            name: "Gucci",
-            image:
-              "https://upload.wikimedia.org/wikipedia/commons/8/89/Gucci_Logo.svg",
-            description:
-              "Thương hiệu thời trang cao cấp đến từ Ý, nổi tiếng với phong cách sang trọng.",
-            country: "Italy",
-            website: "https://www.gucci.com",
-          },
-          {
-            _id: "b2",
-            name: "Nike",
-            image:
-              "https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg",
-            description:
-              "Thương hiệu thể thao hàng đầu thế giới với các sản phẩm năng động và hiện đại.",
-            country: "USA",
-            website: "https://www.nike.com",
-          },
-          {
-            _id: "b3",
-            name: "Adidas",
-            image:
-              "https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg",
-            description:
-              "Thương hiệu thể thao của Đức nổi tiếng với giày và quần áo thể thao.",
-            country: "Germany",
-            website: "https://www.adidas.com",
-          },
-          {
-            _id: "b31",
-            name: "Adidas",
-            image:
-              "https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg",
-            description:
-              "Thương hiệu thể thao của Đức nổi tiếng với giày và quần áo thể thao.",
-            country: "Germany",
-            website: "https://www.adidas.com",
-          },
-          {
-            _id: "b53",
-            name: "Adidas",
-            image:
-              "https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg",
-            description:
-              "Thương hiệu thể thao của Đức nổi tiếng với giày và quần áo thể thao.",
-            country: "Germany",
-            website: "https://www.adidas.com",
-          },
-        ];
-
-  const handleDeleteBrand = async (id) => {
-    const res = await deleteBrand(id);
-    if (res && res.success) {
+  const { mutate, isPending } = useMutation({
+    mutationFn: deleteBrand,
+    onSuccess: (res) => {
       toast.success("Đã xóa thương hiệu!");
       refetch();
-    } else {
-      toast.error(res?.message || "Xóa thất bại");
-    }
-  };
+    },
+    onError: (err) => {
+      console.log(err.response.data);
+      toast.error(err?.message || "Xóa thất bại");
+    },
+  });
 
   if (isLoading) return <Spinner />;
   if (error) return <div className="text-red-500">{error.message}</div>;
 
   return (
-    <div className="bg-white  rounded-lg border border-gray-100 shadow-sm">
+    <div className="bg-white w-full rounded-lg border border-gray-100 shadow-sm">
       {/* Modal */}
-      {showBrandModal && (
+      {showModal && (
         <BrandModel
-          setShowBrandModal={setShowBrandModal}
+          setShowModal={setShowModal}
           editing={editing}
           brand={brand}
           refetch={refetch}
@@ -108,17 +54,17 @@ const Brands = () => {
       )}
 
       {/* Header */}
-      <div className="bg-gray-600 rounded-t-lg p-3  flex justify-between items-center mb-6">
+      <div className="bg-gray-600 rounded-t-lg p-3   flex flex-wrap-reverse items-center mb-6">
         <h2 className="text-xl font-semibold text-white tracking-tight">
           Thương hiệu
         </h2>
         <button
           onClick={() => {
-            setShowBrandModal(true);
+            setShowModal(true);
             setEditing(false);
             setBrand(null);
           }}
-          className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
+          className="flex ml-20 items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
         >
           <Plus size={16} />
           <span>Thêm</span>
@@ -131,21 +77,22 @@ const Brands = () => {
           Chưa có thương hiệu nào.
         </div>
       )}
+      {isPending && <Spinner />}
 
       {/* Brand list */}
-      <div className="flex flex-wrap justify-between gap-5 px-5">
+      <div className="flex flex-wrap justify-center gap-5 px-5">
         {brands.map((b) => (
           <div
             key={b._id}
-            className="group max-w-40 border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden"
+            className="group w-30 border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden"
           >
             {/* Brand image */}
-            <div className="h-20 flex items-center justify-center bg-gray-50">
+            <div className="h-20 overflow-clip  flex items-center justify-center bg-gray-50">
               {b.image ? (
                 <img
-                  src={b.image}
+                  src={b.image.url}
                   alt={b.name}
-                  className="h-16 object-contain"
+                  className="w-full object-contain"
                 />
               ) : (
                 <div className="text-gray-400 text-sm">Không có ảnh</div>
@@ -163,13 +110,13 @@ const Brands = () => {
                 </p>
               </div>
 
-              <div className="flex justify-end items-center mt-3 text-sm">
+              <div className="flex   justify-end items-center mt-3 text-sm">
                 <div className="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => {
                       setEditing(true);
                       setBrand(b);
-                      setShowBrandModal(true);
+                      setShowModal(true);
                     }}
                     className="text-gray-600 hover:text-blue-600"
                     title="Sửa"
@@ -177,7 +124,7 @@ const Brands = () => {
                     <FiEdit2 size={16} />
                   </button>
                   <button
-                    onClick={() => handleDeleteBrand(b._id)}
+                    onClick={() => mutate(b._id)}
                     className="text-gray-600 hover:text-red-500"
                     title="Xóa"
                   >

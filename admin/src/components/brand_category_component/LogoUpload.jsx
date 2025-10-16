@@ -1,14 +1,50 @@
-import { useRef } from "react";
-import { assets } from "../../assets/assets";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
+import { IoMdClose } from "react-icons/io";
 
-const LogoUpload = ({
-  logoPreview,
-  onLogoChange,
-  onRemoveLogo,
-  size = "w-24 h-24",
-  className = "",
-}) => {
+const LogoUpload = ({ logo, setLogo, size = "w-24 h-24", className = "" }) => {
+  const [preview, setPreview] = useState("");
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!logo) {
+      setPreview("");
+      return;
+    }
+
+    // Nếu logo là File object (vừa chọn)
+    if (logo instanceof File) {
+      const objectUrl = URL.createObjectURL(logo);
+      setPreview(objectUrl);
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+    if (typeof logo === "string") {
+      setPreview(logo);
+    }
+  }, [logo]);
+
+  // Khi user chọn file mới
+  const handleLogoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Vui lòng chọn file hình ảnh!");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Kích thước file không được vượt quá 5MB!");
+      return;
+    }
+    setLogo(file);
+  };
+
+  const handleRemoveLogo = () => {
+    setPreview("");
+    // setLogo(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   return (
     <div className={`space-y-2 ${className}`}>
@@ -16,20 +52,20 @@ const LogoUpload = ({
         Logo thương hiệu
       </label>
 
-      {logoPreview ? (
+      {preview ? (
         <div className="relative inline-block">
           <img
-            src={logoPreview}
+            src={preview}
             alt="Logo preview"
             className={`${size} object-cover rounded-lg border-2 border-gray-200 shadow-sm`}
           />
           <button
             type="button"
-            onClick={onRemoveLogo}
+            onClick={handleRemoveLogo}
             className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-colors"
             title="Xóa logo"
           >
-            <img src={assets.close} alt="Remove" className="w-3 h-3" />
+            <IoMdClose className="w-3 h-3" />
           </button>
         </div>
       ) : (
@@ -58,7 +94,7 @@ const LogoUpload = ({
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        onChange={onLogoChange}
+        onChange={handleLogoChange}
         className="hidden"
       />
 

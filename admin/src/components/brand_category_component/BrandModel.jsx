@@ -1,99 +1,57 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { brandsService } from "../../services/brandsService";
-import { useQuery } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import LogoUpload from "./LogoUpload";
 
-const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {
+const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logo, setLogo] = useState(null);
-  const [logoPreview, setLogoPreview] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const fileInputRef = useRef(null);
   const { createBrand, updateBrand } = brandsService();
 
   useEffect(() => {
     if (brand) {
       setName(brand.name);
       setDescription(brand.description);
-      if (brand.logo) {
-        setLogoPreview(brand.logo);
-      }
+      setLogo(brand?.image?.url || null);
     }
   }, [brand]);
-
-  // Cleanup preview URL when component unmounts
-  useEffect(() => {
-    return () => {
-      if (logoPreview && logoPreview.startsWith("blob:")) {
-        URL.revokeObjectURL(logoPreview);
-      }
-    };
-  }, [logoPreview]);
-
-  const handleLogoChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validate file type
-      if (!file.type.startsWith("image/")) {
-        toast.error("Vui lòng chọn file hình ảnh!");
-        return;
-      }
-
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Kích thước file không được vượt quá 5MB!");
-        return;
-      }
-
-      setLogo(file);
-      // Create preview URL
-      const previewUrl = URL.createObjectURL(file);
-      // Revoke old preview URL if exists
-      if (logoPreview && logoPreview.startsWith("blob:")) {
-        URL.revokeObjectURL(logoPreview);
-      }
-      setLogoPreview(previewUrl);
-    }
-  };
-
-  const handleRemoveLogo = () => {
-    setLogo(null);
-    if (logoPreview && logoPreview.startsWith("blob:")) {
-      URL.revokeObjectURL(logoPreview);
-    }
-    setLogoPreview("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
 
   const handleAddBrand = async () => {
     if (name.trim() === "") {
       toast.error("Tên thương hiệu không được để trống!");
       return;
     }
-
-    setIsLoading(true);
+    if (description.trim() === "") {
+      toast.error("Hãy mô tả một chút về thương hiệu này!");
+      return;
+    }
+    if (logo == null) {
+      toast.error("Hãy chọn một hình ảnh!");
+      return;
+    }
 
     // Create FormData to handle file upload
     const formData = new FormData();
     formData.append("name", name);
     formData.append("description", description);
-    if (logo) {
-      formData.append("logo", logo);
+    // Only append image if user selected a new File. If `logo` is a URL string
+    // (existing image), don't append it — backend should keep current image.
+    if (logo instanceof File) {
+      formData.append("image", logo);
     }
-
+    setIsLoading(true);
     const res = await createBrand(formData);
     setIsLoading(false);
     if (res && res.success) {
       toast.success("Brand added!");
       refetch();
-      setShowBrandModal(false);
+      setShowModal(false);
     } else {
       toast.error(res?.message || "Có lỗi xảy ra!");
+      return;
     }
   };
 
@@ -102,23 +60,28 @@ const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {
       toast.error("Tên thương hiệu không được để trống!");
       return;
     }
-
-    setIsLoading(true);
+    if (description.trim() === "") {
+      toast.error("Hãy mô tả một chút về thương hiệu này!");
+      return;
+    }
+    if (logo == null) {
+      toast.error("Hãy chọn một hình ảnh!");
+      return;
+    }
 
     // Create FormData to handle file upload
     const formData = new FormData();
     formData.append("name", name);
     formData.append("description", description);
-    if (logo) {
-      formData.append("logo", logo);
+    if (logo instanceof File) {
+      formData.append("image", logo);
     }
 
     const res = await updateBrand(brand._id, formData);
-    setIsLoading(false);
     if (res && res.success) {
       toast.success("Brand updated!");
       refetch();
-      setShowBrandModal(false);
+      setShowModal(false);
     } else {
       toast.error(res?.message || "Có lỗi xảy ra!");
     }
@@ -143,12 +106,7 @@ const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {
         </h3>
 
         {/* Logo Upload Section */}
-        <LogoUpload
-          logoPreview={logoPreview}
-          onLogoChange={handleLogoChange}
-          onRemoveLogo={handleRemoveLogo}
-          size="w-24 h-24"
-        />
+        <LogoUpload logo={logo} setLogo={setLogo} size="w-24 h-24" />
 
         <div>
           <label
@@ -187,7 +145,7 @@ const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {
         <div className="flex justify-end gap-3 pt-6 border-t">
           <button
             type="button"
-            onClick={() => setShowBrandModal(false)}
+            onClick={() => setShowModal(false)}
             className="px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
             disabled={isLoading}
           >
@@ -196,7 +154,7 @@ const BrandModal = ({ setShowBrandModal, editing, brand, refetch }) => {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isLoading || !name.trim()}
+            disabled={!description.trim() || !logo || !name.trim()}
             className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
             {isLoading && (

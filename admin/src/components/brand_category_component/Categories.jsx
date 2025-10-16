@@ -5,18 +5,18 @@ import { toast } from "react-toastify";
 import { useQuery } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import CategoryModel from "./CategoryModel";
-import ActionButton from "./ActionButton";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
+import { Plus } from "lucide-react";
 
 const Categories = () => {
   const [editing, setEditing] = useState(false);
   const [category, setCategory] = useState(null);
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const { getAllCategories, deleteCategory } = categoriesService();
 
   const {
     isLoading,
-    data: categories1,
+    data: categories,
     error,
     refetch,
   } = useQuery({
@@ -28,18 +28,7 @@ const Categories = () => {
     retry: 1,
   });
 
-  const categories = [
-    {
-      name: "quaanf dduif",
-      description: "cos caiq uan e",
-    },
-    {
-      name: "quaanf dduif",
-      description: "cos caiq uan e",
-    },
-  ];
-
-  const handleDeleteCategory = async (id) => {
+  const handleDelete = async (id) => {
     const res = await deleteCategory(id);
     if (res && res.success) {
       toast.success("Đã xóa danh mục!");
@@ -54,10 +43,10 @@ const Categories = () => {
 
   return (
     <>
-      {showCategoryModal && (
+      {showModal && (
         <CategoryModel
           refetch={refetch}
-          setShowCategoryModal={setShowCategoryModal}
+          setShowModal={setShowModal}
           editing={editing}
           category={category}
         />
@@ -71,13 +60,13 @@ const Categories = () => {
           </h2>
           <button
             onClick={() => {
-              setShowCategoryModal(true);
+              setShowModal(true);
               setEditing(false);
               setCategory(null);
             }}
             className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
           >
-            <IoMdAddCircleOutline className="text-white text-md" />
+            <Plus size={16} />
             <span>Thêm</span>
           </button>
         </div>
@@ -94,7 +83,7 @@ const Categories = () => {
           {categories.map((cat) => (
             <div
               key={cat._id}
-              className="flex items-center bg-yellow-300 justify-between gap-4 py-2 hover:bg-yellow-400  rounded-lg transition"
+              className="flex items-center bg-indigo-200 justify-between gap-4 py-2 hover:bg-indigo-300  rounded-lg transition"
             >
               <div className="min-w-10 px-2">
                 <div className="text-md font-medium text-gray-900 truncate">
@@ -111,8 +100,8 @@ const Categories = () => {
                   <button
                     onClick={() => {
                       setEditing(true);
-                      setBrand(b);
-                      setShowBrandModal(true);
+                      setCategory(cat);
+                      setShowModal(true);
                     }}
                     className="text-blue-600 hover:text-blue-700 hover:scale-115"
                     title="Sửa"
@@ -120,7 +109,7 @@ const Categories = () => {
                     <FiEdit2 size={16} />
                   </button>
                   <button
-                    onClick={() => handleDeleteBrand(b._id)}
+                    onClick={() => handleDelete(cat._id)}
                     className="text-red-600 hover:text-red-500 hover:scale-115"
                     title="Xóa"
                   >

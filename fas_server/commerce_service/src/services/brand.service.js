@@ -7,6 +7,7 @@ const brandService = {
   createBrand: async (data, file = null) => {
     try {
       let imageData = null;
+
       if (file) {
         // Upload lên Cloudinary
         const result = await cloudinary.uploader.upload(file.path, {
@@ -38,7 +39,7 @@ const brandService = {
       const brand = await Brand.create(brandData);
       return brand;
     } catch (error) {
-      throw new ApiError(401, "Brand already existed!");
+      throw error;
     }
   },
 
