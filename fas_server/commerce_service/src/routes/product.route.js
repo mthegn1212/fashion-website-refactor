@@ -12,13 +12,16 @@ const router = express.Router();
 // Product creation với ảnh
 router.post(
   "/",
-  upload.array("images", 4),
+  upload.array("images", 1),
   validate(productCreateSchema),
   productController.createProduct
 );
 
+router.post("/block/:id", productController.isActiveProduct);
+
 // Get products với các filter
 router.get("/", productController.getProducts);
+
 router.get("/featured", productController.getFeaturedProducts);
 router.get("/search", productController.searchProducts);
 router.get("/category/:categoryId", productController.getProductsByCategory);

@@ -27,7 +27,7 @@ const ProductSchema = new mongoose.Schema(
       required: [true, "Brand reference is required"],
       index: true,
     },
-    categories: [
+    category: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Category",
@@ -40,14 +40,9 @@ const ProductSchema = new mongoose.Schema(
         ref: "Tag",
       },
     ],
-
-    primaryImage: {
+    image: {
       type: String,
       default: "",
-    },
-    secondaryImages: {
-      type: [String],
-      default: [],
     },
     slug: {
       type: String,
@@ -56,7 +51,6 @@ const ProductSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
-    // Thêm cached price để tối ưu performance
     cachedPrice: {
       min: { type: Number, default: 0 },
       max: { type: Number, default: 0 },
@@ -81,11 +75,10 @@ const ProductSchema = new mongoose.Schema(
 );
 
 // Indexes
-ProductSchema.index({ categories: 1 });
+ProductSchema.index({ category: 1 });
 ProductSchema.index({ tags: 1 });
 ProductSchema.index({ createdAt: -1 });
 ProductSchema.index({ "cachedPrice.min": 1, "cachedPrice.max": 1 });
-
 ProductSchema.index({
   name: "text",
   shortDescription: "text",
@@ -109,33 +102,20 @@ ProductSchema.virtual("reviews", {
   foreignField: "product",
 });
 
-// Virtual cho tất cả ảnh (product + variants)
+// Virtual cho ảnh (đồng bộ với field image)
 ProductSchema.virtual("allImages").get(function () {
-  const productImages = [
-    this.primaryImage,
-    ...(this.secondaryImages || []),
-  ].filter((img) => img && img !== "");
-
-  return productImages;
+  return this.image ? [this.image] : [];
 });
 
-// Virtual cho giá hiển thị
+// Virtual hiển thị giá
 ProductSchema.virtual("displayPrice").get(function () {
   if (this.cachedPrice.min === this.cachedPrice.max) {
-    return this.cachedPrice.min;
+    return `${this.cachedPrice.min.toLocaleString()}₫`;
   }
-  return {
-    min: this.cachedPrice.min,
-    max: this.cachedPrice.max,
-    formatted: `${this.cachedPrice.min.toLocaleString()}₫ - ${this.cachedPrice.max.toLocaleString()}₫`,
-  };
+  return `${this.cachedPrice.min.toLocaleString()}₫ - ${this.cachedPrice.max.toLocaleString()}₫`;
 });
 
-ProductSchema.virtual("hasMultiplePrices").get(function () {
-  return this.cachedPrice.min !== this.cachedPrice.max;
-});
-
-// Pre-save hook
+// Pre-save hook tạo slug
 ProductSchema.pre("save", function (next) {
   if (this.isModified("name")) {
     this.slug = this.name
@@ -146,43 +126,41 @@ ProductSchema.pre("save", function (next) {
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "");
   }
-
   next();
 });
 
-// Static methods
 ProductSchema.statics.findBySlug = function (slug) {
   return this.findOne({ slug, isActive: true })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags");
 };
 
 ProductSchema.statics.findActive = function () {
   return this.find({ isActive: true })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags");
 };
 
 ProductSchema.statics.findFeatured = function () {
   return this.find({ isFeatured: true, isActive: true })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags");
 };
 
 ProductSchema.statics.findByCategory = function (categoryId) {
-  return this.find({ categories: categoryId, isActive: true })
+  return this.find({ category: categoryId, isActive: true })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags");
 };
 
 ProductSchema.statics.findByBrand = function (brandId) {
   return this.find({ brand: brandId, isActive: true })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags");
 };
 
@@ -192,18 +170,13 @@ ProductSchema.statics.searchProducts = function (query) {
     $text: { $search: query },
   })
     .populate("brand")
-    .populate("categories")
+    .populate("category")
     .populate("tags")
     .sort({ score: { $meta: "textScore" } });
 };
-
-// Method để cập nhật cached price
 ProductSchema.methods.updateCachedPrice = async function () {
   const Variant = mongoose.model("Variant");
-  const variants = await Variant.find({
-    product: this._id,
-    isActive: true,
-  });
+  const variants = await Variant.find({ product: this._id, isActive: true });
 
   if (variants.length > 0) {
     const prices = variants.map((v) => v.price);

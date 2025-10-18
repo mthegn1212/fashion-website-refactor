@@ -1,11 +1,8 @@
-import { useContext } from "react";
-import axios from "axios";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
 import api from "./api";
 
 export const productService = () => {
-  const { backendUrl, token } = useContext(ShopContext);
   const resource = "/api/products/";
 
   const getAllProducts = async () => {
@@ -33,51 +30,64 @@ export const productService = () => {
 
   const createProduct = async ({ data }) => {
     try {
-      // const res = await axios.post(backendUrl + resource, data, {
-      //   headers: {
-      //     token,
-      //     "Content-Type": "multipart/form-data",
-      //   },
-      // });
-      // console.log(res.data);
-      // return res.data;
+      const res = await api.post(resource, data);
+      if (res.data.success) {
+        return res.data;
+      } else {
+        throw new Error(res.data.message || "Failed to create product");
+      }
     } catch (err) {
       toast.error("Failed to create product: " + (err.message || ""));
-      console.error(err);
+
+      throw err;
     }
   };
 
   const updateProduct = async (id, data) => {
     try {
-      const res = await axios.post(backendUrl + "/api/products", data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const res = await api.put(resource + id, data);
       if (res.data.success) {
-        return res.data.data;
+        return res.data;
+      } else {
+        throw new Error(res.data.message || "Failed to update product");
       }
     } catch (err) {
       toast.error("Failed to update product: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 
   const deleteProduct = async (id) => {
     try {
-      const res = await axios.delete(backendUrl + "/api/products/" + id);
+      const res = await api.delete(resource + id);
       return res.data;
     } catch (err) {
       toast.error("Failed to delete product: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 
+  const blockProduct = async ({ id, block = "false" }) => {
+    try {
+      console.log(id);
+      const res = await api.post(resource + "/block/" + id, {
+        isActive: block,
+      });
+      return res.data;
+    } catch (err) {
+      toast.error("Failed to delete product: " + (err.message || ""));
+      console.error(err);
+      throw err;
+    }
+  };
   return {
     getAllProducts,
     getProductById,
     createProduct,
     updateProduct,
     deleteProduct,
+    blockProduct,
   };
 };

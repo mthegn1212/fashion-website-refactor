@@ -1,25 +1,30 @@
 import { useState, useEffect } from "react";
-import { assets } from "../../assets/assets";
+import { assets } from "../../../assets/assets";
 import ImageUpload from "./ImageUpload";
 
-const ImageForm = ({ images, setImages }) => {
-  const maxImage = 4;
+const ImageForm = ({ images, setImages, maxI }) => {
+  const [maxImage, setMaxImage] = useState(1);
   const [imagePreviews, setImagePreviews] = useState([]);
+
+  useEffect(() => {
+    if (maxI != 1) {
+      setMaxImage(maxI);
+    }
+  });
 
   useEffect(() => {
     if (images && images.length > 0) {
       const previews = images.map((file) => {
         if (typeof file === "string") {
-          return file; // Nếu là URL string
+          return file;
         }
-        return URL.createObjectURL(file); // Nếu là File object
+        return URL.createObjectURL(file);
       });
       setImagePreviews(previews);
     } else {
       setImagePreviews([]);
     }
 
-    // Cleanup function để giải phóng memory
     return () => {
       imagePreviews.forEach((preview) => {
         if (preview.startsWith("blob:")) {
@@ -47,13 +52,13 @@ const ImageForm = ({ images, setImages }) => {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
   return (
-    <div className=" flex gap-5 flex-col m-3">
+    <div className=" flex gap-5 flex-col ">
       {/* if there is at least one item */}
       {imagePreviews[0] && (
         <>
           <div
             key={0}
-            className="relative flex mx-5 h-auto justify-center items-center bg-gray-200  overflow-hidden"
+            className="relative max-w-54  flex mx-5 h-auto justify-center items-center bg-gray-200  overflow-hidden"
           >
             <button
               type="button"
@@ -66,7 +71,7 @@ const ImageForm = ({ images, setImages }) => {
             <img
               src={imagePreviews[0]}
               alt="Model wearing plain white basic tee."
-              className="w-full overflow-hidden"
+              className="w-full overflow-hidden "
             />
           </div>
         </>
@@ -102,7 +107,7 @@ const ImageForm = ({ images, setImages }) => {
       </div>
       {/* if no items */}
       {imagePreviews.length === 0 ? (
-        <div className="flex max-w-100 h-50">
+        <div className="flex max-w-64 h-auto">
           <ImageUpload onChange={handleImageChange} />
         </div>
       ) : null}

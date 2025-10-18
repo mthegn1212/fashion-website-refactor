@@ -36,13 +36,13 @@ export default function DeleteConfirmModal({
 
             <div className="flex justify-center gap-3">
               <button
-                onClick={(isOpen = false)}
+                onClick={onClose}
                 className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition"
               >
                 Hủy
               </button>
               <button
-                onClick={onclose}
+                onClick={onConfirm}
                 className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition"
               >
                 Xóa

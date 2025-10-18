@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { categoriesService } from "../../services/categoriesService";
+import { categoriesService } from "@services/categoriesService";
 
-import { brandsService } from "../../services/brandsService";
+import { brandsService } from "@services/brandsService";
 const ProductCategory = ({ handleChange, form }) => {
   const { getAllCategories } = categoriesService();
   const { getAllBrands } = brandsService();
@@ -30,18 +30,17 @@ const ProductCategory = ({ handleChange, form }) => {
               id="category"
               defaultValue={form.category?._id ?? ""}
               className="max-w-60 rounded-lg border border-gray-300 px-4 py-2 focus:border-pink-400  transition w-full outline-none bg-white"
+              required
             >
-              {/* {categories &&
-                              categories.map((category) => {
-                                return (
-                                  <option
-                                    key={category._id}
-                                    value={category._id}
-                                  >
-                                    {category.name}
-                                  </option>
-                                );
-                              })} */}
+              <option value="">Chọn danh mục</option>
+              {categories &&
+                categories.map((category) => {
+                  return (
+                    <option key={category._id} value={category._id}>
+                      {category.name}
+                    </option>
+                  );
+                })}
             </select>
           </div>
           <div className="flex flex-col w-full">
@@ -54,15 +53,17 @@ const ProductCategory = ({ handleChange, form }) => {
               className="max-w-60 rounded-lg border border-gray-300 px-4 py-2 focus:border-pink-500  transition w-full outline-none bg-white"
               onChange={handleChange}
               defaultValue={form.brand?._id ?? ""}
+              required
             >
-              {/* {brands &&
-                              brands.map((brand) => {
-                                return (
-                                  <option key={brand._id} value={brand._id}>
-                                    {brand.name}
-                                  </option>
-                                );
-                              })} */}
+              <option value="">Chọn thương hiệu</option>
+              {brands &&
+                brands.map((brand) => {
+                  return (
+                    <option key={brand._id} value={brand._id}>
+                      {brand.name}
+                    </option>
+                  );
+                })}
             </select>
           </div>
         </div>

@@ -1,19 +1,20 @@
 import { useContext } from "react";
-import { ShopContext } from "../../context/ShopContext";
+import { ShopContext } from "../../../context/ShopContext";
 
 const PricingAndStock = ({ handleChange, form }) => {
   const { currency } = useContext(ShopContext);
   return (
     <>
       {/* <!-- price --> */}
-      <div className=" w-full p-6 shadow-sm rounded-b-2xl">
+      <div className=" w-full p-6 shadow-sm ">
+        <div className="font-bold text-xl mb-3">Khoảng giá</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col">
             <label
               className="mb-1 font-medium text-gray-700"
               htmlFor="price-sell"
             >
-              Giá bán ({currency})
+              Thấp nhất ({currency})
             </label>
             <input
               id="price-sell"
@@ -22,13 +23,13 @@ const PricingAndStock = ({ handleChange, form }) => {
               required
               name="price"
               placeholder="1200"
-              defaultValue={form.price}
+              defaultValue={form.minPrice}
               onChange={handleChange}
             />
           </div>
           <div className="flex flex-col">
             <label className="mb-1 font-medium text-gray-700" htmlFor="cost">
-              Giá gốc ({currency})
+              Cao nhất ({currency})
             </label>
             <input
               id="cost"
@@ -36,12 +37,12 @@ const PricingAndStock = ({ handleChange, form }) => {
               className="max-w-50 rounded-lg border border-gray-300 px-4 py-2 focus:border-green-500 transition w-full outline-none"
               type="number"
               required
-              placeholder="1100"
+              placeholder="1700"
               onChange={handleChange}
-              defaultValue={form.cost}
+              defaultValue={form.maxPrice}
             />
           </div>
-          <div className="flex flex-col">
+          {/* <div className="flex flex-col">
             <label className="mb-1 font-medium text-gray-700" htmlFor="stock">
               Số lượng trong kho
             </label>
@@ -54,7 +55,7 @@ const PricingAndStock = ({ handleChange, form }) => {
               placeholder="100"
               onChange={handleChange}
             />
-          </div>
+          </div> */}
           {/* <div className="flex flex-col">
             <label
               className="mb-1 font-medium text-gray-700"

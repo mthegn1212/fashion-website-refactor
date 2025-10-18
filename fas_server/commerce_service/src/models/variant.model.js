@@ -27,6 +27,12 @@ const VariantSchema = new mongoose.Schema(
       min: [0, "Price cannot be negative"],
       index: true,
     },
+    cost: {
+      type: Number,
+      required: [true, "Price is required"],
+      min: [0, "cost cannot be negative"],
+      index: true,
+    },
     stock: {
       type: Number,
       required: [true, "Stock is required"],

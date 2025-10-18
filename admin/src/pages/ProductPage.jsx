@@ -1,8 +1,3 @@
-import { useEffect, useState } from "react";
-// import AddProduct from "../components/products/AddProduct";
-
-import ProductLine from "../components/products/ProductLine";
-import EmptyState from "../components/common/EmptyState";
 import { useQuery } from "@tanstack/react-query";
 import Spinner from "../components/common/Spinner";
 import { ProductManagement } from "@/components/product_component";

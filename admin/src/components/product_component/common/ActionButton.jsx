@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { assets } from "../../assets/assets";
+import { assets } from "../../../../assets/assets";
 // import EditProduct from "../products/EditProduct";
 import { toast } from "react-toastify";
 const ActionButton = ({ product }) => {

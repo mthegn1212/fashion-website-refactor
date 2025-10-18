@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import ActionButton from "./ActionButton";
-import { ShopContext } from "../../context/ShopContext";
+import { ShopContext } from "../../../../context/ShopContext";
 
 const ProductLine = ({ product }) => {
   const { currency } = useContext(ShopContext);

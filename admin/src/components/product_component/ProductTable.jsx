@@ -1,10 +1,45 @@
-import { Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { CiEdit } from "react-icons/ci";
+import { TbLockExclamation } from "react-icons/tb";
+import DeleteConfirmModal from "../common/DeleteConfirmModal";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Spinner from "../common/Spinner";
+import { productService } from "@/services";
+const { blockProduct } = productService();
 
-const ProductTable = ({ displayed, deleteData }) => {
-  console.log(displayed);
+const ProductTable = ({ displayed }) => {
+  const [showConfrim, setShowConfirm] = useState(false);
+  const [product_id, setProduct_id] = useState("");
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: blockProduct,
+    onSuccess: (res) => {
+      if (res.success) {
+        queryClient.invalidateQueries("products");
+      }
+      setShowConfirm(false);
+    },
+    onError: () => {
+      toast.error("Xóa thất bại!");
+    },
+  });
+
   return (
     <div className="overflow-x-auto rounded-t-xl border border-gray-300 shadow-md bg-white">
+      {isPending && <Spinner />}
+      {showConfrim && (
+        <DeleteConfirmModal
+          title="Khóa sản phẩm"
+          message="Bạn có thực sự muốn khóa sản phẩm không bán nữa!"
+          onClose={() => {
+            setShowConfirm(false);
+            setProduct_id("");
+          }}
+          onConfirm={() => mutate({ id: product_id, block: true })}
+        />
+      )}
       <table className="w-full text-sm text-gray-700">
         <thead className="bg-indigo-600 text-white">
           <tr>
@@ -28,8 +63,7 @@ const ProductTable = ({ displayed, deleteData }) => {
               <td className="px-2 py-1 border">
                 <img
                   src={
-                    p.primaryImage ||
-                    "https://via.placeholder.com/60x60?text=No+Image"
+                    p.image || "https://via.placeholder.com/60x60?text=No+Image"
                   }
                   alt={p.name}
                   className="w-14 h-14 object-cover rounded-lg border"
@@ -40,7 +74,7 @@ const ProductTable = ({ displayed, deleteData }) => {
               <td className="px-2 py-1 border font-medium text-gray-900">
                 <Link
                   className="hover:text-blue-600 cursor-pointer"
-                  to={`/products/${p._id}`}
+                  to={`/products/${p.slug}`}
                 >
                   {p.name}
                 </Link>
@@ -93,17 +127,21 @@ const ProductTable = ({ displayed, deleteData }) => {
               {/* Nút xóa */}
               <td className="  px-2 py-1 text-center border gap-2">
                 <button
-                  onClick={() => deleteData(p._id)}
+                  onClick={() => {
+                    setShowConfirm(true);
+                    setProduct_id(p._id);
+                  }}
                   className=" inline-flex items-center gap-1 bg-red-500 text-white mr-2 px-2 py-1 rounded-lg hover:bg-red-600 transition"
                 >
-                  <Trash2 size={16} />
+                  <TbLockExclamation size={16} />
                 </button>
                 <button
-                  onClick={() => deleteData(p._id)}
-                  className="inline-flex items-center gap-1 bg-red-500 text-white px-2 py-1 rounded-lg hover:bg-red-600 transition"
+                  // onClick={() => editData(p._id)}
+                  className="inline-flex items-center gap-1 bg-blue-500 text-white px-2 py-1 rounded-lg hover:bg-blue-600 transition"
                 >
-                  <Trash2 size={16} />
+                  <CiEdit size={16} />
                 </button>
+                {!p.isActive && <div>Block</div>}
               </td>
             </tr>
           ))}

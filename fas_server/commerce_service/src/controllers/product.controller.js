@@ -4,13 +4,9 @@ import ApiResponse from "../utils/apiResponse.js";
 const productController = {
   createProduct: async (req, res, next) => {
     try {
-      console.log("Creating product with body:", req.body);
-      console.log("Uploaded files:", req.files);
-
       const product = await productService.createProduct(req.body, req.files);
-      console.log("Product created:", product._id);
 
-      return res.status(201).json(
+      return res.json(
         new ApiResponse({
           status: 201,
           data: product,
@@ -51,7 +47,7 @@ const productController = {
     }
   },
 
-  getProducts: async (req, res, next) => {
+  getProductsPagition: async (req, res, next) => {
     try {
       const {
         page = 1,
@@ -62,20 +58,23 @@ const productController = {
         minPrice,
         maxPrice,
         featured,
-        search
+        search,
       } = req.query;
 
-      const result = await productService.getProducts({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        category,
-        brand,
-        minPrice,
-        maxPrice,
-        featured,
-        search
-      });
+      const result = await productService.getProducts(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          category,
+          brand,
+          minPrice,
+          maxPrice,
+          featured,
+          search,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -89,19 +88,54 @@ const productController = {
     }
   },
 
+  getProducts: async (req, res, next) => {
+    try {
+      const result = await productService.getProducts();
+
+      return res.json(
+        new ApiResponse({
+          data: result,
+
+          message: "Products retrieved successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  isActiveProduct: async (req, res, next) => {
+    try {
+      console.log(req.body);
+      const product = await productService.isActiveProduct(
+        req.params.id,
+        req.body.isActive
+      );
+
+      return res.json(
+        new ApiResponse({
+          data: product,
+          message: "Product blocked successfully",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+
   getFeaturedProducts: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 10
-      } = req.query;
+      const { page = 1, limit = 10 } = req.query;
 
-      const result = await productService.getProducts({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        featured: true,
-        sort: "-createdAt"
-      });
+      const result = await productService.getProducts(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          featured: true,
+          sort: "-createdAt",
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -150,18 +184,17 @@ const productController = {
 
   getProductsByCategory: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 10,
-        sort = "-createdAt"
-      } = req.query;
+      const { page = 1, limit = 10, sort = "-createdAt" } = req.query;
 
-      const result = await productService.getProducts({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        category: req.params.categoryId
-      });
+      const result = await productService.getProducts(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          category: req.params.categoryId,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -177,18 +210,17 @@ const productController = {
 
   getProductsByBrand: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 10,
-        sort = "-createdAt"
-      } = req.query;
+      const { page = 1, limit = 10, sort = "-createdAt" } = req.query;
 
-      const result = await productService.getProducts({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        brand: req.params.brandId
-      });
+      const result = await productService.getProducts(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          brand: req.params.brandId,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -204,18 +236,17 @@ const productController = {
 
   searchProducts: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 10,
-        sort = "-createdAt"
-      } = req.query;
+      const { page = 1, limit = 10, sort = "-createdAt" } = req.query;
 
-      const result = await productService.getProducts({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        search: req.query.q
-      });
+      const result = await productService.getProducts(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          search: req.query.q,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -232,7 +263,7 @@ const productController = {
   addProductImages: async (req, res, next) => {
     try {
       const product = await productService.addProductImages(
-        req.params.id, 
+        req.params.id,
         req.files
       );
 
@@ -250,9 +281,9 @@ const productController = {
   setPrimaryImage: async (req, res, next) => {
     try {
       const { imageUrl } = req.body;
-      
+
       const product = await productService.setPrimaryImage(
-        req.params.id, 
+        req.params.id,
         imageUrl
       );
 
@@ -271,16 +302,13 @@ const productController = {
   removeProductImage: async (req, res, next) => {
     try {
       const { imageUrl } = req.body;
-      
+
       // TẠM THỜI: Gọi updateProduct để xóa ảnh
       // HOẶC: Thêm method removeProductImage trong service
-      const updatedProduct = await productService.updateProduct(
-        req.params.id,
-        { 
-          $pull: { secondaryImages: imageUrl } 
-          // Cần xử lý special case nếu đây là primaryImage
-        }
-      );
+      const updatedProduct = await productService.updateProduct(req.params.id, {
+        $pull: { secondaryImages: imageUrl },
+        // Cần xử lý special case nếu đây là primaryImage
+      });
 
       return res.json(
         new ApiResponse({
@@ -291,7 +319,7 @@ const productController = {
     } catch (error) {
       next(error);
     }
-  }
+  },
 };
 
 export default productController;

@@ -1,12 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function ProductOptions({ handleChange, form }) {
-  const sizes = ["XS", "S", "M", "XL", "XXL"];
+  const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
   const genders = ["Men", "Woman", "Unisex"];
 
-  const [selectedGender, setSelectedGender] = useState("Woman");
+  const [selectedGender, setSelectedGender] = useState(form.gender || "Woman");
+  const [selectedSizes, setSelectedSizes] = useState(form.sizes || [sizes[0]]);
 
-  const [selectedSizes, setSelectedSizes] = useState([sizes[0]]);
+  // Update parent form when selections change
+  useEffect(() => {
+    handleChange({
+      target: {
+        name: "gender",
+        value: selectedGender,
+      },
+    });
+  }, [selectedGender, handleChange]);
+
+  useEffect(() => {
+    handleChange({
+      target: {
+        name: "sizes",
+        value: selectedSizes,
+      },
+    });
+  }, [selectedSizes, handleChange]);
 
   const toggleSize = (size) => {
     setSelectedSizes((prev) =>
