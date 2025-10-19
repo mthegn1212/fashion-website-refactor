@@ -1,16 +1,10 @@
 import { Routes, Route } from "react-router-dom";
 import OverView from "./pages/OverView";
 import Orders from "./pages/Orders";
-import Profile from "./pages/ProfilePage";
-
 import Customers from "./pages/Customers";
 import Inbox from "./pages/Inbox";
 import CategoryBrandManager from "./pages/CategoriesAndBrand";
-
 import ProfilePage from "./pages/ProfilePage";
-
-// import ProductDetail1 from "./components/product_component/ProductDetail1";
-
 import ProductPage from "./pages/ProductPage";
 import AddProductForm from "./components/product_component/AddProductForm";
 import ProductDetailPage from "./components/product_component/ProductDetailPage";

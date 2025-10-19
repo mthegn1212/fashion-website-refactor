@@ -18,10 +18,11 @@ router.post(
 );
 
 router.post("/block/:id", productController.isActiveProduct);
+// Delete product
+router.delete("/:id", productController.deleteProduct);
 
 // Get products với các filter
 router.get("/", productController.getProducts);
-
 router.get("/featured", productController.getFeaturedProducts);
 router.get("/search", productController.searchProducts);
 router.get("/category/:categoryId", productController.getProductsByCategory);
@@ -38,9 +39,6 @@ router.put(
   validate(productUpdateSchema),
   productController.updateProduct
 );
-
-// Delete product
-router.delete("/:id", productController.deleteProduct);
 
 // THÊM: Routes quản lý ảnh
 // router.patch(

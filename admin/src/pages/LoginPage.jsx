@@ -19,7 +19,6 @@ const LoginPage = () => {
   const loginMutate = useMutation({
     mutationFn: loginAdmin,
     onSuccess: (res) => {
-      console.log(res.data);
       if (res.success) {
         login({
           accessToken: res.data.accessToken,

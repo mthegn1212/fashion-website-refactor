@@ -6,9 +6,10 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import { productService } from "@/services";
-const { blockProduct } = productService();
+import { FaTrashAlt } from "react-icons/fa";
 
 const ProductTable = ({ displayed }) => {
+  const { blockProduct } = productService();
   const [showConfrim, setShowConfirm] = useState(false);
   const [product_id, setProduct_id] = useState("");
   const queryClient = useQueryClient();
@@ -37,7 +38,7 @@ const ProductTable = ({ displayed }) => {
             setShowConfirm(false);
             setProduct_id("");
           }}
-          onConfirm={() => mutate({ id: product_id, block: true })}
+          onConfirm={() => mutate({ id: product_id, block: false })}
         />
       )}
       <table className="w-full text-sm text-gray-700">
@@ -137,10 +138,11 @@ const ProductTable = ({ displayed }) => {
                 </button>
                 <button
                   // onClick={() => editData(p._id)}
-                  className="inline-flex items-center gap-1 bg-blue-500 text-white px-2 py-1 rounded-lg hover:bg-blue-600 transition"
+                  className="inline-flex items-center gap-1 bg-blue-500 text-white  mr-2 px-2 py-1 rounded-lg hover:bg-blue-600 transition"
                 >
                   <CiEdit size={16} />
                 </button>
+
                 {!p.isActive && <div>Block</div>}
               </td>
             </tr>

@@ -16,6 +16,19 @@ export const productService = () => {
     }
   };
 
+  const getProductBySlug = async (slug) => {
+    try {
+      const res = await api.get(resource + "slug/" + slug);
+
+      if (res.data.success) return res.data.data;
+      else throw new Error(res.data.message || "Failed to fetch product");
+    } catch (err) {
+      toast.error("Failed to fetch product: " + (err.message || ""));
+      console.error(err);
+      throw err;
+    }
+  };
+
   const getProductById = async (id) => {
     try {
       const res = await api.get(resource + id);
@@ -83,6 +96,7 @@ export const productService = () => {
     }
   };
   return {
+    getProductBySlug,
     getAllProducts,
     getProductById,
     createProduct,

@@ -1,20 +1,21 @@
 import express from "express";
 import variantController from "../controllers/variant.controller.js";
-import { 
-  variantCreateSchema, 
+import {
+  variantCreateSchema,
   variantUpdateSchema,
   stockUpdateSchema,
-  bulkStockUpdateSchema
+  bulkStockUpdateSchema,
 } from "../schemas/variant.schema.js";
 import validate from "../middlewares/validate.middleware.js";
-import { upload } from '../middlewares/upload.middleware.js';
+import { upload } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
 // Variant creation với ảnh
-router.post("/", 
+router.post(
+  "/",
   upload.array("images", 3),
-  validate(variantCreateSchema), 
+  validate(variantCreateSchema),
   variantController.createVariant
 );
 
@@ -24,17 +25,25 @@ router.get("/product/:productId", variantController.getVariantsByProduct);
 router.get("/low-stock", variantController.getLowStockVariants);
 
 // Stock management
-router.patch("/:id/stock", validate(stockUpdateSchema), variantController.updateStock);
-router.patch("/bulk/stock", validate(bulkStockUpdateSchema), variantController.bulkUpdateStocks);
+router.patch(
+  "/:id/stock",
+  validate(stockUpdateSchema),
+  variantController.updateStock
+);
+router.patch(
+  "/bulk/stock",
+  validate(bulkStockUpdateSchema),
+  variantController.bulkUpdateStocks
+);
 
 // Get single variant
 router.get("/:id", variantController.getVariantById);
 
 // Update variant
 router.put(
-  "/:id", 
+  "/:id",
   upload.array("images", 3),
-  validate(variantUpdateSchema), 
+  validate(variantUpdateSchema),
   variantController.updateVariant
 );
 

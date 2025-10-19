@@ -29,7 +29,7 @@ const VariantSchema = new mongoose.Schema(
     },
     cost: {
       type: Number,
-      required: [true, "Price is required"],
+      required: [true, "cost is required"],
       min: [0, "cost cannot be negative"],
       index: true,
     },
@@ -74,11 +74,7 @@ VariantSchema.index({ createdAt: -1 });
 
 // Virtuals
 VariantSchema.virtual("displayName").get(function () {
-  return `${this.color} ${this.size} - ${this.type || "Standard"}`;
-});
-
-VariantSchema.virtual("isInStock").get(function () {
-  return this.stock > 0;
+  return `${this.color} ${this.size} `;
 });
 
 VariantSchema.virtual("stockStatus").get(function () {
@@ -100,34 +96,6 @@ VariantSchema.pre("save", function (next) {
   }
   next();
 });
-
-// Post-save hook để cập nhật cached price của product
-// VariantSchema.post("save", async function () {
-//   const Product = mongoose.model("Product");
-//   await Product.findByIdAndUpdate(this.product, {
-//     $set: { lastPriceUpdate: new Date() },
-//   });
-// });
-
-// VariantSchema.post("findOneAndUpdate", async function () {
-//   const Product = mongoose.model("Product");
-//   const variant = await this.model.findOne(this.getQuery());
-//   if (variant) {
-//     await Product.findByIdAndUpdate(variant.product, {
-//       $set: { lastPriceUpdate: new Date() },
-//     });
-//   }
-// });
-
-// VariantSchema.post("findOneAndDelete", async function () {
-//   const Product = mongoose.model("Product");
-//   const variant = await this.model.findOne(this.getQuery());
-//   if (variant) {
-//     await Product.findByIdAndUpdate(variant.product, {
-//       $set: { lastPriceUpdate: new Date() },
-//     });
-//   }
-// });
 
 // Static methods
 VariantSchema.statics.findByProduct = function (productId) {

@@ -94,14 +94,14 @@ api.interceptors.response.use(
             const newAccess = data.accessToken;
             const newRefresh = data.refreshToken;
 
-            // Cập nhật store
             localStorage.setItem("accessToken", newAccess);
-            localStorage.setItem("refreshToken", newRefresh);
-            // login({
-            //   accessToken: newAccess,
-            //   refreshToken: newRefresh,
-            //   user,
-            // });
+            console.log("Saved?", localStorage.getItem("accessToken"));
+
+            login({
+              accessToken: newAccess,
+              refreshToken: newRefresh,
+              user,
+            });
             // cập nhật global header
             api.defaults.headers.common.Authorization = `Bearer ${newAccess}`;
             onRefreshed(newAccess);

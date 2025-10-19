@@ -1,22 +1,22 @@
-import Variant from '../models/variant.model.js';
-import Product from '../models/product.model.js';
-import ApiError from '../utils/ApiError.js';
+import Variant from "../models/variant.model.js";
+import Product from "../models/product.model.js";
+import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
-import fs from 'fs';
+import fs from "fs";
 
 class VariantService {
   // Create variant với auto-update product cache
   async createVariant(data, files = []) {
     let uploadedImages = [];
-    
+
     try {
       // Check if product exists and is active
-      const product = await Product.findOne({ 
-        _id: data.product, 
-        isActive: true 
+      const product = await Product.findOne({
+        _id: data.product,
+        isActive: true,
       });
       if (!product) {
-        throw new ApiError(404, 'Product not found or inactive');
+        throw new ApiError(404, "Product not found or inactive");
       }
 
       // Upload images
@@ -24,21 +24,46 @@ class VariantService {
         uploadedImages = await this.uploadImages(files, "variants");
       }
 
-      // Prepare variant data
-      const variantData = await this.prepareVariantData(data, uploadedImages);
+      // Prepare sizes: allow array or comma-separated string
+      let sizes = [];
+      if (Array.isArray(data.size)) {
+        sizes = data.size.map((s) => String(s).trim()).filter(Boolean);
+      } else if (typeof data.size === "string") {
+        // Accept comma separated values like "M, L, XL" or single "M"
+        sizes = data.size
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
 
-      // Check for duplicate variant
-      await this.checkDuplicateVariant(variantData);
+      if (sizes.length === 0) {
+        throw new ApiError(400, "Size is required");
+      }
 
-      // Create variant
-      const variant = await Variant.create(variantData);
-      
-      // Update product's cached price
+      // For multiple sizes, create a variant per size
+      const created = [];
+      for (const size of sizes) {
+        const singleData = { ...data, size };
+        const variantData = await this.prepareVariantData(
+          singleData,
+          uploadedImages
+        );
+
+        // Check for duplicate for this size
+        await this.checkDuplicateVariant(variantData);
+
+        const variant = await Variant.create(variantData);
+        created.push(variant);
+      }
+
+      // Update product's cached price once
       await product.updateCachedPrice();
 
-      console.log('Variant created successfully:', variant._id);
-      return variant;
-
+      console.log(
+        "Variants created successfully:",
+        created.map((v) => v._id)
+      );
+      return created.length === 1 ? created[0] : created;
     } catch (error) {
       // Cleanup on error
       if (uploadedImages.length > 0) {
@@ -50,11 +75,10 @@ class VariantService {
 
   // Get variant by ID
   async getVariantById(id) {
-    const variant = await Variant.findById(id)
-      .populate('product');
-    
+    const variant = await Variant.findById(id).populate("product");
+
     if (!variant) {
-      throw new ApiError(404, 'Variant not found');
+      throw new ApiError(404, "Variant not found");
     }
 
     return this.enhanceVariantData(variant);
@@ -68,26 +92,26 @@ class VariantService {
       sort = "-createdAt",
       productId,
       inStock,
-      lowStock
+      lowStock,
     } = options;
 
     // Build query
     let query = { isActive: true };
 
     if (productId) query.product = productId;
-    if (inStock === 'true') query.stock = { $gt: 0 };
-    if (lowStock === 'true') query.stock = { $gt: 0, $lte: 10 };
+    if (inStock === "true") query.stock = { $gt: 0 };
+    if (lowStock === "true") query.stock = { $gt: 0, $lte: 10 };
 
     // Execute query
     const variants = await Variant.find(query)
-      .populate('product')
+      .populate("product")
       .sort(sort)
       .skip((page - 1) * limit)
       .limit(parseInt(limit))
       .lean();
 
     // Enhance data
-    const enhancedVariants = variants.map(variant => 
+    const enhancedVariants = variants.map((variant) =>
       this.enhanceVariantData(variant)
     );
 
@@ -100,8 +124,8 @@ class VariantService {
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        pages: Math.ceil(total / limit)
-      }
+        pages: Math.ceil(total / limit),
+      },
     };
   }
 
@@ -109,7 +133,7 @@ class VariantService {
   async updateVariant(id, data, files = []) {
     const variant = await Variant.findById(id);
     if (!variant) {
-      throw new ApiError(404, 'Variant not found');
+      throw new ApiError(404, "Variant not found");
     }
 
     let newImages = [];
@@ -120,7 +144,11 @@ class VariantService {
       }
 
       // Prepare update data
-      const updateData = await this.prepareVariantData(data, newImages, variant);
+      const updateData = await this.prepareVariantData(
+        data,
+        newImages,
+        variant
+      );
 
       // Check for duplicate (excluding current variant)
       if (data.size || data.color || data.type) {
@@ -130,7 +158,7 @@ class VariantService {
       // Update variant
       const updatedVariant = await Variant.findByIdAndUpdate(id, updateData, {
         new: true,
-        runValidators: true
+        runValidators: true,
       });
 
       // Update product's cached price
@@ -140,7 +168,6 @@ class VariantService {
       }
 
       return this.enhanceVariantData(updatedVariant);
-
     } catch (error) {
       // Cleanup on error
       if (newImages.length > 0) {
@@ -154,7 +181,7 @@ class VariantService {
   async deleteVariant(id) {
     const variant = await Variant.findById(id);
     if (!variant) {
-      throw new ApiError(404, 'Variant not found');
+      throw new ApiError(404, "Variant not found");
     }
 
     // Soft delete
@@ -174,12 +201,12 @@ class VariantService {
   async updateStock(id, quantity) {
     const variant = await Variant.findById(id);
     if (!variant) {
-      throw new ApiError(404, 'Variant not found');
+      throw new ApiError(404, "Variant not found");
     }
 
     variant.stock += quantity;
     if (variant.stock < 0) variant.stock = 0;
-    
+
     await variant.save();
     return this.enhanceVariantData(variant);
   }
@@ -187,20 +214,23 @@ class VariantService {
   // Bulk update stocks
   async bulkUpdateStocks(updates) {
     const results = [];
-    
+
     for (const update of updates) {
       try {
-        const variant = await this.updateStock(update.variantId, update.quantity);
+        const variant = await this.updateStock(
+          update.variantId,
+          update.quantity
+        );
         results.push({
           variantId: update.variantId,
           success: true,
-          data: variant
+          data: variant,
         });
       } catch (error) {
         results.push({
           variantId: update.variantId,
           success: false,
-          error: error.message
+          error: error.message,
         });
       }
     }
@@ -211,7 +241,7 @@ class VariantService {
   // Helper methods
   async uploadImages(files, folder) {
     const uploadedImages = [];
-    
+
     for (const file of files) {
       try {
         const result = await cloudinary.uploader.upload(file.path, {
@@ -219,7 +249,7 @@ class VariantService {
           transformation: [
             { width: 800, height: 800, crop: "limit" },
             { quality: "auto" },
-            { format: "webp" }
+            { format: "webp" },
           ],
         });
 
@@ -237,7 +267,7 @@ class VariantService {
         throw new Error(`Variant image upload failed: ${uploadError.message}`);
       }
     }
-    
+
     return uploadedImages;
   }
 
@@ -266,22 +296,23 @@ class VariantService {
   }
 
   validateVariantData(data) {
-    if (!data.product) throw new Error('Product reference is required');
-    if (!data.size) throw new Error('Size is required');
-    if (!data.color) throw new Error('Color is required');
-    if (!data.price || data.price < 0) throw new Error('Valid price is required');
-    if (data.stock < 0) throw new Error('Stock cannot be negative');
+    if (!data.product) throw new Error("Product reference is required");
+    if (!data.size) throw new Error("Size is required");
+    if (!data.color) throw new Error("Color is required");
+    if (!data.price || data.price < 0)
+      throw new Error("Valid price is required");
+    if (data.stock < 0) throw new Error("Stock cannot be negative");
   }
 
   async checkDuplicateVariant(variantData, excludeId = null) {
     const query = {
       product: variantData.product,
       size: variantData.size,
-      color: { $regex: new RegExp(`^${variantData.color}$`, 'i') },
+      color: { $regex: new RegExp(`^${variantData.color}$`, "i") },
       $or: [
         { type: variantData.type || { $exists: false } },
-        { type: variantData.type }
-      ]
+        { type: variantData.type },
+      ],
     };
 
     if (excludeId) {
@@ -290,28 +321,36 @@ class VariantService {
 
     const existingVariant = await Variant.findOne(query);
     if (existingVariant) {
-      throw new Error(`Variant with size ${variantData.size}, color ${variantData.color} and type ${variantData.type || 'standard'} already exists for this product`);
+      throw new Error(
+        `Variant with size ${variantData.size}, color ${
+          variantData.color
+        } and type ${
+          variantData.type || "standard"
+        } already exists for this product`
+      );
     }
 
     // Check SKU uniqueness
     if (variantData.sku) {
-      const skuQuery = { sku: { $regex: new RegExp(`^${variantData.sku}$`, 'i') } };
+      const skuQuery = {
+        sku: { $regex: new RegExp(`^${variantData.sku}$`, "i") },
+      };
       if (excludeId) skuQuery._id = { $ne: excludeId };
-      
+
       const existingSku = await Variant.findOne(skuQuery);
       if (existingSku) {
-        throw new Error('SKU already exists');
+        throw new Error("SKU already exists");
       }
     }
   }
 
   enhanceVariantData(variant) {
     return {
-      ...variant.toObject ? variant.toObject() : variant,
+      ...(variant.toObject ? variant.toObject() : variant),
       formattedPrice: variant.formattedPrice,
       stockStatus: variant.stockStatus,
       isInStock: variant.isInStock,
-      displayName: variant.displayName
+      displayName: variant.displayName,
     };
   }
 

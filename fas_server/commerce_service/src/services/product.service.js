@@ -167,6 +167,9 @@ class ProductService {
     }
     product.isActive = isActive;
     product.save();
+
+    // Also soft delete all variants
+    await Variant.updateMany({ product: id }, { isActive: isActive });
     return product;
   }
 

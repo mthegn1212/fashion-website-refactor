@@ -12,6 +12,7 @@ const productServiceProxy = createServiceProxy(COMMERCE_SERVICE_URL);
 router.post("/", checkAccessToken, productServiceProxy);
 router.get("/:id", productServiceProxy);
 router.get("/", productServiceProxy);
+router.get("/slug/:slug", productServiceProxy);
 router.put("/:id", checkAccessToken, productServiceProxy);
 router.post("/block/:id", checkAccessToken, productServiceProxy);
 router.delete("/:id", checkAccessToken, productServiceProxy);
@@ -35,27 +36,6 @@ router.delete(
   "/variants/:id",
   checkRole(["admin"]),
   checkAccessToken,
-  productServiceProxy
-);
-
-// TAG ROUTES
-router.post(
-  "/tags",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.get("/tags", productServiceProxy);
-router.put(
-  "/tags/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.delete(
-  "/tags/:id",
-  checkAccessToken,
-  checkRole(["admin"]),
   productServiceProxy
 );
 

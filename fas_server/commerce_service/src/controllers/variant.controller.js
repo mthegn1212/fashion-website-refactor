@@ -45,17 +45,20 @@ const variantController = {
         sort = "-createdAt",
         productId,
         inStock,
-        lowStock
+        lowStock,
       } = req.query;
 
-      const result = await variantService.getVariants({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        productId,
-        inStock,
-        lowStock
-      });
+      const result = await variantService.getVariants(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          productId,
+          inStock,
+          lowStock,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -140,20 +143,18 @@ const variantController = {
 
   getVariantsByProduct: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 50,
-        sort = "size",
-        inStock
-      } = req.query;
+      const { page = 1, limit = 50, sort = "size", inStock } = req.query;
 
-      const result = await variantService.getVariants({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        productId: req.params.productId,
-        inStock
-      });
+      const result = await variantService.getVariants(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          productId: req.params.productId,
+          inStock,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -169,18 +170,17 @@ const variantController = {
 
   getLowStockVariants: async (req, res, next) => {
     try {
-      const {
-        page = 1,
-        limit = 20,
-        sort = "stock"
-      } = req.query;
+      const { page = 1, limit = 20, sort = "stock" } = req.query;
 
-      const result = await variantService.getVariants({}, {
-        page: parseInt(page),
-        limit: parseInt(limit),
-        sort,
-        lowStock: true
-      });
+      const result = await variantService.getVariants(
+        {},
+        {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          sort,
+          lowStock: true,
+        }
+      );
 
       return res.json(
         new ApiResponse({
@@ -192,7 +192,7 @@ const variantController = {
     } catch (error) {
       next(error);
     }
-  }
+  },
 };
 
 export default variantController;

@@ -96,11 +96,11 @@ const AddProductForm = () => {
               <ProductGeneral handleChange={handleChange} form={form} />
               <div className="flex flex-col sm:flex-row items_center justify-between px-10">
                 <ImageForm maxI={1} images={image} setImages={setImage} />
+                {addProduct.isPending && <Spinner />}
                 <ProductCategory handleChange={handleChange} form={form} />
               </div>
 
               <div className="flex max-w-64 flex-row gap-2 px-5">
-                {addProduct.isPending && <Spinner />}
                 <button
                   type="submit"
                   className="mt-10  w-full items-center py-1  rounded-lg border focus:border-pink-400 bg-gradient-to-r   text-base font-semibold text-white shadow-lg  hover:bg-pink-600 bg-pink-500 focus:ring-2  focus:ring-offset-2 focus:outline-none transition-all duration-150"
