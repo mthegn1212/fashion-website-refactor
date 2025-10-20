@@ -7,6 +7,7 @@ import { productService } from "@/services/productService";
 import { useQuery } from "@tanstack/react-query";
 
 import VariantList from "./VariantList";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -18,9 +19,10 @@ export default function ProductDetailPage() {
     queryKey: ["product", slug],
     queryFn: () => getProductBySlug(slug),
   });
+  const queryClient = useQueryClient();
 
   return (
-    <div className="p-6">
+    <div className="p-6 mb-20">
       {product && (
         <>
           <div className="flex sm:flex-row flex-col gap-6 items-start">
@@ -80,7 +82,15 @@ export default function ProductDetailPage() {
           <Plus size={18} /> Thêm mới
         </button>
       </div>
-      {product && <VariantList product_id={product._id} />}
+      {product && (
+        <VariantList
+          product_id={product._id}
+          onEdit={(variant) => {
+            setEditing(variant);
+            setShowVariantModal(true);
+          }}
+        />
+      )}
 
       {showVariantModal && (
         <VariantModal
@@ -88,18 +98,20 @@ export default function ProductDetailPage() {
           editing={editing}
           onClose={() => setShowVariantModal(false)}
           onSaved={() => {
-            refetchVariants && refetchVariants();
+            // invalidate variants list so it refreshes
+            queryClient.invalidateQueries(["variants", product?._id]);
+            setShowVariantModal(false);
           }}
         />
       )}
-      <VariantModal
+      {/* <VariantModal
         productId={product?._id}
         editing={editing}
         onClose={() => setShowVariantModal(false)}
         onSaved={() => {
           refetchVariants && refetchVariants();
         }}
-      />
+      /> */}
     </div>
   );
 }

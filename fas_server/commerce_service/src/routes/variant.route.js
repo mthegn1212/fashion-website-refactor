@@ -21,7 +21,7 @@ router.post(
 
 // Get variants với các filter
 router.get("/", variantController.getVariants);
-router.get("/product/:productId", variantController.getVariantsByProduct);
+router.get("/product/:id", variantController.getVariantsByProduct);
 router.get("/low-stock", variantController.getLowStockVariants);
 
 // Stock management

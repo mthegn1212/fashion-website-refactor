@@ -177,25 +177,55 @@ class VariantService {
     }
   }
 
-  // Delete variant (soft delete)
+  // Delete variant (hard delete)
   async deleteVariant(id) {
     const variant = await Variant.findById(id);
     if (!variant) {
       throw new ApiError(404, "Variant not found");
     }
 
-    // Soft delete
-    variant.isActive = false;
-    await variant.save();
+    const productId = variant.product;
 
-    // Update product's cached price
-    const product = await Product.findById(variant.product);
+    // Cleanup images from cloudinary
+    try {
+      if (Array.isArray(variant.images) && variant.images.length > 0) {
+        await this.cleanupImages(variant.images);
+      }
+    } catch (err) {
+      console.error("Error cleaning variant images before delete:", err);
+    }
+
+    // Xóa hoàn toàn variant khỏi database
+    await Variant.findByIdAndDelete(id);
+
+    // Cập nhật giá cached của product
+    const product = await Product.findById(productId);
     if (product) {
       await product.updateCachedPrice();
     }
 
-    return variant;
+    return { message: "Variant deleted successfully" };
   }
+
+  // Delete variant (soft delete)
+  // async deleteVariant(id) {
+  //   const variant = await Variant.findById(id);
+  //   if (!variant) {
+  //     throw new ApiError(404, "Variant not found");
+  //   }
+
+  //   // Soft delete
+  //   variant.isActive = false;
+  //   await variant.save();
+
+  //   // Update product's cached price
+  //   const product = await Product.findById(variant.product);
+  //   if (product) {
+  //     await product.updateCachedPrice();
+  //   }
+
+  //   return variant;
+  // }
 
   // Update stock
   async updateStock(id, quantity) {
@@ -278,6 +308,7 @@ class VariantService {
       color: data.color?.trim(),
       type: data.type?.trim(),
       price: parseFloat(data.price),
+      cost: parseFloat(data.cost),
       stock: parseInt(data.stock) || 0,
       sku: data.sku?.trim().toUpperCase(),
     };
@@ -355,7 +386,23 @@ class VariantService {
   }
 
   async cleanupImages(imageUrls) {
+    if (!imageUrls || imageUrls.length === 0) return;
     console.log("Cleaning up variant images:", imageUrls);
+    try {
+      const publicIds = imageUrls
+        .map((url) => {
+          const matches = url.match(/\/upload\/(?:v\d+\/)?(.+?)\.\w+$/);
+          return matches ? matches[1] : null;
+        })
+        .filter(Boolean);
+
+      if (publicIds.length > 0) {
+        const result = await cloudinary.api.delete_resources(publicIds);
+        console.log("Cloudinary cleaned:", result);
+      }
+    } catch (err) {
+      console.error("Error cleaning up variant images:", err);
+    }
   }
 }
 

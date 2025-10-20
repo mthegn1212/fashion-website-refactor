@@ -1,22 +1,36 @@
 import variantsService from "@/services/variantService";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, Edit } from "lucide-react";
+import { toast } from "react-toastify";
+import Spinner from "../common/Spinner";
 
-export default function VariantList({ product_id }) {
-  const { getByProduct } = variantsService();
+export default function VariantList({ product_id, onEdit }) {
+  const { getByProduct, remove } = variantsService();
   const { data: variants = [] } = useQuery({
     queryKey: ["variants", product_id],
-    queryFn: () => getByProduct(product._id),
+    queryFn: () => getByProduct(product_id),
   });
 
-  const deleteVariant = async (id) => {
+  const queryClient = useQueryClient();
+  const { mutate: deleteVariant, isPending } = useMutation({
+    mutationFn: remove,
+    onSuccess: () => {
+      toast.success("Deleted!");
+      queryClient.invalidateQueries("variants");
+    },
+    onError: (err) => {
+      toast.error(err.message);
+    },
+  });
+
+  const handleDelete = async (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa biến thể này?")) return;
-    await variantsService.remove(id);
-    refetch();
+    deleteVariant.mutate(id);
   };
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {isPending && <Spinner />}
       {variants.length === 0 && (
         <div className="col-span-full text-center py-10 text-gray-500 border rounded-lg bg-white shadow-sm">
           Chưa có biến thể nào
@@ -29,7 +43,7 @@ export default function VariantList({ product_id }) {
           className="border rounded-xl bg-white shadow-sm hover:shadow-md transition-all overflow-hidden"
         >
           {/* Ảnh */}
-          <div className="relative h-40 bg-gray-100 flex items-center justify-center">
+          <div className="relative h-auto w-full flex items-center justify-center">
             {v.images?.length > 0 ? (
               <img
                 src={v.images[0]}
@@ -104,13 +118,13 @@ export default function VariantList({ product_id }) {
             {/* Nút thao tác */}
             <div className="flex justify-end gap-3 pt-3 border-t mt-3">
               <button
-                onClick={() => console.log("Edit variant", v._id)}
+                onClick={() => onEdit?.(v)}
                 className="text-blue-500 hover:text-blue-700 flex items-center gap-1 text-sm"
               >
                 <Edit size={16} /> Sửa
               </button>
               <button
-                onClick={() => deleteVariant(v._id)}
+                onClick={() => handleDelete(v._id)}
                 className="text-red-500 hover:text-red-700 flex items-center gap-1 text-sm"
               >
                 <Trash2 size={16} /> Xóa

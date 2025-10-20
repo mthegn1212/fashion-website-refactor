@@ -4,15 +4,10 @@ import ApiResponse from "../utils/apiResponse.js";
 const variantController = {
   createVariant: async (req, res, next) => {
     try {
-      console.log("Creating variant with body:", req.body);
-      console.log("Uploaded files:", req.files);
-
       const variant = await variantService.createVariant(req.body, req.files);
-      console.log("Variant created:", variant._id);
 
-      return res.status(201).json(
+      return res.json(
         new ApiResponse({
-          status: 201,
           data: variant,
           message: "Variant created successfully",
         })
@@ -151,7 +146,7 @@ const variantController = {
           page: parseInt(page),
           limit: parseInt(limit),
           sort,
-          productId: req.params.productId,
+          productId: req.params.id,
           inStock,
         }
       );

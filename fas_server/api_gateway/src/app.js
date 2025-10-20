@@ -9,6 +9,7 @@ import productRoutes from "./routes/product.route.js";
 import authRoutes from "./routes/auth.route.js";
 import brandRoutes from "./routes/brand.route.js";
 import categoryRoutes from "./routes/category.route.js";
+import vatiantRoutes from "./routes/variant.route.js";
 import morgan from "morgan";
 
 dotenv.config();
@@ -33,6 +34,7 @@ app.use(morgan("dev"));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/variants", vatiantRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 // test root
