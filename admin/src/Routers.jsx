@@ -17,6 +17,7 @@ const Routers = () => {
         <Route path="/products" element={<ProductPage />} />
         <Route path="/products/:slug" element={<ProductDetailPage />} />
         <Route path="/products/add" element={<AddProductForm />} />
+
         <Route path="/customers" element={<Customers />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/profile" element={<ProfilePage />} />

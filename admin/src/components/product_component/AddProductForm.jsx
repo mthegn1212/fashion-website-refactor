@@ -22,6 +22,7 @@ const AddProductForm = () => {
     shortDescription: "",
     longDescription: "",
     isFeatured: false,
+    isActive: true,
     images: [],
   });
   const [image, setImage] = useState([]);

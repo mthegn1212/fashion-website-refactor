@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import ImageForm from "./common/ImageForm";
-import api from "@/services/api";
+import { variantsService } from "@/services/variantService";
 import VariantOptions from "./common/VariantOptions";
 import { toast } from "react-toastify";
+import { useMutation } from "@tanstack/react-query";
+import Spinner from "../common/Spinner";
 
 export default function VariantModal({ productId, editing, onClose, onSaved }) {
   const [form, setForm] = useState({
-    sizes: [],
+    size: "",
     color: "",
     price: "",
     cost: "",
@@ -17,12 +19,12 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
   });
   const [images, setImages] = useState([]);
   const isEdit = !!editing;
+  const { create, update } = variantsService();
 
-  // Nếu là edit, nạp dữ liệu cũ
   useEffect(() => {
     if (editing) {
       setForm({
-        sizes: editing.size ? [editing.size] : editing.sizes || [],
+        size: editing.size || "",
         color: editing.color || "",
         price: editing.price || "",
         cost: editing.cost || "",
@@ -31,6 +33,17 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
         images: editing.images || [],
       });
       setImages(editing.images || []);
+    } else {
+      setForm({
+        size: "",
+        color: "",
+        price: "",
+        cost: "",
+        stock: 0,
+        sku: "",
+        images: [],
+      });
+      setImages([]);
     }
   }, [editing]);
 
@@ -39,58 +52,109 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
     setForm((p) => ({ ...p, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const formData = new FormData();
-      formData.append("product", productId);
-      // sizes: send as comma-separated string so backend can split or accept array
-      if (form.sizes && Array.isArray(form.sizes) && form.sizes.length > 0) {
-        formData.append("size", form.sizes.join(","));
-      }
-      for (let key of ["color", "price", "cost", "stock", "sku"]) {
-        if (form[key] !== undefined && form[key] !== "") {
-          formData.append(key, form[key]);
-        }
-      }
-      images.forEach((f) =>
-        formData.append("images", f instanceof File ? f : f)
-      );
-      let res;
-      if (isEdit) {
-        res = await api.put(`/api/variants/${editing._id}`, formData);
-      } else {
-        res = await api.post("/api/variants", formData);
-      }
-
-      if (res?.data?.success) {
-        onSaved?.();
-        onClose?.();
-      }
-    } catch (err) {
+  // Mutation cho thêm mới
+  const { mutate: createVariant, isPending: createLoading } = useMutation({
+    mutationFn: create,
+    onSuccess: () => {
+      toast.success("Tạo biến thể thành công!");
+      onSaved?.();
+      onClose?.();
+    },
+    onError: (err) => {
       console.error(err);
-      alert("Không thể lưu biến thể: " + (err.message || ""));
+      toast.error("Tạo biến thể thất bại!");
+    },
+  });
+
+  // Mutation cho cập nhật
+  const { mutate: updateVariant, isPending: updateLoading } = useMutation({
+    mutationFn: update,
+    onSuccess: () => {
+      toast.success("Cập nhật biến thể thành công!");
+      onSaved?.();
+      onClose?.();
+    },
+    onError: (err) => {
+      console.error(err);
+      toast.error("cập nhật biến thể thất bại!");
+    },
+  });
+
+  const handleCreate = (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append("product", productId);
+    formData.append("size", form.size);
+
+    for (let key of ["color", "price", "cost", "stock", "sku"]) {
+      if (form[key] !== undefined && form[key] !== "") {
+        formData.append(key, form[key]);
+      }
     }
+
+    images.forEach((f) => {
+      if (f instanceof File) {
+        formData.append("images", f);
+      }
+    });
+
+    createVariant(formData);
+  };
+
+  const handleUpdate = (e) => {
+    e.preventDefault();
+
+    if (images.length < 1) {
+      toast.warning("Cần ít nhất 1 hình ảnh!");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("product", productId);
+    formData.append("size", form.size);
+
+    for (let key of ["color", "price", "cost", "stock", "sku"]) {
+      if (form[key] !== undefined && form[key] !== "") {
+        formData.append(key, form[key]);
+      }
+    }
+
+    // Giữ lại ảnh cũ
+    const existingUrls = editing?.images || [];
+    const keepUrls = existingUrls.filter((u) => images.includes(u));
+    keepUrls.forEach((u) => formData.append("keepImages", u));
+
+    // Ảnh mới
+    images.forEach((f) => {
+      if (f instanceof File) {
+        formData.append("images", f);
+      }
+    });
+
+    updateVariant({ id: editing._id, data: formData });
   };
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fadeIn">
-      <div className="bg-white rounded-2xl w-full max-w-2xl shadow-lg max-h-150  overflow-y-scroll">
+      <div className="bg-white rounded-2xl w-full max-w-2xl shadow-lg max-h-150 overflow-y-scroll">
         {/* Header */}
+
         <div className="flex justify-between items-center text-white p-2 bg-indigo-800 border-b">
-          <h3 className="text-lg font-semibold ">
+          <h3 className="text-lg font-semibold">
             {isEdit ? "Chỉnh sửa biến thể" : "Thêm biến thể mới"}
           </h3>
-          <button onClick={onClose} className=" hover:scale-111 transition">
+          <button onClick={onClose} className="hover:scale-110 transition">
             <X size={20} />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Hàng 1: Kích cỡ */}
-
+        <form
+          onSubmit={isEdit ? handleUpdate : handleCreate}
+          className="p-6 space-y-5"
+        >
+          {/* Size */}
           <VariantOptions form={form} handleChange={handleChange} />
+
+          {/* Color */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Màu sắc</label>
@@ -104,7 +168,7 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
             </div>
           </div>
 
-          {/* Hàng 2: Giá + Giá vốn + Tồn kho */}
+          {/* Giá, Giá vốn, Tồn kho */}
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -145,7 +209,7 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
           {/* SKU */}
           <div>
             <label className="block text-sm font-medium mb-1">
-              Mã SKU (Có thể bõ qua)
+              Mã SKU (tùy chọn)
             </label>
             <input
               name="sku"
@@ -158,11 +222,10 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
 
           {/* Ảnh */}
           <div>
-            <label className="block text-sm font-medium mb-2">
-              Hình ảnh (tối đa 3)
-            </label>
-            <ImageForm images={images} setImages={setImages} maxI={3} />
+            <label className="block text-sm font-medium mb-2">Hình ảnh</label>
+            <ImageForm images={images} setImages={setImages} maxI={1} />
           </div>
+          {(createLoading || updateLoading) && <Spinner />}
 
           {/* Footer */}
           <div className="flex justify-end gap-3 pt-4 border-t">
@@ -175,7 +238,7 @@ export default function VariantModal({ productId, editing, onClose, onSaved }) {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+              className="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-60"
             >
               {isEdit ? "Lưu thay đổi" : "Thêm mới"}
             </button>

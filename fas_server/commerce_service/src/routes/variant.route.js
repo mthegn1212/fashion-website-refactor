@@ -14,7 +14,7 @@ const router = express.Router();
 // Variant creation với ảnh
 router.post(
   "/",
-  upload.array("images", 3),
+  upload.array("images", 1),
   validate(variantCreateSchema),
   variantController.createVariant
 );
@@ -42,7 +42,7 @@ router.get("/:id", variantController.getVariantById);
 // Update variant
 router.put(
   "/:id",
-  upload.array("images", 3),
+  upload.array("images", 1),
   validate(variantUpdateSchema),
   variantController.updateVariant
 );

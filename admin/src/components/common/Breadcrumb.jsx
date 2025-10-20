@@ -31,6 +31,7 @@ export default function Breadcrumb() {
     orders: "Quản lý đơn hàng",
     products: "Sản phẩm",
     add: "Thêm mới",
+    edit: "Chỉnh sửa",
     dashboard: "Bảng điều khiển",
     settings: "Cài đặt hệ thống",
   };

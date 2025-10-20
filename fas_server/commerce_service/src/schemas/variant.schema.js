@@ -2,13 +2,7 @@ import Joi from "joi";
 
 export const variantCreateSchema = Joi.object({
   product: Joi.string().hex().length(24).required(),
-  // size can be a single string or an array of strings (e.g. ["M","L","XL"]).
-  size: Joi.alternatives()
-    .try(
-      Joi.string().trim().max(50),
-      Joi.array().items(Joi.string().trim().max(50)).min(1)
-    )
-    .required(),
+  size: Joi.string().trim().max(5).required(),
   color: Joi.string().trim().max(50).required(),
   price: Joi.number().min(0).required(),
   cost: Joi.number().min(0).required(),
@@ -18,16 +12,15 @@ export const variantCreateSchema = Joi.object({
 });
 
 export const variantUpdateSchema = Joi.object({
-  size: Joi.alternatives().try(
-    Joi.string().trim().max(50),
-    Joi.array().items(Joi.string().trim().max(50))
-  ),
+  product: Joi.string().hex().length(24),
+  size: Joi.string().trim().max(5),
   color: Joi.string().trim().max(50),
   price: Joi.number().min(0),
   cost: Joi.number().min(0),
   stock: Joi.number().integer().min(0),
   sku: Joi.string().trim().max(100), // SKU is optional
   images: Joi.array().items(Joi.string().uri()),
+  keepImages: Joi.string().uri().optional(),
 });
 
 export const stockUpdateSchema = Joi.object({

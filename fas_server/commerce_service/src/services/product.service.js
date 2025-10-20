@@ -186,12 +186,54 @@ class ProductService {
         newImages = await this.uploadImages(files, "products");
       }
 
-      const updateData = this.prepareProductData(data, newImages, product);
+      // Normalize keepImages from incoming form data (support keepImages, keepImages[] or comma-separated string)
+      let keepImages = [];
+      if (data.keepImages) {
+        if (Array.isArray(data.keepImages)) keepImages = data.keepImages;
+        else if (typeof data.keepImages === "string") {
+          keepImages = data.keepImages
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+      }
+      if (data["keepImages[]"]) {
+        const k = data["keepImages[]"];
+        if (Array.isArray(k)) keepImages = keepImages.concat(k);
+        else if (typeof k === "string")
+          keepImages = keepImages.concat(
+            k
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          );
+      }
+
+      // Build final images list: kept existing URLs + newly uploaded images
+      const existingImages = [
+        product.image,
+        ...(Array.isArray(product.images) ? product.images : []),
+      ].filter(Boolean);
+      const finalImages = [...keepImages, ...newImages].filter(Boolean);
+
+      const updateData = this.prepareProductData(data, finalImages, product);
 
       const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
         new: true,
         runValidators: true,
       });
+
+      // Cleanup images that existed before but were not kept
+      try {
+        const removed = existingImages.filter(
+          (img) => !finalImages.includes(img)
+        );
+        if (removed.length > 0) {
+          await this.cleanupImages(removed);
+        }
+      } catch (cleanupErr) {
+        console.error("Error cleaning removed product images:", cleanupErr);
+      }
 
       if (data.variants || data.price) {
         await updatedProduct.updateCachedPrice();
@@ -389,6 +431,7 @@ class ProductService {
       longDescription: data.longDescription?.trim(),
       brand: data.brand,
       category: data.category,
+      isActive: data.isActive,
       tags: data.tags || [],
       isFeatured: data.isFeatured == "true",
     };
@@ -399,13 +442,9 @@ class ProductService {
     } else if (existingProduct) {
       // Giữ nguyên ảnh cũ khi update
       productData.image = existingProduct.image || "";
-      productData.images = Array.isArray(existingProduct.images)
-        ? existingProduct.images
-        : [];
     } else {
       // Tạo mới không có ảnh
       productData.image = "";
-      productData.images = [];
     }
 
     this.validateProductData(productData);
@@ -419,7 +458,7 @@ class ProductService {
       throw new Error("Short description is required");
     if (!data.longDescription) throw new Error("Long description is required");
     if (!data.brand) throw new Error("Brand is required");
-    if (!data.category || data.category.length === 0) {
+    if (!data.category) {
       throw new Error("At least one category is required");
     }
   }

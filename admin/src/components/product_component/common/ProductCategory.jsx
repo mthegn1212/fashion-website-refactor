@@ -14,6 +14,12 @@ const ProductCategory = ({ handleChange, form }) => {
     queryKey: ["brands"],
     queryFn: getAllBrands,
   });
+  // support form.category / form.brand being either an object ({ _id }) or an id string
+  const selectedCategory =
+    form?.category?._id ??
+    (typeof form?.category === "string" ? form.category : "");
+  const selectedBrand =
+    form?.brand?._id ?? (typeof form?.brand === "string" ? form.brand : "");
   return (
     <>
       <div className="flex flex-col mx-5">
@@ -28,7 +34,7 @@ const ProductCategory = ({ handleChange, form }) => {
               onChange={handleChange}
               name="category"
               id="category"
-              defaultValue={form.category?._id ?? ""}
+              value={selectedCategory}
               className="max-w-60 rounded-lg border border-gray-300 px-4 py-2 focus:border-pink-400  transition w-full outline-none bg-white"
               required
             >
@@ -52,7 +58,7 @@ const ProductCategory = ({ handleChange, form }) => {
               name="brand"
               className="max-w-60 rounded-lg border border-gray-300 px-4 py-2 focus:border-pink-500  transition w-full outline-none bg-white"
               onChange={handleChange}
-              defaultValue={form.brand?._id ?? ""}
+              value={selectedBrand}
               required
             >
               <option value="">Chọn thương hiệu</option>

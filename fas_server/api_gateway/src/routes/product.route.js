@@ -17,28 +17,6 @@ router.put("/:id", checkAccessToken, productServiceProxy);
 router.post("/block/:id", checkAccessToken, productServiceProxy);
 router.delete("/:id", checkAccessToken, productServiceProxy);
 
-// VARIANT ROUTES
-router.post(
-  "/variants",
-  checkAccessToken,
-  checkRole(["admin"]),
-  productServiceProxy
-);
-router.get("/variants/:id", productServiceProxy);
-router.get("/variants", productServiceProxy);
-router.put(
-  "/variants/:id",
-  checkRole(["admin"]),
-  checkAccessToken,
-  productServiceProxy
-);
-router.delete(
-  "/variants/:id",
-  checkRole(["admin"]),
-  checkAccessToken,
-  productServiceProxy
-);
-
 // REVIEW ROUTES
 router.post("/reviews", checkAccessToken, productServiceProxy);
 router.get("/reviews/product/:productId", productServiceProxy);

@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import VariantList from "./VariantList";
 import { useQueryClient } from "@tanstack/react-query";
+import Spinner from "../common/Spinner";
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -23,10 +24,11 @@ export default function ProductDetailPage() {
 
   return (
     <div className="p-6 mb-20">
+      {isLoading && <Spinner />}
       {product && (
         <>
           <div className="flex sm:flex-row flex-col gap-6 items-start">
-            <div className="w-full flex h-auto bg-gray-100 rounded overflow-hidden">
+            <div className="w-1/2 flex h-auto bg-gray-100 rounded overflow-hidden">
               <img
                 src={product.image}
                 alt={product.name}
@@ -42,10 +44,7 @@ export default function ProductDetailPage() {
                   Thương hiệu: {product.brand?.name || product.brand}
                 </div>
                 <div className="font-bold">
-                  Danh mục:{" "}
-                  {Array.isArray(product.category)
-                    ? product.category.map((c) => c.name || c).join(", ")
-                    : product.category}
+                  Danh mục:{product.category.name}
                 </div>
               </div>
               <div className="mt-2 text-sm text-gray-600">
@@ -98,20 +97,11 @@ export default function ProductDetailPage() {
           editing={editing}
           onClose={() => setShowVariantModal(false)}
           onSaved={() => {
-            // invalidate variants list so it refreshes
             queryClient.invalidateQueries(["variants", product?._id]);
             setShowVariantModal(false);
           }}
         />
       )}
-      {/* <VariantModal
-        productId={product?._id}
-        editing={editing}
-        onClose={() => setShowVariantModal(false)}
-        onSaved={() => {
-          refetchVariants && refetchVariants();
-        }}
-      /> */}
     </div>
   );
 }

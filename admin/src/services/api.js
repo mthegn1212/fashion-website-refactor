@@ -90,12 +90,9 @@ api.interceptors.response.use(
             });
 
             console.log("result:", resp.data);
-            const data = resp.data;
-            const newAccess = data.accessToken;
-            const newRefresh = data.refreshToken;
 
-            // localStorage.setItem("accessToken", newAccess);
-            console.log("newAccess neww neww ?", newAccess);
+            const newAccess = resp.data.data.accessToken;
+            const newRefresh = resp.data.data.refreshToken;
 
             login({
               accessToken: newAccess,

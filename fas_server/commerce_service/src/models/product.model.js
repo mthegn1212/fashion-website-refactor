@@ -27,13 +27,12 @@ const ProductSchema = new mongoose.Schema(
       required: [true, "Brand reference is required"],
       index: true,
     },
-    category: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Category",
-        required: [true, "At least one category is required"],
-      },
-    ],
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: [true, "At least one category is required"],
+    },
+
     tags: [
       {
         type: mongoose.Schema.Types.ObjectId,

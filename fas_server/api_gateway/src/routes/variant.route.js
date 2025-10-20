@@ -11,11 +11,11 @@ const productServiceProxy = createServiceProxy(COMMERCE_SERVICE_URL);
 router.post("/", checkAccessToken, checkRole(["admin"]), productServiceProxy);
 router.get("/product/:id", productServiceProxy);
 router.get("/", productServiceProxy);
-router.put("/:id", checkRole(["admin"]), checkAccessToken, productServiceProxy);
+router.put("/:id", checkAccessToken, checkRole(["admin"]), productServiceProxy);
 router.delete(
   "/:id",
-  checkRole(["admin"]),
   checkAccessToken,
+  checkRole(["admin"]),
   productServiceProxy
 );
 

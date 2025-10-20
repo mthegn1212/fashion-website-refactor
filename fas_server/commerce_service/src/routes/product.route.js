@@ -35,17 +35,10 @@ router.get("/slug/:slug", productController.getProductBySlug);
 // Update product (có thể có ảnh mới)
 router.put(
   "/:id",
-  upload.array("images", 4),
+  upload.array("images", 1),
   validate(productUpdateSchema),
   productController.updateProduct
 );
-
-// THÊM: Routes quản lý ảnh
-// router.patch(
-//   "/:id/images",
-//   upload.array("images", 4),
-//   productController.addProductImages
-// );
 
 // router.patch(
 //   "/:id/primary-image",

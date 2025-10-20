@@ -129,49 +129,72 @@ class VariantService {
     };
   }
 
-  // Update variant
+  // Update variant (support keepImages + optional new images)
   async updateVariant(id, data, files = []) {
     const variant = await Variant.findById(id);
     if (!variant) {
       throw new ApiError(404, "Variant not found");
     }
 
-    let newImages = [];
+    let uploadedImages = [];
     try {
-      // Upload new images if any
+      //  Upload ảnh mới (nếu có)
       if (files && files.length > 0) {
-        newImages = await this.uploadImages(files, "variants");
+        uploadedImages = await this.uploadImages(files, "variants");
       }
 
-      // Prepare update data
-      const updateData = await this.prepareVariantData(
-        data,
-        newImages,
-        variant
-      );
+      //  Xử lý keepImages gửi từ form
+      let keepImages = [];
 
-      // Check for duplicate (excluding current variant)
+      // hỗ trợ cả name="keepImages" và "keepImages[]"
+      const keepField = data.keepImages || data["keepImages"];
+      if (keepField) {
+        if (Array.isArray(keepField)) {
+          keepImages = keepField;
+        } else if (typeof keepField === "string") {
+          keepImages = keepField
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+      }
+
+      const finalImages = [...keepImages, ...uploadedImages];
+
+      //  Chuẩn bị data update (không upload ảnh ở đây)
+      const updateData = await this.prepareVariantData(data, [], variant);
+      updateData.images = finalImages;
+
+      //  Kiểm tra trùng lặp nếu cần
       if (data.size || data.color || data.type) {
         await this.checkDuplicateVariant(updateData, id);
       }
 
-      // Update variant
+      // Cập nhật variant
       const updatedVariant = await Variant.findByIdAndUpdate(id, updateData, {
         new: true,
         runValidators: true,
       });
 
-      // Update product's cached price
-      const product = await Product.findById(updatedVariant.product);
-      if (product) {
-        await product.updateCachedPrice();
+      //  Nếu có ảnh bị bỏ (ảnh cũ không còn nằm trong finalImages), xóa chúng
+      const removedImages = variant.images.filter(
+        (img) => !finalImages.includes(img)
+      );
+      if (removedImages.length > 0) {
+        await this.cleanupImages(removedImages);
       }
+
+      // // Cập nhật giá cached của product
+      // const product = await Product.findById(updatedVariant.product);
+      // if (product) {
+      //   await product.updateCachedPrice();
+      // }
 
       return this.enhanceVariantData(updatedVariant);
     } catch (error) {
-      // Cleanup on error
-      if (newImages.length > 0) {
-        await this.cleanupImages(newImages);
+      // rollback: xóa ảnh mới upload nếu lỗi
+      if (uploadedImages.length > 0) {
+        await this.cleanupImages(uploadedImages);
       }
       throw error;
     }

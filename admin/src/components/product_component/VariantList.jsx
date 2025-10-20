@@ -23,16 +23,16 @@ export default function VariantList({ product_id, onEdit }) {
     },
   });
 
-  const handleDelete = async (id) => {
+  const handleDelete = (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa biến thể này?")) return;
-    deleteVariant.mutate(id);
+    console.log("delete", id);
+    deleteVariant(id);
   };
 
   return (
     <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
-      {isPending && <Spinner />}
       {variants.length === 0 && (
-        <div className="col-span-full text-center py-10 text-gray-500 border rounded-lg bg-white shadow-sm">
+        <div className=" text-center py-10 text-gray-500 border rounded-lg  bg-amber-50">
           Chưa có biến thể nào
         </div>
       )}
@@ -43,7 +43,8 @@ export default function VariantList({ product_id, onEdit }) {
           className="border rounded-xl bg-white shadow-sm hover:shadow-md transition-all overflow-hidden"
         >
           {/* Ảnh */}
-          <div className="relative h-auto w-full flex items-center justify-center">
+
+          <div className="relative h-64 w-full flex items-center justify-center">
             {v.images?.length > 0 ? (
               <img
                 src={v.images[0]}
@@ -65,7 +66,7 @@ export default function VariantList({ product_id, onEdit }) {
               {v.isActive ? "Đang bán" : "Ngưng"}
             </span>
           </div>
-
+          {isPending && <Spinner />}
           {/* Nội dung */}
           <div className="p-4 space-y-2">
             {/* Tên sản phẩm */}
@@ -100,20 +101,6 @@ export default function VariantList({ product_id, onEdit }) {
                 {v.sku || "—"}
               </p>
             </div>
-
-            {/* Ảnh bổ sung (nếu có >1) */}
-            {v.images?.length > 1 && (
-              <div className="flex gap-2 mt-2">
-                {v.images.slice(1).map((img, i) => (
-                  <img
-                    key={i}
-                    src={img}
-                    alt="variant"
-                    className="w-10 h-10 rounded object-cover border"
-                  />
-                ))}
-              </div>
-            )}
 
             {/* Nút thao tác */}
             <div className="flex justify-end gap-3 pt-3 border-t mt-3">

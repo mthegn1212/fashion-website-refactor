@@ -4,14 +4,13 @@ import { toast } from "react-toastify";
 export const variantsService = () => {
   const resource = "/api/variants";
 
-  // create accepts either a FormData or an object. callers may pass { data } or the data directly.
-  const create = async (payload) => {
-    const data = payload && payload.data ? payload.data : payload;
+  const create = async (data) => {
     try {
       const res = await api.post(resource, data);
-      return res.data.data;
+      return res.data;
     } catch (err) {
       toast.error("Failed to create variant: " + (err.message || ""));
+      console.log(err);
       throw err;
     }
   };
@@ -46,7 +45,17 @@ export const variantsService = () => {
     }
   };
 
-  return { create, getByProduct, getAll, remove };
+  const update = async ({ id, data }) => {
+    try {
+      const res = await api.put(`${resource}/${id}`, data);
+      return res.data;
+    } catch (err) {
+      toast.error("Failed to update variant: " + (err.message || ""));
+      throw err;
+    }
+  };
+
+  return { create, getByProduct, getAll, remove, update };
 };
 
 export default variantsService;

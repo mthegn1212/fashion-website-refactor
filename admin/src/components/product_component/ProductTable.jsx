@@ -6,13 +6,15 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import { productService } from "@/services";
-import { FaTrashAlt } from "react-icons/fa";
+import EditProductForm from "./EditProductForm";
 
 const ProductTable = ({ displayed }) => {
   const { blockProduct } = productService();
   const [showConfrim, setShowConfirm] = useState(false);
   const [product_id, setProduct_id] = useState("");
   const queryClient = useQueryClient();
+  const [showModal, setShowModal] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
 
   const { mutate, isPending } = useMutation({
     mutationFn: blockProduct,
@@ -30,6 +32,7 @@ const ProductTable = ({ displayed }) => {
   return (
     <div className="overflow-x-auto rounded-t-xl border border-gray-300 shadow-md bg-white">
       {isPending && <Spinner />}
+      {/*  xác nhận block sản phảm */}
       {showConfrim && (
         <DeleteConfirmModal
           title="Khóa sản phẩm"
@@ -39,6 +42,17 @@ const ProductTable = ({ displayed }) => {
             setProduct_id("");
           }}
           onConfirm={() => mutate({ id: product_id, block: false })}
+        />
+      )}
+      {/* Show edit product */}
+      {showModal && (
+        <EditProductForm
+          product={editingProduct}
+          onClose={() => {
+            setShowModal(false);
+            setEditingProduct(null);
+            queryClient.invalidateQueries("products");
+          }}
         />
       )}
       <table className="w-full text-sm text-gray-700">
@@ -58,7 +72,9 @@ const ProductTable = ({ displayed }) => {
           {displayed.map((p) => (
             <tr
               key={p._id}
-              className=" hover:bg-blue-50 transition duration-150"
+              className={`hover:bg-blue-50 transition duration-150 ${
+                !p.isActive && "bg-gray-300"
+              }`}
             >
               {/* Ảnh sản phẩm */}
               <td className="px-2 py-1 border">
@@ -70,7 +86,6 @@ const ProductTable = ({ displayed }) => {
                   className="w-14 h-14 object-cover rounded-lg border"
                 />
               </td>
-
               {/* Tên sản phẩm */}
               <td className="px-2 py-1 border font-medium text-gray-900">
                 <Link
@@ -79,7 +94,6 @@ const ProductTable = ({ displayed }) => {
                 >
                   {p.name}
                 </Link>
-                <p>{p.displayPrice.formatted}</p>
               </td>
 
               {/* Mô tả ngắn */}
@@ -87,6 +101,7 @@ const ProductTable = ({ displayed }) => {
                 {p.shortDescription?.length > 60
                   ? p.shortDescription.slice(0, 60) + "..."
                   : p.shortDescription || "—"}
+                <p>{p.displayPrice}</p>
               </td>
 
               {/* Thương hiệu */}
@@ -137,13 +152,14 @@ const ProductTable = ({ displayed }) => {
                   <TbLockExclamation size={16} />
                 </button>
                 <button
-                  // onClick={() => editData(p._id)}
+                  onClick={() => {
+                    setEditingProduct(p);
+                    setShowModal(true);
+                  }}
                   className="inline-flex items-center gap-1 bg-blue-500 text-white  mr-2 px-2 py-1 rounded-lg hover:bg-blue-600 transition"
                 >
                   <CiEdit size={16} />
                 </button>
-
-                {!p.isActive && <div>Block</div>}
               </td>
             </tr>
           ))}
