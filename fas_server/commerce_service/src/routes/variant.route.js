@@ -30,6 +30,7 @@ router.patch(
   validate(stockUpdateSchema),
   variantController.updateStock
 );
+
 router.patch(
   "/bulk/stock",
   validate(bulkStockUpdateSchema),
