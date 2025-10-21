@@ -4,12 +4,19 @@ import ApiResponse from "../utils/apiResponse.js";
 const productController = {
   createProduct: async (req, res, next) => {
     try {
-      const product = await productService.createProduct(req.body, req.files);
+      // Ensure attributes passed correctly (form-data may send attributes as JSON string)
+      if (req.body.attributes && typeof req.body.attributes === "string") {
+        try {
+          req.body.attributes = JSON.parse(req.body.attributes);
+        } catch (e) {}
+      }
+
+      const result = await productService.createProduct(req.body);
 
       return res.json(
         new ApiResponse({
           status: 201,
-          data: product,
+          data: result,
           message: "Product created successfully",
         })
       );

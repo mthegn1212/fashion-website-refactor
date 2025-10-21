@@ -2,9 +2,9 @@ import { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import Title from "./Title";
 import ProductItem from "../component/product_component/ProductItem";
+import Spinner from "./Spinner";
 
-const LatestCollection = () => {
-  const { products } = useContext(ShopContext);
+const LatestCollection = ({ products, isLoading }) => {
   const [visibleCount, setVisibleCount] = useState(10);
   const [latestProducts, setLatestProducts] = useState([]);
 
@@ -18,6 +18,7 @@ const LatestCollection = () => {
 
   return (
     <div className="my-10">
+      {isLoading && <Spinner />}
       {/* Header */}
       <div className="text-center py-8">
         <Title text1="LATEST" text2="COLLECTION" />
@@ -29,14 +30,8 @@ const LatestCollection = () => {
 
       {/* Product renders */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        {latestProducts.map((product, index) => (
-          <ProductItem
-            key={product._id || index}
-            id={product._id}
-            image={product.image}
-            name={product.name}
-            price={product.price}
-          />
+        {latestProducts.map((product) => (
+          <ProductItem key={product._id} product={product} />
         ))}
       </div>
 

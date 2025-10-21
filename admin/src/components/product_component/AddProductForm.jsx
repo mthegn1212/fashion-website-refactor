@@ -1,29 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect, useContext } from "react";
 import { toast } from "react-toastify";
 import { productService } from "@services/productService";
 import ImageForm from "./common/ImageForm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useContext } from "react";
 import { ShopContext } from "../../context/ShopContext";
 import Spinner from "../common/Spinner";
 import ProductGeneral from "./common/ProductGeneral";
 
 import ProductCategory from "./common/ProductCategory";
 import { IoMdReturnLeft } from "react-icons/io";
+import { uploadService } from "@/services/uploadService";
+import ProductAttributes from "./common/ProductAttributes";
 
 const AddProductForm = () => {
   const { createProduct } = productService();
+  const { uploadImages } = uploadService();
   const { navigate } = useContext(ShopContext);
 
   const [form, setForm] = useState({
     name: "",
+    gender: "",
     category: "",
     brand: "",
     shortDescription: "",
     longDescription: "",
     isFeatured: false,
     isActive: true,
-    images: [],
+    attributes: [],
   });
   const [image, setImage] = useState([]);
 
@@ -44,6 +47,10 @@ const AddProductForm = () => {
     },
   });
 
+  const uploadMutate = useMutation({
+    mutationFn: uploadImages,
+  });
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({
@@ -54,33 +61,45 @@ const AddProductForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (image.length === 0) {
-      toast.error("Must have least 1 image!");
+
+    if (!image || image.length === 0) {
+      toast.error("Phải có ít nhất 1 ảnh sản phẩm!");
       return;
     }
 
-    const formDataToSend = {
-      ...form,
-      images: image,
+    const formDataForImages = new FormData();
+    if (Array.isArray(image)) {
+      image.forEach((img) => formDataForImages.append("images", img));
+    } else if (image instanceof File) {
+      formDataForImages.append("images", image);
+    }
+
+    const imageUrls = await uploadMutate.mutateAsync(formDataForImages);
+
+    const productData = {
+      name: form.name,
+      shortDescription: form.shortDescription,
+      longDescription: form.longDescription,
+      brand: form.brand,
+      category: form.category,
+      gender: form.gender,
+      isActive: form.isActive,
+      isFeatured: form.isFeatured,
+      attributes: form.attributes || [],
+      image: imageUrls?.[0],
     };
 
-    const formData = new FormData();
-    Object.entries(formDataToSend).forEach(([key, value]) => {
-      if (key === "images" && Array.isArray(value)) {
-        value.forEach((file) => {
-          // if file is a File object, append directly; if it's a URL string, append as string
-          formData.append("images", file instanceof File ? file : file);
-        });
-      } else if (value !== undefined && value !== null) {
-        formData.append(key, value);
-      }
-    });
-
-    addProduct.mutate({ data: formData });
+    addProduct.mutate({ data: productData });
   };
 
   return (
     <>
+      {(uploadMutate.isPending || addProduct.isPending) && (
+        <div className="fixed inset-0 flex items-center justify-center bg-white/10 z-30">
+          <Spinner />
+        </div>
+      )}
+
       <div className="relative w-full mb-20  rounded-2xl shadow-2xl border border-gray-300 bg-white flex flex-col overflow-hidden">
         <div
           onClick={() => navigate("/products")}
@@ -100,6 +119,7 @@ const AddProductForm = () => {
                 {addProduct.isPending && <Spinner />}
                 <ProductCategory handleChange={handleChange} form={form} />
               </div>
+              <ProductAttributes form={form} setForm={setForm} />
 
               <div className="flex max-w-64 flex-row gap-2 px-5">
                 <button
@@ -108,6 +128,7 @@ const AddProductForm = () => {
                 >
                   Thêm mới
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {

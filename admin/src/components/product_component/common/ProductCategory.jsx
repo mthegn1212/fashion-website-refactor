@@ -22,10 +22,29 @@ const ProductCategory = ({ handleChange, form }) => {
     form?.brand?._id ?? (typeof form?.brand === "string" ? form.brand : "");
   return (
     <>
-      <div className="flex flex-col mx-5">
+      <div className="flex flex-col ">
         {/* category and brand */}
 
         <div className="flex flex-col gap-4 w-full justify-around">
+          <div className="flex flex-col w-full">
+            <label className="font-medium w-32" htmlFor="gender">
+              Giới tính:
+            </label>
+            <select
+              name="gender"
+              onChange={handleChange}
+              defaultValue={form.gender || ""}
+              className="border border-gray-300 rounded-md px-2 py-1 w-2/3 focus:outline-none focus:border-pink-500 transition-all duration-200"
+              required
+            >
+              <option value="" disabled>
+                -- Chọn giới tính --
+              </option>
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+              <option value="unisex">Unisex</option>
+            </select>
+          </div>
           <div className="flex flex-col w-full ">
             <label htmlFor="category" className="mb-1 font-bold text-gray-700">
               Danh mục sản phẩm

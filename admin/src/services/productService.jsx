@@ -71,7 +71,7 @@ export const productService = () => {
     }
   };
 
-  const deleteProduct = async (id) => {
+  const deleteProduct = async ({ id }) => {
     try {
       const res = await api.delete(resource + id);
       return res.data;

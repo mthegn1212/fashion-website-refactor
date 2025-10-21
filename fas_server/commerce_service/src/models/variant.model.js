@@ -8,48 +8,6 @@ const VariantSchema = new mongoose.Schema(
       required: [true, "Product reference is required"],
       index: true,
     },
-    size: {
-      type: String,
-      required: [true, "Size is required"],
-      trim: true,
-      uppercase: true,
-      index: true,
-    },
-    color: {
-      type: String,
-      required: [true, "Color is required"],
-      trim: true,
-      index: true,
-    },
-    price: {
-      type: Number,
-      required: [true, "Price is required"],
-      min: [0, "Price cannot be negative"],
-      index: true,
-    },
-    cost: {
-      type: Number,
-      required: [true, "cost is required"],
-      min: [0, "cost cannot be negative"],
-      index: true,
-    },
-    stock: {
-      type: Number,
-      required: [true, "Stock is required"],
-      min: [0, "Stock cannot be negative"],
-      default: 0,
-    },
-    // Variant có thể có ảnh riêng
-    images: {
-      type: [String],
-      default: [],
-      validate: {
-        validator: function (arr) {
-          return arr.length <= 3;
-        },
-        message: "Variant cannot have more than 3 images",
-      },
-    },
     sku: {
       type: String,
       unique: true,
@@ -57,9 +15,42 @@ const VariantSchema = new mongoose.Schema(
       uppercase: true,
       index: true,
     },
+    attributes: [
+      {
+        name: { type: String, required: true, trim: true },
+        value: { type: String, required: true, trim: true },
+      },
+    ],
+    attributesKey: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    price: {
+      type: Number,
+      default: 0,
+      min: [0, "Price cannot be negative"],
+      index: true,
+    },
+    cost: {
+      type: Number,
+      default: 0,
+      min: [0, "Cost cannot be negative"],
+      index: true,
+    },
+    stock: {
+      type: Number,
+      default: 0,
+      min: [0, "Stock cannot be negative"],
+      required: true,
+    },
+    image: {
+      type: String,
+      required: [true, "image is required"],
+    },
     isActive: {
       type: Boolean,
-      default: true,
+      default: false,
       index: true,
     },
   },
@@ -70,34 +61,13 @@ const VariantSchema = new mongoose.Schema(
   }
 );
 
+// Index tối ưu
 VariantSchema.index({ createdAt: -1 });
+VariantSchema.index(
+  { product: 1, attributesKey: 1 },
+  { unique: true, sparse: true }
+);
 
-// Virtuals
-VariantSchema.virtual("displayName").get(function () {
-  return `${this.color} ${this.size} `;
-});
-
-VariantSchema.virtual("stockStatus").get(function () {
-  if (this.stock === 0) return "out-of-stock";
-  if (this.stock < 10) return "low-stock";
-  return "in-stock";
-});
-
-VariantSchema.virtual("formattedPrice").get(function () {
-  return `${this.price.toLocaleString()}₫`;
-});
-
-// Pre-save hook
-VariantSchema.pre("save", function (next) {
-  if (!this.sku) {
-    this.sku = `VAR-${this.product.toString().slice(-6)}-${this.color
-      .slice(0, 3)
-      .toUpperCase()}-${this.size.toUpperCase()}`;
-  }
-  next();
-});
-
-// Static methods
 VariantSchema.statics.findByProduct = function (productId) {
   return this.find({ product: productId, isActive: true });
 };
@@ -107,30 +77,15 @@ VariantSchema.statics.findInStock = function () {
 };
 
 VariantSchema.statics.findBySku = function (sku) {
-  return this.findOne({ sku, isActive: true });
+  return this.findOne({ sku: sku.toUpperCase(), isActive: true });
 };
 
 VariantSchema.statics.findLowStock = function (threshold = 10) {
-  return this.find({
-    stock: { $gt: 0, $lte: threshold },
-    isActive: true,
-  });
+  return this.find({ stock: { $lte: threshold, $gt: 0 }, isActive: true });
 };
 
-// Instance methods
-VariantSchema.methods.softDelete = function () {
-  this.isActive = false;
-  return this.save();
-};
-
-VariantSchema.methods.restore = function () {
-  this.isActive = true;
-  return this.save();
-};
-
-VariantSchema.methods.updateStock = function (quantity) {
-  this.stock += quantity;
-  if (this.stock < 0) this.stock = 0;
+VariantSchema.methods.updateStock = async function (quantity) {
+  this.stock = Math.max(this.stock + quantity, 0);
   return this.save();
 };
 

@@ -1,6 +1,5 @@
 import Product from "../models/product.model.js";
 import Variant from "../models/variant.model.js";
-
 import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
 import fs from "fs";
@@ -137,24 +136,27 @@ class ProductService {
     return this.getProductById(product._id);
   }
 
-  // Create product với xử lý ảnh thông minh
-  async createProduct(data, files = []) {
-    let uploadedImages = [];
+  async createProduct(data) {
     try {
-      if (files && files.length > 0) {
-        uploadedImages = await this.uploadImages(files, "products");
-      }
-
-      const productData = this.prepareProductData(data, uploadedImages);
+      const productData = this.prepareProductData(data);
       const product = await Product.create(productData);
+      const variants = Product.generateVariants(product);
+      console.log("generated", variants);
+      if (variants.length > 0) {
+        try {
+          await Variant.insertMany(variants, { ordered: false });
+        } catch (err) {
+          if (err.code !== 11000)
+            console.error("Error inserting generated variants:", err);
+          throw err;
+        }
+
+        await product.updateCachedPrice();
+      }
 
       console.log("Product created successfully:", product._id);
       return product;
     } catch (error) {
-      // Cleanup uploaded images on error
-      if (uploadedImages.length > 0) {
-        await this.cleanupImages(uploadedImages);
-      }
       throw error;
     }
   }
@@ -239,6 +241,23 @@ class ProductService {
         await updatedProduct.updateCachedPrice();
       }
 
+      // Optionally generate variants during update
+      if (data.generateVariants === "true" || data.generateVariants === true) {
+        const variants = Product.generateVariants(updatedProduct);
+        if (variants.length > 0) {
+          try {
+            await Variant.insertMany(variants, { ordered: false });
+          } catch (err) {
+            if (err.code !== 11000)
+              console.error(
+                "Error inserting generated variants on update:",
+                err
+              );
+          }
+          await updatedProduct.updateCachedPrice();
+        }
+      }
+
       return updatedProduct;
     } catch (error) {
       if (newImages.length > 0) {
@@ -248,21 +267,53 @@ class ProductService {
     }
   }
 
-  // Delete product (soft delete)
+  // Delete product (hard delete) and cleanup images + related variants
   async deleteProduct(id) {
     const product = await Product.findById(id);
     if (!product) {
       throw new ApiError(404, "Product not found");
     }
 
-    // Soft delete product và variants
-    product.isActive = false;
-    await product.save();
+    // Collect product images
+    const productImages = [product.image]
+      .concat(Array.isArray(product.image) ? product.image : [])
+      .filter(Boolean);
 
-    // Also soft delete all variants
-    await Variant.updateMany({ product: id }, { isActive: false });
+    // Find all variants for this product and collect their images
+    const variants = await Variant.find({ product: id });
+    const variantImages = variants
+      .flatMap((v) => (Array.isArray(v.images) ? v.images : []))
+      .filter(Boolean);
 
-    return product;
+    // Merge and dedupe
+    const allImages = Array.from(new Set([...productImages, ...variantImages]));
+
+    // Attempt to cleanup images from Cloudinary. Log but don't fail the whole operation if cleanup fails.
+    try {
+      if (allImages.length > 0) {
+        await this.cleanupImages(allImages);
+      }
+    } catch (err) {
+      console.error("Failed to cleanup images for deleted product:", err);
+    }
+
+    // Delete variant documents
+    try {
+      await Variant.deleteMany({ product: id });
+    } catch (err) {
+      console.error("Failed to delete variants for product", id, err);
+      // Continue - we'll still attempt to delete the product document
+    }
+
+    // Delete product document
+    try {
+      await Product.findByIdAndDelete(id);
+    } catch (err) {
+      console.error("Failed to delete product document", id, err);
+      throw err;
+    }
+
+    return { message: "Product and related variants deleted" };
   }
 
   async addProductImages(productId, files = []) {
@@ -424,7 +475,7 @@ class ProductService {
     return product;
   }
 
-  prepareProductData(data, newImages = [], existingProduct = null) {
+  prepareProductData(data) {
     const productData = {
       name: data.name?.trim(),
       shortDescription: data.shortDescription?.trim(),
@@ -433,34 +484,12 @@ class ProductService {
       category: data.category,
       isActive: data.isActive,
       tags: data.tags || [],
+      image: data.image,
+      attributes: data.attributes,
       isFeatured: data.isFeatured == "true",
     };
 
-    if (newImages.length > 0) {
-      productData.image = newImages[0];
-      if (newImages.length > 1) productData.images = newImages.slice(1);
-    } else if (existingProduct) {
-      // Giữ nguyên ảnh cũ khi update
-      productData.image = existingProduct.image || "";
-    } else {
-      // Tạo mới không có ảnh
-      productData.image = "";
-    }
-
-    this.validateProductData(productData);
-
     return productData;
-  }
-
-  validateProductData(data) {
-    if (!data.name) throw new Error("Product name is required");
-    if (!data.shortDescription)
-      throw new Error("Short description is required");
-    if (!data.longDescription) throw new Error("Long description is required");
-    if (!data.brand) throw new Error("Brand is required");
-    if (!data.category) {
-      throw new Error("At least one category is required");
-    }
   }
 
   async cleanupImages(imageUrls) {

@@ -41,10 +41,10 @@ export default function ProductDetailPage() {
               <p className="mb-2 text-sm">{product.longDescription}</p>
               <div className="flex gap-3 text-sm text-gray-700">
                 <div className="font-bold">
-                  Thương hiệu: {product.brand?.name || product.brand}
+                  Thương hiệu: {product.brand?.name || "Chưa có thương hiệu"}
                 </div>
                 <div className="font-bold">
-                  Danh mục:{product.category.name}
+                  Danh mục:{product.category?.name || "Chưa có danh mục"}
                 </div>
               </div>
               <div className="mt-2 text-sm text-gray-600">

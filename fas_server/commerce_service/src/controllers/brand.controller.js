@@ -5,21 +5,13 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/apiResponse.js";
 
 const brandController = {
-  // Tạo mới brand
   createBrand: async (req, res, next) => {
     try {
-      // Lấy file đã upload (nếu có)
-      const file = req.file;
-
-      // Tạo brand thông qua service
-      const brand = await brandService.createBrand(req.body, file);
-
+      const brand = await brandService.createBrand(req.body);
       return res.json(
         new ApiResponse({ data: brand, message: "Brand created" })
       );
-      // return "ok";
     } catch (err) {
-      // throw err;
       next(err);
     }
   },

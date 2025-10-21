@@ -12,7 +12,6 @@ const router = express.Router();
 // Product creation với ảnh
 router.post(
   "/",
-  upload.array("images", 1),
   validate(productCreateSchema),
   productController.createProduct
 );

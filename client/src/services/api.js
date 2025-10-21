@@ -5,7 +5,6 @@ const baseURL = import.meta.env.VITE_BACKEND_URL;
 
 const api = axios.create({
   baseURL,
-  headers: { "Content-Type": "application/json" },
   withCredentials: false,
 });
 
@@ -27,11 +26,18 @@ api.interceptors.request.use(
       const state = useAuth.getState?.();
       const accessToken = state?.accessToken;
 
+      //  Nếu có token thì gắn vào header
       if (accessToken) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${accessToken}`;
       }
+
+      if (!(config.data instanceof FormData)) {
+        config.headers["Content-Type"] =
+          config.headers["Content-Type"] || "application/json";
+      }
     } catch (err) {}
+
     return config;
   },
   (error) => Promise.reject(error)
@@ -84,12 +90,11 @@ api.interceptors.response.use(
             });
 
             console.log("result:", resp.data);
-            const data = resp.data;
-            const newAccess = data.accessToken;
-            const newRefresh = data.refreshToken;
 
-            // Cập nhật store
-            login?.({
+            const newAccess = resp.data.data.accessToken;
+            const newRefresh = resp.data.data.refreshToken;
+
+            login({
               accessToken: newAccess,
               refreshToken: newRefresh,
               user,

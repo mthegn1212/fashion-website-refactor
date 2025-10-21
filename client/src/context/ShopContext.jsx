@@ -146,19 +146,12 @@ const ShopContextProvider = (props) => {
 
   const getProductsData = async () => {
     try {
-      const res = await axios.get(backendUrl + "/api/product/lists");
-      if (res.data.success) {
-        setProducts(res.data.products);
-        // console.log(res.data.products);
-      } else {
-        showError(res.data.message);
-      }
     } catch (error) {
       console.log(error);
     }
   };
   useEffect(() => {
-    getProductsData();
+    // getProductsData();
   }, []);
 
   useEffect(() => {

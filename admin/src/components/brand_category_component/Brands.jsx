@@ -90,7 +90,7 @@ const Brands = () => {
             <div className="h-20 overflow-clip  flex items-center justify-center bg-gray-50">
               {b.image ? (
                 <img
-                  src={b.image.url}
+                  src={b.image}
                   alt={b.name}
                   className="w-full object-contain"
                 />
@@ -124,7 +124,7 @@ const Brands = () => {
                     <FiEdit2 size={16} />
                   </button>
                   <button
-                    onClick={() => mutate(b._id)}
+                    // onClick={() => mutate(b._id)}
                     className="text-gray-600 hover:text-red-500"
                     title="Xóa"
                   >

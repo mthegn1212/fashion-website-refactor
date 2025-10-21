@@ -5,8 +5,6 @@ import { ShopContext } from "../context/ShopContext";
 import api from "./api";
 import { useAuth } from "@/store/authStore";
 export const brandsService = () => {
-  const { backendUrl } = useContext(ShopContext);
-  const { accessToken } = useAuth();
   const resource = "/api/brands";
   const getAllBrands = async () => {
     try {

@@ -1,11 +1,6 @@
 import express from "express";
 import variantController from "../controllers/variant.controller.js";
-import {
-  variantCreateSchema,
-  variantUpdateSchema,
-  stockUpdateSchema,
-  bulkStockUpdateSchema,
-} from "../schemas/variant.schema.js";
+import { variantCreateSchema } from "../schemas/variant.schema.js";
 import validate from "../middlewares/validate.middleware.js";
 import { upload } from "../middlewares/upload.middleware.js";
 
@@ -24,26 +19,15 @@ router.get("/", variantController.getVariants);
 router.get("/product/:id", variantController.getVariantsByProduct);
 router.get("/low-stock", variantController.getLowStockVariants);
 
-// Stock management
-router.patch(
-  "/:id/stock",
-  validate(stockUpdateSchema),
-  variantController.updateStock
-);
-router.patch(
-  "/bulk/stock",
-  validate(bulkStockUpdateSchema),
-  variantController.bulkUpdateStocks
-);
-
 // Get single variant
 router.get("/:id", variantController.getVariantById);
 
 // Update variant
+
 router.put(
   "/:id",
   upload.array("images", 1),
-  validate(variantUpdateSchema),
+  // validate(variantUpdateSchema),
   variantController.updateVariant
 );
 

@@ -109,7 +109,7 @@ const Categories = () => {
                     <FiEdit2 size={16} />
                   </button>
                   <button
-                    onClick={() => handleDelete(cat._id)}
+                    // onClick={() => handleDelete(cat._id)}
                     className="text-red-600 hover:text-red-500 hover:scale-115"
                     title="Xóa"
                   >

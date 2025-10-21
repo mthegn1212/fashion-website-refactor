@@ -39,9 +39,20 @@ const ProductSchema = new mongoose.Schema(
         ref: "Tag",
       },
     ],
+
     image: {
       type: String,
       default: "",
+    },
+
+    attributes: {
+      type: [
+        {
+          name: { type: String, required: true, trim: true },
+          values: { type: [String], default: [] },
+        },
+      ],
+      default: [],
     },
     slug: {
       type: String,
@@ -84,26 +95,10 @@ ProductSchema.index({
   longDescription: "text",
 });
 
-// Virtuals
-ProductSchema.virtual("displayName").get(function () {
-  return this.name;
-});
-
 ProductSchema.virtual("variants", {
   ref: "Variant",
   localField: "_id",
   foreignField: "product",
-});
-
-ProductSchema.virtual("reviews", {
-  ref: "Review",
-  localField: "_id",
-  foreignField: "product",
-});
-
-// Virtual cho ảnh (đồng bộ với field image)
-ProductSchema.virtual("allImages").get(function () {
-  return this.image ? [this.image] : [];
 });
 
 // Virtual hiển thị giá
@@ -125,6 +120,7 @@ ProductSchema.pre("save", function (next) {
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "");
   }
+
   next();
 });
 
@@ -189,24 +185,59 @@ ProductSchema.methods.updateCachedPrice = async function () {
   return this.save();
 };
 
-ProductSchema.methods.softDelete = function () {
-  this.isActive = false;
-  return this.save();
-};
+ProductSchema.statics.generateVariants = function (product) {
+  // Đảm bảo attributes là mảng
+  const attributes = Array.isArray(product.attributes)
+    ? product.attributes
+    : [];
+  if (attributes.length === 0) {
+    console.log("⚠️ No attributes found, skip variant generation");
+    return [];
+  }
+  // Lấy tất cả giá trị của từng thuộc tính
+  const valuesArrays = attributes.map((attr) =>
+    Array.isArray(attr.values) ? attr.values.filter(Boolean) : []
+  );
 
-ProductSchema.methods.restore = function () {
-  this.isActive = true;
-  return this.save();
-};
+  // Nếu có attribute nào không có value → không thể tạo variant
+  if (valuesArrays.some((arr) => arr.length === 0)) {
+    console.log("⚠️ Some attributes have no values → skip generation");
+    return [];
+  }
 
-ProductSchema.methods.feature = function () {
-  this.isFeatured = true;
-  return this.save();
-};
+  // ✅ Hàm tạo tích Descartes (Cartesian product)
+  const cartesian = (arrays) =>
+    arrays.reduce(
+      (acc, curr) => acc.flatMap((a) => curr.map((c) => [...a, c])),
+      [[]]
+    );
 
-ProductSchema.methods.unfeature = function () {
-  this.isFeatured = false;
-  return this.save();
+  const combinations = cartesian(valuesArrays);
+
+  // ✅ Tạo danh sách variants
+  const variants = combinations.map((values) => {
+    const attrs = values.map((v, i) => ({
+      name: attributes[i].name,
+      value: v,
+    }));
+
+    const attributesKey = attrs.map((a) => `${a.name}:${a.value}`).join("|");
+    const skuCode = `${product.slug}-${attrs
+      .map((a) => a.value)
+      .join("-")}`.toUpperCase();
+
+    return {
+      product: product._id,
+      sku: skuCode,
+      attributes: attrs,
+      attributesKey,
+      price: 0,
+      stock: 0,
+      image: product.image,
+    };
+  });
+
+  return variants;
 };
 
 const Product = mongoose.model("Product", ProductSchema);

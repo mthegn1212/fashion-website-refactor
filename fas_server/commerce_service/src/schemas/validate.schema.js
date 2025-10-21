@@ -1,16 +1,22 @@
 import Joi from "joi";
 
-// Product Schema
-export const productSchema = Joi.object({
-  name: Joi.string().required(),
-  description: Joi.string().allow(""),
-  price: Joi.number().positive().required(),
-  brand: Joi.string().hex().length(24).required(), // ObjectId
-  categories: Joi.array().items(Joi.string().hex().length(24)),
-  tags: Joi.array().items(Joi.string().hex().length(24)),
-  inStock: Joi.number().min(0),
-  status: Joi.string().valid("active", "inactive").default("active"),
-}).min(1);
+export const variantCreateSchema = Joi.object({
+  product: objectId.required(), // SPU ID
+  sku: Joi.string().trim().min(1).max(100).required(),
+  attributes: Joi.array()
+    .items(
+      Joi.object({
+        name: Joi.string().trim().required(),
+        value: Joi.string().trim().required(),
+      })
+    )
+    .min(1)
+    .required(),
+  price: Joi.number().min(0).required(),
+  cost: Joi.number().min(0).default(0),
+  stock: Joi.number().integer().min(0).default(0),
+  images: Joi.array().items(Joi.string().uri()).default([]),
+});
 
 // Review Schema
 export const reviewSchema = Joi.object({

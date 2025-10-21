@@ -4,34 +4,13 @@ import cloudinary from "../config/cloudinary.js";
 import fs from "fs";
 
 const brandService = {
-  createBrand: async (data, file = null) => {
+  createBrand: async (data) => {
     try {
-      let imageData = null;
-
-      if (file) {
-        // Upload lên Cloudinary
-        const result = await cloudinary.uploader.upload(file.path, {
-          folder: "brands",
-          transformation: [
-            { width: 400, height: 400, crop: "limit" },
-            { quality: "auto" },
-          ],
-        });
-
-        imageData = {
-          url: result.secure_url,
-          public_id: result.public_id,
-        };
-
-        // Xóa file tạm
-        fs.unlinkSync(file.path);
-      }
-
       // Tạo brand data
       const brandData = {
         name: data.name,
         description: data.description || "",
-        image: imageData,
+        image: data.image,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

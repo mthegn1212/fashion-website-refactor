@@ -1,25 +1,62 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { brandsService } from "../../services/brandsService";
+import { uploadService } from "../../services/uploadService";
 import Spinner from "../common/Spinner";
 import LogoUpload from "./LogoUpload";
+import { useMutation } from "@tanstack/react-query";
 
 const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logo, setLogo] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+
   const { createBrand, updateBrand } = brandsService();
+  const { uploadImages } = uploadService();
 
   useEffect(() => {
     if (brand) {
       setName(brand.name);
       setDescription(brand.description);
-      setLogo(brand?.image?.url || null);
+      setLogo(brand.image);
     }
   }, [brand]);
 
+  const uploadMutate = useMutation({
+    mutationFn: uploadImages,
+  });
+
+  const addBrandMutate = useMutation({
+    mutationFn: createBrand,
+    onSuccess: (res) => {
+      toast.success("Brand added!");
+      setShowModal(false);
+      refetch();
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Có lỗi xảy ra!");
+    },
+  });
+
   const handleAddBrand = async () => {
+    checkData;
+    const formData = new FormData();
+
+    if (logo instanceof File) {
+      formData.append("images", logo);
+    }
+
+    // 1. Upload hình ảnh trước
+    const imageUrls = await uploadMutate.mutateAsync(formData);
+
+    addBrandMutate.mutate({
+      name: name,
+      image: imageUrls[0],
+      description: description,
+    });
+  };
+
+  const checkData = () => {
     if (name.trim() === "") {
       toast.error("Tên thương hiệu không được để trống!");
       return;
@@ -30,49 +67,16 @@ const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
     }
     if (logo == null) {
       toast.error("Hãy chọn một hình ảnh!");
-      return;
-    }
-
-    // Create FormData to handle file upload
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("description", description);
-    // Only append image if user selected a new File. If `logo` is a URL string
-    // (existing image), don't append it — backend should keep current image.
-    if (logo instanceof File) {
-      formData.append("image", logo);
-    }
-    setIsLoading(true);
-    const res = await createBrand(formData);
-    setIsLoading(false);
-    if (res && res.success) {
-      toast.success("Brand added!");
-      refetch();
-      setShowModal(false);
-    } else {
-      toast.error(res?.message || "Có lỗi xảy ra!");
       return;
     }
   };
 
   const handleEditBrand = async () => {
-    if (name.trim() === "") {
-      toast.error("Tên thương hiệu không được để trống!");
-      return;
-    }
-    if (description.trim() === "") {
-      toast.error("Hãy mô tả một chút về thương hiệu này!");
-      return;
-    }
-    if (logo == null) {
-      toast.error("Hãy chọn một hình ảnh!");
-      return;
-    }
+    checkData;
 
     // Create FormData to handle file upload
     const formData = new FormData();
-    formData.append("name", name);
-    formData.append("description", description);
+
     if (logo instanceof File) {
       formData.append("image", logo);
     }
@@ -94,9 +98,9 @@ const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-30 bg-black/50 flex items-center justify-center p-4">
       <div className="bg-white p-6 rounded-xl w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-        {isLoading && (
+        {(addBrandMutate.isPending || uploadImages.isPending) && (
           <div className="absolute inset-0 bg-white/80 flex items-center justify-center rounded-xl">
             <Spinner />
           </div>
@@ -147,7 +151,7 @@ const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
             type="button"
             onClick={() => setShowModal(false)}
             className="px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-            disabled={isLoading}
+            disabled={addBrandMutate.isPending}
           >
             Hủy
           </button>
@@ -157,7 +161,7 @@ const BrandModal = ({ setShowModal, editing, brand, refetch }) => {
             disabled={!description.trim() || !logo || !name.trim()}
             className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
-            {isLoading && (
+            {addBrandMutate.isPending && (
               <svg
                 className="w-4 h-4 animate-spin"
                 fill="none"

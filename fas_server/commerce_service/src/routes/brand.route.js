@@ -7,12 +7,7 @@ import { brandCreate, brandUpdate } from "../schemas/brand.schema.js";
 const router = express.Router();
 
 // Tạo brand mới
-router.post(
-  "/",
-  upload.single("image"),
-  validate(brandCreate),
-  brandController.createBrand
-);
+router.post("/", validate(brandCreate), brandController.createBrand);
 
 // Lấy danh sách brands
 router.get("/", brandController.getBrands);

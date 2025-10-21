@@ -24,32 +24,105 @@ class VariantService {
         uploadedImages = await this.uploadImages(files, "variants");
       }
 
-      // Prepare sizes: allow array or comma-separated string
-      let sizes = [];
-      if (Array.isArray(data.size)) {
-        sizes = data.size.map((s) => String(s).trim()).filter(Boolean);
-      } else if (typeof data.size === "string") {
-        // Accept comma separated values like "M, L, XL" or single "M"
-        sizes = data.size
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
+      // Determine variants to create based on provided attributes or legacy size/color fields
+      // 1) If data.attributes provided (array or JSON), treat as single variant or array of variants
+      // 2) Else if data.size or data.color provided, build combinations
+
+      const variantsToCreate = [];
+
+      // Helper to parse attributes field
+      const parseAttributesField = (attrField) => {
+        if (!attrField) return null;
+        if (Array.isArray(attrField)) return attrField;
+        if (typeof attrField === "string") {
+          try {
+            return JSON.parse(attrField);
+          } catch (e) {
+            return null;
+          }
+        }
+        return null;
+      };
+
+      const providedAttributes = parseAttributesField(data.attributes);
+      if (providedAttributes) {
+        // Could be either a single attributes array (for one variant) or an array of attribute-arrays for multiple variants
+        // Normalize: if first element has name/value -> single variant
+        if (
+          providedAttributes.length > 0 &&
+          providedAttributes[0] &&
+          providedAttributes[0].name !== undefined &&
+          providedAttributes[0].value !== undefined
+        ) {
+          variantsToCreate.push({ attributes: providedAttributes });
+        } else {
+          // array of variants
+          for (const pa of providedAttributes) {
+            if (Array.isArray(pa)) variantsToCreate.push({ attributes: pa });
+          }
+        }
+      } else {
+        // legacy: support size and color fields
+        const sizes = Array.isArray(data.size)
+          ? data.size.map((s) => String(s).trim()).filter(Boolean)
+          : typeof data.size === "string"
+          ? data.size
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
+        const colors = Array.isArray(data.color)
+          ? data.color.map((c) => String(c).trim()).filter(Boolean)
+          : typeof data.color === "string"
+          ? data.color
+              .split(",")
+              .map((c) => c.trim())
+              .filter(Boolean)
+          : [];
+
+        if (sizes.length === 0 && colors.length === 0) {
+          throw new ApiError(
+            400,
+            "attributes or size/color is required to create variant(s)"
+          );
+        }
+
+        // Build cartesian combinations of sizes x colors (if both present) or single-dimension
+        const cartesian = (arr) =>
+          arr.reduce((a, b) =>
+            a.flatMap((d) => b.map((e) => [...(Array.isArray(d) ? d : [d]), e]))
+          );
+
+        const lists = [];
+        if (sizes.length > 0)
+          lists.push(sizes.map((s) => ({ name: "Size", value: s })));
+        if (colors.length > 0)
+          lists.push(colors.map((c) => ({ name: "Color", value: c })));
+
+        const combos = lists.length === 0 ? [] : cartesian(lists);
+        for (const combo of combos) {
+          variantsToCreate.push({ attributes: combo });
+        }
       }
 
-      if (sizes.length === 0) {
-        throw new ApiError(400, "Size is required");
-      }
-
-      // For multiple sizes, create a variant per size
       const created = [];
-      for (const size of sizes) {
-        const singleData = { ...data, size };
+      for (const v of variantsToCreate) {
+        const variantPayload = { ...data, attributes: v.attributes };
         const variantData = await this.prepareVariantData(
-          singleData,
+          variantPayload,
           uploadedImages
         );
 
-        // Check for duplicate for this size
+        // Compute canonical attributesKey for duplicate check
+        variantData.attributesKey = (variantData.attributes || [])
+          .map(
+            (a) =>
+              `${String(a.name).trim().toLowerCase()}:${String(a.value)
+                .trim()
+                .toLowerCase()}`
+          )
+          .join("|");
+
         await this.checkDuplicateVariant(variantData);
 
         const variant = await Variant.create(variantData);
@@ -226,7 +299,6 @@ class VariantService {
     if (product) {
       await product.updateCachedPrice();
     }
-
     return { message: "Variant deleted successfully" };
   }
 
@@ -327,12 +399,10 @@ class VariantService {
   async prepareVariantData(data, newImages, existingVariant = null) {
     const variantData = {
       product: data.product,
-      size: data.size?.trim().toUpperCase(),
-      color: data.color?.trim(),
-      type: data.type?.trim(),
-      price: parseFloat(data.price),
-      cost: parseFloat(data.cost),
-      stock: parseInt(data.stock) || 0,
+      attributes: Array.isArray(data.attributes) ? data.attributes : [],
+      price: data.price !== undefined ? parseFloat(data.price) : undefined,
+      cost: data.cost !== undefined ? parseFloat(data.cost) : undefined,
+      stock: data.stock !== undefined ? parseInt(data.stock) || 0 : 0,
       sku: data.sku?.trim().toUpperCase(),
     };
 
@@ -351,50 +421,53 @@ class VariantService {
 
   validateVariantData(data) {
     if (!data.product) throw new Error("Product reference is required");
-    if (!data.size) throw new Error("Size is required");
-    if (!data.color) throw new Error("Color is required");
-    if (!data.price || data.price < 0)
+    if (!Array.isArray(data.attributes) || data.attributes.length === 0)
+      throw new Error("Attributes array is required for variant");
+    if (
+      data.price === undefined ||
+      data.price === null ||
+      isNaN(data.price) ||
+      data.price < 0
+    )
       throw new Error("Valid price is required");
     if (data.stock < 0) throw new Error("Stock cannot be negative");
   }
 
   async checkDuplicateVariant(variantData, excludeId = null) {
+    // Use attributesKey uniqueness first
     const query = {
       product: variantData.product,
-      size: variantData.size,
-      color: { $regex: new RegExp(`^${variantData.color}$`, "i") },
-      $or: [
-        { type: variantData.type || { $exists: false } },
-        { type: variantData.type },
-      ],
     };
+    const key =
+      variantData.attributesKey ||
+      (variantData.attributes || [])
+        .map(
+          (a) =>
+            `${String(a.name).trim().toLowerCase()}:${String(a.value)
+              .trim()
+              .toLowerCase()}`
+        )
+        .join("|");
 
-    if (excludeId) {
-      query._id = { $ne: excludeId };
-    }
+    if (key) query.attributesKey = key;
+
+    if (excludeId) query._id = { $ne: excludeId };
 
     const existingVariant = await Variant.findOne(query);
     if (existingVariant) {
       throw new Error(
-        `Variant with size ${variantData.size}, color ${
-          variantData.color
-        } and type ${
-          variantData.type || "standard"
-        } already exists for this product`
+        "Variant with the same attribute combination already exists for this product"
       );
     }
 
-    // Check SKU uniqueness
+    // Check SKU uniqueness if provided
     if (variantData.sku) {
       const skuQuery = {
         sku: { $regex: new RegExp(`^${variantData.sku}$`, "i") },
       };
       if (excludeId) skuQuery._id = { $ne: excludeId };
-
       const existingSku = await Variant.findOne(skuQuery);
-      if (existingSku) {
-        throw new Error("SKU already exists");
-      }
+      if (existingSku) throw new Error("SKU already exists");
     }
   }
 

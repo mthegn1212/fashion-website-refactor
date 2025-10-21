@@ -10,26 +10,25 @@ import authRoutes from "./routes/auth.route.js";
 import brandRoutes from "./routes/brand.route.js";
 import categoryRoutes from "./routes/category.route.js";
 import vatiantRoutes from "./routes/variant.route.js";
+import uploadRoutes from "./routes/upload.route.js";
 import morgan from "morgan";
 
 dotenv.config();
 const app = express();
 app.use(cors());
-// Only parse JSON for non-multipart requests. If a request is multipart/form-data
-// (file uploads), we must NOT consume the request stream here so the proxy can
-// forward the raw multipart body to downstream services.
-const jsonParser = bodyParser.json();
-app.use((req, res, next) => {
-  const ct = req.headers["content-type"] || "";
-  if (ct.startsWith("multipart/form-data")) {
-    // skip JSON parsing so multipart requests remain untouched
-    return next();
-  }
-  return jsonParser(req, res, next);
-});
+
+// const jsonParser = bodyParser.json();
+// app.use((req, res, next) => {
+//   const ct = req.headers["content-type"] || "";
+//   if (ct.startsWith("multipart/form-data")) {
+//     return next();
+//   }
+//   return jsonParser(req, res, next);
+// });
 
 app.use(morgan("dev"));
 
+app.use("/api/uploads", uploadRoutes);
 // Gateway routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

@@ -1,28 +1,23 @@
-import { useContext } from "react";
-import axios from "axios";
 import { toast } from "react-toastify";
-import { ShopContext } from "../context/ShopContext";
+import api from "./api";
 export const categoriesService = () => {
-  const { setLoading, backendUrl } = useContext(ShopContext);
-
+  const resource = "/api/categories";
   const getAllCategories = async () => {
     try {
-      const res = await axios.get(backendUrl + "/api/categories");
+      const res = await api.get(resource);
       if (!res.data.success) {
         toast.error(res.data.message);
         return null;
       }
       return res.data.data;
     } catch (err) {
-      toast.error("Failed to fetch categories: " + (err.message || ""));
-      console.error(err);
-      return null;
+      throw err;
     }
   };
 
   const createCategory = async (data) => {
     try {
-      const res = await axios.post(backendUrl + "/api/categories", data);
+      const res = await api.post(resource, data);
       return res.data;
     } catch (err) {
       toast.error("Failed to create category: " + (err.message || ""));
@@ -32,7 +27,7 @@ export const categoriesService = () => {
 
   const updateCategory = async (id, data) => {
     try {
-      const res = await axios.put(backendUrl + `/api/categories/${id}`, data);
+      const res = await api.put(resource + `/${id}`, data);
       return res.data;
     } catch (err) {
       toast.error("Failed to update category: " + (err.message || ""));
@@ -42,11 +37,12 @@ export const categoriesService = () => {
 
   const deleteCategory = async (id) => {
     try {
-      const res = await axios.delete(backendUrl + `/api/categories/${id}`);
+      const res = await api.delete(resource + `/${id}`);
       return res.data;
     } catch (err) {
       toast.error("Failed to delete category: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 

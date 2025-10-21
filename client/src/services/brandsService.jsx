@@ -2,15 +2,15 @@ import { useContext } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
+import api from "./api";
+import { useAuth } from "@/store/authStore";
 export const brandsService = () => {
-  const { backendUrl } = useContext(ShopContext);
-
+  const resource = "/api/brands";
   const getAllBrands = async () => {
     try {
-      const res = await axios.get(backendUrl + "/api/brands");
+      const res = await api.get(resource);
       return res.data.data;
     } catch (err) {
-      // toast.error("Failed to fetch categories: " + (err.message || ""));
       console.error(err);
       return null;
     }
@@ -18,7 +18,7 @@ export const brandsService = () => {
 
   const createBrand = async (data) => {
     try {
-      const res = await axios.post(backendUrl + "/api/brands", data);
+      const res = await api.post(resource, data);
 
       if (!res.data.success) {
         toast.error(res.data.message);
@@ -33,7 +33,7 @@ export const brandsService = () => {
 
   const updateBrand = async (_id, data) => {
     try {
-      const res = await axios.put(backendUrl + `/api/brands/${_id}`, data);
+      const res = await api.put(resource + `/${_id}`, data);
       return res.data;
     } catch (err) {
       toast.error("Failed to update category: " + (err.message || ""));
@@ -43,12 +43,11 @@ export const brandsService = () => {
 
   const deleteBrand = async (id) => {
     try {
-      const res = await axios.delete(`${backendUrl}/api/brands/${id}`);
+      const res = await api.delete(resource + `/${id}`);
       return res.data;
     } catch (err) {
       toast.error("Failed to delete brand: " + (err.message || ""));
-      console.error(err);
-      return null;
+      throw err;
     }
   };
 

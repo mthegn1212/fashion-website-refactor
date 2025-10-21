@@ -7,9 +7,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import { productService } from "@/services";
 import EditProductForm from "./EditProductForm";
-
+import { FaTrashAlt } from "react-icons/fa";
+import { toast } from "react-toastify";
 const ProductTable = ({ displayed }) => {
-  const { blockProduct } = productService();
+  const { deleteProduct } = productService();
   const [showConfrim, setShowConfirm] = useState(false);
   const [product_id, setProduct_id] = useState("");
   const queryClient = useQueryClient();
@@ -17,12 +18,13 @@ const ProductTable = ({ displayed }) => {
   const [editingProduct, setEditingProduct] = useState(null);
 
   const { mutate, isPending } = useMutation({
-    mutationFn: blockProduct,
+    mutationFn: deleteProduct,
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries("products");
       }
       setShowConfirm(false);
+      toast.success("Xóa thành công!");
     },
     onError: () => {
       toast.error("Xóa thất bại!");
@@ -31,17 +33,23 @@ const ProductTable = ({ displayed }) => {
 
   return (
     <div className="overflow-x-auto rounded-t-xl border border-gray-300 shadow-md bg-white">
-      {isPending && <Spinner />}
+      {isPending && (
+        <>
+          <div className=" absolute m-auto flex justify-center bg-black/20 afixed z-40 inset-0">
+            <Spinner />
+          </div>
+        </>
+      )}
       {/*  xác nhận block sản phảm */}
       {showConfrim && (
         <DeleteConfirmModal
-          title="Khóa sản phẩm"
-          message="Bạn có thực sự muốn khóa sản phẩm không bán nữa!"
+          title="Xóa sản phẩm"
+          message="Bạn có thực sự muốn khóa sản phẩm không!"
           onClose={() => {
             setShowConfirm(false);
             setProduct_id("");
           }}
-          onConfirm={() => mutate({ id: product_id, block: false })}
+          onConfirm={() => mutate({ id: product_id })}
         />
       )}
       {/* Show edit product */}
@@ -149,7 +157,7 @@ const ProductTable = ({ displayed }) => {
                   }}
                   className=" inline-flex items-center gap-1 bg-red-500 text-white mr-2 px-2 py-1 rounded-lg hover:bg-red-600 transition"
                 >
-                  <TbLockExclamation size={16} />
+                  <FaTrashAlt size={16} />
                 </button>
                 <button
                   onClick={() => {

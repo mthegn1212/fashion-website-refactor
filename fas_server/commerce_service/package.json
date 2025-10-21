@@ -8,6 +8,7 @@
   },
   "type": "module",
   "dependencies": {
+    "bullmq": "^5.61.0",
     "cloudinary": "^2.7.0",
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
@@ -16,6 +17,7 @@
     "express-validator": "^7.2.1",
     "fs": "^0.0.1-security",
     "http-errors": "~1.6.3",
+    "ioredis": "^5.8.1",
     "jade": "~1.11.0",
     "joi": "^18.0.1",
     "joy": "^0.1.1",

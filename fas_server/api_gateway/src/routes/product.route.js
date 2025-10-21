@@ -1,5 +1,5 @@
 import express from "express";
-import proxy from "express-http-proxy";
+
 import { checkAccessToken, checkRole } from "../middleware/auth.middleware.js";
 import createServiceProxy from "../lib/proxyFactory.js";
 
