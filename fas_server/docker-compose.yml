@@ -32,6 +32,23 @@ services:
       - /app/node_modules
     networks:
       - backend
+  
+  order_service:
+    build:
+      context: ./order_service
+      dockerfile: Dockerfile
+    container_name: fas_order_service
+    restart: always
+    env_file:
+      - ./order_service/.env
+    command: npm run dev
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./order_service/src:/app/src
+      - /app/node_modules
+    networks:
+      - backend
 
   api_gateway:
     build:

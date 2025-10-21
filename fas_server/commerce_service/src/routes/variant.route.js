@@ -19,6 +19,22 @@ router.get("/", variantController.getVariants);
 router.get("/product/:id", variantController.getVariantsByProduct);
 router.get("/low-stock", variantController.getLowStockVariants);
 
+<<<<<<< HEAD
+=======
+// Stock management
+router.patch(
+  "/:id/stock",
+  validate(stockUpdateSchema),
+  variantController.updateStock
+);
+
+router.patch(
+  "/bulk/stock",
+  validate(bulkStockUpdateSchema),
+  variantController.bulkUpdateStocks
+);
+
+>>>>>>> 62ec979ba22c8ca2695c8bfb6b88a6cc3384b772
 // Get single variant
 router.get("/:id", variantController.getVariantById);
 
