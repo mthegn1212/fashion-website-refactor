@@ -1,10 +1,11 @@
 import React from "react";
 import ReactPaginate from "react-paginate";
 
-const Paginate = ({ filtered, numberPage, setCurrentPage }) => {
+const Paginate = ({ data, numberPage, setCurrentPage }) => {
   const handlePageClick = (event) => setCurrentPage(event.selected);
 
-  const pageCount = Math.ceil(filtered.length / numberPage);
+  const pageCount = Math.ceil(data.length / numberPage);
+
   return (
     <>
       <div className="flex justify-center mt-5 cursor-pointer">

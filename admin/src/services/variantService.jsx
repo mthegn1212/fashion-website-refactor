@@ -15,9 +15,11 @@ export const variantsService = () => {
     }
   };
 
-  const getByProduct = async (productId) => {
+  const getByProduct = async (productId, { page = 1, limit = 30 } = {}) => {
     try {
-      const res = await api.get(`${resource}/product/${productId}`);
+      const res = await api.get(`${resource}/product/${productId}`, {
+        params: { page, limit },
+      });
       return res.data.data;
     } catch (err) {
       toast.error("Failed to fetch variants: " + (err.message || ""));

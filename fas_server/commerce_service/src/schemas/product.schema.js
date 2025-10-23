@@ -9,7 +9,7 @@ export const productCreateSchema = Joi.object({
   brand: objectId.required(),
   category: objectId.required(),
   // tags: Joi.array().items(objectId).default([]),
-  gender: Joi.string().trim().min(1),
+  gender: Joi.string().trim().min(1).required(),
   image: Joi.string().uri(),
   // Thuộc tính để sinh biến thể (SPU)
   attributes: Joi.array()
@@ -25,30 +25,27 @@ export const productCreateSchema = Joi.object({
     .default([]),
 
   isActive: Joi.boolean().default(true),
-  isFeatured: Joi.boolean().default(false),
+  isFeatured: Joi.boolean().default(true),
 });
 
 export const productUpdateSchema = Joi.object({
   name: Joi.string().trim().min(1).max(200),
   shortDescription: Joi.string().trim().min(1).max(500),
   longDescription: Joi.string().trim().min(1).max(5000),
-
+  gender: Joi.string().trim().min(1).required(),
   brand: objectId,
   category: objectId,
   tags: Joi.array().items(objectId),
-  gender: Joi.string().trim().min(1),
-  // Cho phép cập nhật hoặc thêm ảnh mới
   image: Joi.string().uri(),
-
-  attributes: Joi.array().items(
-    Joi.object({
-      name: Joi.string().trim().min(1).max(50).required(),
-      values: Joi.array()
-        .items(Joi.string().trim().min(1).max(50))
-        .min(1)
-        .required(),
-    })
-  ),
+  // attributes: Joi.array().items(
+  //   Joi.object({
+  //     name: Joi.string().trim().min(1).max(50).required(),
+  //     values: Joi.array()
+  //       .items(Joi.string().trim().min(1).max(50))
+  //       .min(1)
+  //       .required(),
+  //   })
+  // ),
 
   isActive: Joi.boolean(),
   isFeatured: Joi.boolean(),

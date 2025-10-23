@@ -3,8 +3,8 @@ import { MdNavigateNext } from "react-icons/md";
 import { GrPrevious } from "react-icons/gr";
 import ProductItem from "./ProductItem";
 
-const ProductSection = ({ products }) => {
-  const itemsPerPage = 8; // số sp mỗi trang
+const ProductSection = ({ products = [] }) => {
+  const itemsPerPage = 16; // số sp mỗi trang
   const [currentPage, setCurrentPage] = useState(1);
 
   // tính tổng số trang
@@ -27,13 +27,7 @@ const ProductSection = ({ products }) => {
       {/* Product list */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6">
         {currentProducts.map((product, index) => (
-          <ProductItem
-            key={product._id || index}
-            id={product._id}
-            image={product.image}
-            name={product.name}
-            price={product.price}
-          />
+          <ProductItem key={product._id || index} product={product} />
         ))}
       </div>
 

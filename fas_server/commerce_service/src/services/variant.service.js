@@ -3,12 +3,10 @@ import Product from "../models/product.model.js";
 import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
 import fs from "fs";
-
+import UploadService from "./upload.service.js";
 class VariantService {
   // Create variant với auto-update product cache
-  async createVariant(data, files = []) {
-    let uploadedImages = [];
-
+  async createVariant(data) {
     try {
       // Check if product exists and is active
       const product = await Product.findOne({
@@ -19,129 +17,14 @@ class VariantService {
         throw new ApiError(404, "Product not found or inactive");
       }
 
-      // Upload images
-      if (files && files.length > 0) {
-        uploadedImages = await this.uploadImages(files, "variants");
-      }
+      // await Product.findByIdAndUpdate(product._id, {}, { new: true });
+      // await Product.findById(product._id).then(
+      //   (p) => p && p.updateCachedPrice()
+      // );
 
-      // Determine variants to create based on provided attributes or legacy size/color fields
-      // 1) If data.attributes provided (array or JSON), treat as single variant or array of variants
-      // 2) Else if data.size or data.color provided, build combinations
-
-      const variantsToCreate = [];
-
-      // Helper to parse attributes field
-      const parseAttributesField = (attrField) => {
-        if (!attrField) return null;
-        if (Array.isArray(attrField)) return attrField;
-        if (typeof attrField === "string") {
-          try {
-            return JSON.parse(attrField);
-          } catch (e) {
-            return null;
-          }
-        }
-        return null;
-      };
-
-      const providedAttributes = parseAttributesField(data.attributes);
-      if (providedAttributes) {
-        // Could be either a single attributes array (for one variant) or an array of attribute-arrays for multiple variants
-        // Normalize: if first element has name/value -> single variant
-        if (
-          providedAttributes.length > 0 &&
-          providedAttributes[0] &&
-          providedAttributes[0].name !== undefined &&
-          providedAttributes[0].value !== undefined
-        ) {
-          variantsToCreate.push({ attributes: providedAttributes });
-        } else {
-          // array of variants
-          for (const pa of providedAttributes) {
-            if (Array.isArray(pa)) variantsToCreate.push({ attributes: pa });
-          }
-        }
-      } else {
-        // legacy: support size and color fields
-        const sizes = Array.isArray(data.size)
-          ? data.size.map((s) => String(s).trim()).filter(Boolean)
-          : typeof data.size === "string"
-          ? data.size
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : [];
-        const colors = Array.isArray(data.color)
-          ? data.color.map((c) => String(c).trim()).filter(Boolean)
-          : typeof data.color === "string"
-          ? data.color
-              .split(",")
-              .map((c) => c.trim())
-              .filter(Boolean)
-          : [];
-
-        if (sizes.length === 0 && colors.length === 0) {
-          throw new ApiError(
-            400,
-            "attributes or size/color is required to create variant(s)"
-          );
-        }
-
-        // Build cartesian combinations of sizes x colors (if both present) or single-dimension
-        const cartesian = (arr) =>
-          arr.reduce((a, b) =>
-            a.flatMap((d) => b.map((e) => [...(Array.isArray(d) ? d : [d]), e]))
-          );
-
-        const lists = [];
-        if (sizes.length > 0)
-          lists.push(sizes.map((s) => ({ name: "Size", value: s })));
-        if (colors.length > 0)
-          lists.push(colors.map((c) => ({ name: "Color", value: c })));
-
-        const combos = lists.length === 0 ? [] : cartesian(lists);
-        for (const combo of combos) {
-          variantsToCreate.push({ attributes: combo });
-        }
-      }
-
-      const created = [];
-      for (const v of variantsToCreate) {
-        const variantPayload = { ...data, attributes: v.attributes };
-        const variantData = await this.prepareVariantData(
-          variantPayload,
-          uploadedImages
-        );
-
-        // Compute canonical attributesKey for duplicate check
-        variantData.attributesKey = (variantData.attributes || [])
-          .map(
-            (a) =>
-              `${String(a.name).trim().toLowerCase()}:${String(a.value)
-                .trim()
-                .toLowerCase()}`
-          )
-          .join("|");
-
-        await this.checkDuplicateVariant(variantData);
-
-        const variant = await Variant.create(variantData);
-        created.push(variant);
-      }
-
-      // Update product's cached price once
-      await product.updateCachedPrice();
-
-      console.log(
-        "Variants created successfully:",
-        created.map((v) => v._id)
-      );
-      return created.length === 1 ? created[0] : created;
+      console.log("Variants created successfully:");
+      return "Chưa phát triển";
     } catch (error) {
-      // Cleanup on error
-      if (uploadedImages.length > 0) {
-        await this.cleanupImages(uploadedImages);
-      }
       throw error;
     }
   }
@@ -154,121 +37,87 @@ class VariantService {
       throw new ApiError(404, "Variant not found");
     }
 
-    return this.enhanceVariantData(variant);
+    return variant;
   }
 
   // Get variants với filter
   async getVariants(filter = {}, options = {}) {
-    const {
-      page = 1,
-      limit = 10,
-      sort = "-createdAt",
-      productId,
-      inStock,
-      lowStock,
-    } = options;
+    try {
+      const { page = 1, limit = 10, sort = "-createdAt", productId } = options;
 
-    // Build query
-    let query = { isActive: true };
+      // Xây query lọc
+      const query = { ...filter };
+      if (productId) query.product = productId;
 
-    if (productId) query.product = productId;
-    if (inStock === "true") query.stock = { $gt: 0 };
-    if (lowStock === "true") query.stock = { $gt: 0, $lte: 10 };
+      // Thực thi query với phân trang
+      const variants = await Variant.find(query)
+        // .populate("product")
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(parseInt(limit))
+        .lean();
 
-    // Execute query
-    const variants = await Variant.find(query)
-      .populate("product")
-      .sort(sort)
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit))
-      .lean();
-
-    // Enhance data
-    const enhancedVariants = variants.map((variant) =>
-      this.enhanceVariantData(variant)
-    );
-
-    // Total count
-    const total = await Variant.countDocuments(query);
-
-    return {
-      variants: enhancedVariants,
-      pagination: {
+      // Tổng số bản ghi
+      const total = await Variant.countDocuments(query);
+      // Trả về dữ liệu
+      return {
+        variants,
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        pages: Math.ceil(total / limit),
-      },
-    };
+      };
+    } catch (error) {
+      throw error;
+    }
   }
-
-  // Update variant (support keepImages + optional new images)
-  async updateVariant(id, data, files = []) {
+  // Update variant
+  async updateVariant(id, data) {
     const variant = await Variant.findById(id);
     if (!variant) {
       throw new ApiError(404, "Variant not found");
     }
-
-    let uploadedImages = [];
     try {
-      //  Upload ảnh mới (nếu có)
-      if (files && files.length > 0) {
-        uploadedImages = await this.uploadImages(files, "variants");
+      const product = await Product.findById(data.product);
+      if (!product) {
+        throw new ApiError(404, "Product not found");
       }
 
-      //  Xử lý keepImages gửi từ form
-      let keepImages = [];
+      variant.price = data.price;
+      variant.cost = data.cost;
+      variant.stock = data.stock;
+      variant.isActive = data.isActive;
 
-      // hỗ trợ cả name="keepImages" và "keepImages[]"
-      const keepField = data.keepImages || data["keepImages"];
-      if (keepField) {
-        if (Array.isArray(keepField)) {
-          keepImages = keepField;
-        } else if (typeof keepField === "string") {
-          keepImages = keepField
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        }
+      if (variant.image && variant.image !== data.image) {
+        const deleteImage = [variant.image];
+
+        // Xóa ảnh cũ song song (không chặn response)
+        (async () => {
+          try {
+            await UploadService.deleteImages(deleteImage);
+          } catch (bgErr) {
+            console.error(
+              "Background image deletion failed for product",
+              id,
+              bgErr
+            );
+          }
+        })();
       }
-
-      const finalImages = [...keepImages, ...uploadedImages];
-
-      //  Chuẩn bị data update (không upload ảnh ở đây)
-      const updateData = await this.prepareVariantData(data, [], variant);
-      updateData.images = finalImages;
-
-      //  Kiểm tra trùng lặp nếu cần
-      if (data.size || data.color || data.type) {
-        await this.checkDuplicateVariant(updateData, id);
-      }
+      variant.image = data.image;
 
       // Cập nhật variant
-      const updatedVariant = await Variant.findByIdAndUpdate(id, updateData, {
+      const updatedVariant = await Variant.findByIdAndUpdate(id, variant, {
         new: true,
         runValidators: true,
       });
 
-      //  Nếu có ảnh bị bỏ (ảnh cũ không còn nằm trong finalImages), xóa chúng
-      const removedImages = variant.images.filter(
-        (img) => !finalImages.includes(img)
-      );
-      if (removedImages.length > 0) {
-        await this.cleanupImages(removedImages);
+      // Cập nhật lại khoảng giá của product sau khi variant thay đổi
+      if (product) {
+        await product.updateCachedPrice();
       }
 
-      // // Cập nhật giá cached của product
-      // const product = await Product.findById(updatedVariant.product);
-      // if (product) {
-      //   await product.updateCachedPrice();
-      // }
-
-      return this.enhanceVariantData(updatedVariant);
+      return updatedVariant;
     } catch (error) {
-      // rollback: xóa ảnh mới upload nếu lỗi
-      if (uploadedImages.length > 0) {
-        await this.cleanupImages(uploadedImages);
-      }
       throw error;
     }
   }
@@ -279,50 +128,34 @@ class VariantService {
     if (!variant) {
       throw new ApiError(404, "Variant not found");
     }
-
     const productId = variant.product;
-
-    // Cleanup images from cloudinary
-    try {
-      if (Array.isArray(variant.images) && variant.images.length > 0) {
-        await this.cleanupImages(variant.images);
-      }
-    } catch (err) {
-      console.error("Error cleaning variant images before delete:", err);
+    const product = await Product.findById(productId);
+    if (variant.image != product.image) {
+      const allImages = [variant.image];
+      // Cleanup images from cloudinary
+      (async () => {
+        try {
+          if (allImages.length > 0) {
+            await UploadService.deleteImages(allImages);
+          }
+        } catch (bgErr) {
+          console.error(
+            "Background image deletion failed for product",
+            id,
+            bgErr
+          );
+        }
+      })();
     }
-
     // Xóa hoàn toàn variant khỏi database
     await Variant.findByIdAndDelete(id);
 
-    // Cập nhật giá cached của product
-    const product = await Product.findById(productId);
     if (product) {
       await product.updateCachedPrice();
     }
     return { message: "Variant deleted successfully" };
   }
 
-  // Delete variant (soft delete)
-  // async deleteVariant(id) {
-  //   const variant = await Variant.findById(id);
-  //   if (!variant) {
-  //     throw new ApiError(404, "Variant not found");
-  //   }
-
-  //   // Soft delete
-  //   variant.isActive = false;
-  //   await variant.save();
-
-  //   // Update product's cached price
-  //   const product = await Product.findById(variant.product);
-  //   if (product) {
-  //     await product.updateCachedPrice();
-  //   }
-
-  //   return variant;
-  // }
-
-  // Update stock
   async updateStock(id, quantity) {
     const variant = await Variant.findById(id);
     if (!variant) {
@@ -396,24 +229,30 @@ class VariantService {
     return uploadedImages;
   }
 
-  async prepareVariantData(data, newImages, existingVariant = null) {
+  async prepareVariantData(data, uploadedImages = [], existing = null) {
+    // Build normalized variant object
     const variantData = {
       product: data.product,
+      sku: data.sku || undefined,
       attributes: Array.isArray(data.attributes) ? data.attributes : [],
-      price: data.price !== undefined ? parseFloat(data.price) : undefined,
-      cost: data.cost !== undefined ? parseFloat(data.cost) : undefined,
-      stock: data.stock !== undefined ? parseInt(data.stock) || 0 : 0,
-      sku: data.sku?.trim().toUpperCase(),
+      price: data.price !== undefined ? Number(data.price) : 0,
+      cost: data.cost !== undefined ? Number(data.cost) : 0,
+      stock: data.stock !== undefined ? Number(data.stock) : 0,
+      image:
+        data.image ||
+        (Array.isArray(uploadedImages) && uploadedImages[0]) ||
+        (existing && existing.image) ||
+        "",
+      isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
     };
 
-    // Handle images
-    if (newImages.length > 0) {
-      variantData.images = newImages;
-    } else if (existingVariant && data.images) {
-      variantData.images = existingVariant.images;
-    }
+    // Ensure attributes are normalized: array of {name, value}
+    variantData.attributes = (variantData.attributes || []).map((a) => ({
+      name: String(a.name || "").trim(),
+      value: String(a.value || "").trim(),
+    }));
 
-    // Validation
+    // Validate
     this.validateVariantData(variantData);
 
     return variantData;
@@ -475,9 +314,6 @@ class VariantService {
     return {
       ...(variant.toObject ? variant.toObject() : variant),
       formattedPrice: variant.formattedPrice,
-      stockStatus: variant.stockStatus,
-      isInStock: variant.isInStock,
-      displayName: variant.displayName,
     };
   }
 

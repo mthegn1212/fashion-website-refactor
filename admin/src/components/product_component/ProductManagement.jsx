@@ -33,7 +33,7 @@ export default function ProductManagement({ data = [] }) {
 
       {/* Phân trang */}
       <Paginate
-        filtered={filtered}
+        data={filtered}
         numberPage={dataPerPage}
         setCurrentPage={setCurrentPage}
       />

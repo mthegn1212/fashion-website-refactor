@@ -20,6 +20,7 @@ const ProductCategory = ({ handleChange, form }) => {
     (typeof form?.category === "string" ? form.category : "");
   const selectedBrand =
     form?.brand?._id ?? (typeof form?.brand === "string" ? form.brand : "");
+
   return (
     <>
       <div className="flex flex-col ">
@@ -33,7 +34,7 @@ const ProductCategory = ({ handleChange, form }) => {
             <select
               name="gender"
               onChange={handleChange}
-              defaultValue={form.gender || ""}
+              value={form.gender || ""}
               className="border border-gray-300 rounded-md px-2 py-1 w-2/3 focus:outline-none focus:border-pink-500 transition-all duration-200"
               required
             >

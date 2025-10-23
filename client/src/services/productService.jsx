@@ -7,7 +7,12 @@ export const productService = () => {
 
   const getAllProducts = async () => {
     try {
-      const res = await api.get(resource);
+      const res = await api.get(resource, {
+        params: {
+          active: true,
+          category: "",
+        },
+      });
       return res.data.data;
     } catch (err) {
       toast.error("Failed to fetch products: " + (err.message || ""));
@@ -24,6 +29,24 @@ export const productService = () => {
       else throw new Error(res.data.message || "Failed to fetch product");
     } catch (err) {
       toast.error("Failed to fetch product: " + (err.message || ""));
+      console.error(err);
+      throw err;
+    }
+  };
+
+  const getProductByCategory = async (category) => {
+    try {
+      const res = await api.get(resource + "category/" + category);
+
+      if (res.data.success) return res.data.data;
+      else
+        throw new Error(
+          res.data.message || "Failed to fetch product by category"
+        );
+    } catch (err) {
+      toast.error(
+        "Failed to fetch product by category: " + (err.message || "")
+      );
       console.error(err);
       throw err;
     }
@@ -103,5 +126,6 @@ export const productService = () => {
     updateProduct,
     deleteProduct,
     blockProduct,
+    getProductByCategory,
   };
 };

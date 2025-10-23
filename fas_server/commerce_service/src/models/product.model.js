@@ -32,6 +32,11 @@ const ProductSchema = new mongoose.Schema(
       ref: "Category",
       required: [true, "At least one category is required"],
     },
+    gender: {
+      type: String,
+      required: [true, "Gender is required"],
+      trim: true,
+    },
 
     tags: [
       {
@@ -186,58 +191,62 @@ ProductSchema.methods.updateCachedPrice = async function () {
 };
 
 ProductSchema.statics.generateVariants = function (product) {
-  // Đảm bảo attributes là mảng
-  const attributes = Array.isArray(product.attributes)
-    ? product.attributes
-    : [];
-  if (attributes.length === 0) {
-    console.log("⚠️ No attributes found, skip variant generation");
-    return [];
-  }
-  // Lấy tất cả giá trị của từng thuộc tính
-  const valuesArrays = attributes.map((attr) =>
-    Array.isArray(attr.values) ? attr.values.filter(Boolean) : []
-  );
-
-  // Nếu có attribute nào không có value → không thể tạo variant
-  if (valuesArrays.some((arr) => arr.length === 0)) {
-    console.log("⚠️ Some attributes have no values → skip generation");
-    return [];
-  }
-
-  // ✅ Hàm tạo tích Descartes (Cartesian product)
-  const cartesian = (arrays) =>
-    arrays.reduce(
-      (acc, curr) => acc.flatMap((a) => curr.map((c) => [...a, c])),
-      [[]]
+  try {
+    // Đảm bảo attributes là mảng
+    const attributes = Array.isArray(product.attributes)
+      ? product.attributes
+      : [];
+    if (attributes.length === 0) {
+      console.log("⚠️ No attributes found, skip variant generation");
+      return [];
+    }
+    // Lấy tất cả giá trị của từng thuộc tính
+    const valuesArrays = attributes.map((attr) =>
+      Array.isArray(attr.values) ? attr.values.filter(Boolean) : []
     );
 
-  const combinations = cartesian(valuesArrays);
+    // Nếu có attribute nào không có value → không thể tạo variant
+    if (valuesArrays.some((arr) => arr.length === 0)) {
+      console.log("⚠️ Some attributes have no values → skip generation");
+      return [];
+    }
 
-  // ✅ Tạo danh sách variants
-  const variants = combinations.map((values) => {
-    const attrs = values.map((v, i) => ({
-      name: attributes[i].name,
-      value: v,
-    }));
+    // ✅ Hàm tạo tích Descartes (Cartesian product)
+    const cartesian = (arrays) =>
+      arrays.reduce(
+        (acc, curr) => acc.flatMap((a) => curr.map((c) => [...a, c])),
+        [[]]
+      );
 
-    const attributesKey = attrs.map((a) => `${a.name}:${a.value}`).join("|");
-    const skuCode = `${product.slug}-${attrs
-      .map((a) => a.value)
-      .join("-")}`.toUpperCase();
+    const combinations = cartesian(valuesArrays);
 
-    return {
-      product: product._id,
-      sku: skuCode,
-      attributes: attrs,
-      attributesKey,
-      price: 0,
-      stock: 0,
-      image: product.image,
-    };
-  });
+    // ✅ Tạo danh sách variants
+    const variants = combinations.map((values) => {
+      const attrs = values.map((v, i) => ({
+        name: attributes[i].name,
+        value: v,
+      }));
 
-  return variants;
+      const attributesKey = attrs.map((a) => `${a.name}:${a.value}`).join("|");
+      const skuCode = `${product.slug}-${attrs
+        .map((a) => a.value)
+        .join("-")}`.toUpperCase();
+
+      return {
+        product: product._id,
+        sku: skuCode,
+        attributes: attrs,
+        attributesKey,
+        price: 0,
+        stock: 0,
+        image: product.image,
+      };
+    });
+
+    return variants;
+  } catch (error) {
+    throw error;
+  }
 };
 
 const Product = mongoose.model("Product", ProductSchema);

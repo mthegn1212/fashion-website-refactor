@@ -16,12 +16,22 @@ router.post(
   productController.createProduct
 );
 
-router.post("/block/:id", productController.isActiveProduct);
-// Delete product
 router.delete("/:id", productController.deleteProduct);
-
 // Get products với các filter
 router.get("/", productController.getProducts);
+
+// Update product (có thể có ảnh mới)
+router.put(
+  "/:id",
+  validate(productUpdateSchema),
+  productController.updateProduct
+);
+
+router.get("/slug/:slug", productController.getProductBySlug);
+router.get("/category/:id", productController.getProductsByCategory);
+
+router.post("/block/:id", productController.isActiveProduct);
+
 router.get("/featured", productController.getFeaturedProducts);
 router.get("/search", productController.searchProducts);
 router.get("/category/:categoryId", productController.getProductsByCategory);
@@ -29,15 +39,6 @@ router.get("/brand/:brandId", productController.getProductsByBrand);
 
 // Get single product bằng ID hoặc slug
 router.get("/:id", productController.getProductById);
-router.get("/slug/:slug", productController.getProductBySlug);
-
-// Update product (có thể có ảnh mới)
-router.put(
-  "/:id",
-  upload.array("images", 1),
-  validate(productUpdateSchema),
-  productController.updateProduct
-);
 
 // router.patch(
 //   "/:id/primary-image",

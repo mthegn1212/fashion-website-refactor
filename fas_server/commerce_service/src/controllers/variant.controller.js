@@ -4,7 +4,7 @@ import ApiResponse from "../utils/apiResponse.js";
 const variantController = {
   createVariant: async (req, res, next) => {
     try {
-      const variant = await variantService.createVariant(req.body, req.files);
+      const variant = await variantService.createVariant(req.body);
 
       return res.json(
         new ApiResponse({
@@ -71,8 +71,7 @@ const variantController = {
     try {
       const variant = await variantService.updateVariant(
         req.params.id,
-        req.body,
-        req.files
+        req.body
       );
 
       return res.json(
@@ -99,7 +98,6 @@ const variantController = {
       next(error);
     }
   },
-
   // New endpoints for stock management
   updateStock: async (req, res, next) => {
     try {
@@ -138,7 +136,7 @@ const variantController = {
 
   getVariantsByProduct: async (req, res, next) => {
     try {
-      const { page = 1, limit = 50, sort = "size", inStock } = req.query;
+      const { page = 1, limit = 30, sort = "size" } = req.query;
 
       const result = await variantService.getVariants(
         {},
@@ -147,14 +145,12 @@ const variantController = {
           limit: parseInt(limit),
           sort,
           productId: req.params.id,
-          inStock,
         }
       );
 
       return res.json(
         new ApiResponse({
-          data: result.variants,
-          pagination: result.pagination,
+          data: result,
           message: "Product variants retrieved successfully",
         })
       );

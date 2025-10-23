@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { FaCartPlus } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { useState } from "react";
+import AddCartModal from "./AddCartModal";
 export default function ProductItem({ product }) {
+  const [showModal, setShowModal] = useState(false);
   if (product)
     return (
       <>
@@ -23,7 +26,9 @@ export default function ProductItem({ product }) {
             <p className="pt-3 px-2 text-md truncate group-hover:text-pink-700 transition-colors">
               {product.name}
             </p>
-
+            {showModal && (
+              <AddCartModal product={product} setShowModal={setShowModal} />
+            )}
             {/* Giá + Giỏ hàng */}
             <div className="flex justify-between items-center mt-1 mx-2">
               <p className="text-md font-bold text-pink-900">
@@ -32,7 +37,7 @@ export default function ProductItem({ product }) {
               <FaCartPlus
                 onClick={(e) => {
                   e.preventDefault();
-                  toast.success("add to cart");
+                  setShowModal(true);
                 }}
                 className="text-gray-500 text-xl hover:text-pink-600 transition-colors cursor-pointer"
               />

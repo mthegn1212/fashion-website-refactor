@@ -9,10 +9,12 @@ const COMMERCE_SERVICE_URL = process.env.COMMERCE_SERVICE_URL;
 const productServiceProxy = createServiceProxy(COMMERCE_SERVICE_URL);
 
 // PRODUCT ROUTES
-router.post("/", checkAccessToken, productServiceProxy);
+router.post("/", checkAccessToken, checkRole(["admin"]), productServiceProxy);
 router.get("/:id", productServiceProxy);
 router.get("/", productServiceProxy);
 router.get("/slug/:slug", productServiceProxy);
+router.get("/category/:id", productServiceProxy);
+
 router.put("/:id", checkAccessToken, productServiceProxy);
 router.post("/block/:id", checkAccessToken, productServiceProxy);
 router.delete("/:id", checkAccessToken, productServiceProxy);

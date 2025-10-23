@@ -2,41 +2,31 @@ import React, { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import Title from "./Title";
 import ProductItem from "../component/product_component/ProductItem";
+import { productService } from "../services/productService";
+import { useQuery } from "@tanstack/react-query";
 
-const RelatedProducts = ({ category, subCategory }) => {
-  const { products } = useContext(ShopContext);
+const RelatedProducts = ({ category }) => {
   const [related, setRelated] = useState([]);
+  const { getProductByCategory } = productService();
+  const { data: products, isLoading } = useQuery({
+    queryKey: ["products", "category" + category],
+    queryFn: () => getProductByCategory(category),
+    // enabled: !!category,
+  });
 
-  useEffect(() => {
-    if (products.length > 0) {
-      let filterProduct = products.slice();
-      filterProduct = filterProduct.filter(
-        (product) => product.category === category
-      );
-      filterProduct = filterProduct.filter(
-        (product) => product.subCategory === subCategory
-      );
-      setRelated(filterProduct);
-    }
-  }, [products]);
   return (
-    <div className="my-24">
+    <div className="sm:mx-20 mx-5 sm:mb-20 mb-10">
       <div className="text-center py-8 text-3xl">
-        <Title text1={"LATEST"} text2={"COLLECTION"} />
+        <Title text1={"SẢN PHẨM"} text2={"LIÊN QUAN"} />
       </div>
-      <div className="text-center py-2 text-3xl">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-6">
-          {related.map((product, index) => (
-            <ProductItem
-              key={index}
-              id={product._id}
-              image={product.image}
-              name={product.name}
-              price={product.price}
-            />
+      {console.log(products)}
+      {products && products.length > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-6">
+          {products.map((product, index) => (
+            <ProductItem key={index} product={product} />
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 };

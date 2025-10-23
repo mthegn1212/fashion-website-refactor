@@ -16,6 +16,10 @@ const BestSeller = ({ products, isLoading }) => {
     setVisibleCount((prev) => prev + 8);
   };
 
+  const handleLoadLess = () => {
+    setVisibleCount((prev) => prev - 8);
+  };
+
   return (
     <div className="my-10">
       {/* Header */}
@@ -34,9 +38,6 @@ const BestSeller = ({ products, isLoading }) => {
         ))}
       </div>
 
-      {/* Load more button */}
-      {/* {visibleCount < products.filter((p) => p.bestseller).length && (
-       */}
       {visibleCount < products.length && (
         <div className="flex justify-center mt-8">
           <button

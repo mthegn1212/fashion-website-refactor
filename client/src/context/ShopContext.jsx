@@ -17,49 +17,47 @@ const ShopContextProvider = (props) => {
   const [token, setToken] = useState("");
   const navigate = useNavigate();
 
-  const addToCart = async (itemId, size) => {
-    if (!size) {
-      showError("Please select a size!");
-      return;
-    }
-    let cartData = structuredClone(cartItems);
+  const addToCart = async (productId, variantId, quantity) => {
+    toast.success("Thêm vào giỏ hàng", variantId);
+    console.log(variantId);
+    // let cartData = structuredClone(cartItems);
 
-    if (cartData[itemId]) {
-      if (cartData[itemId][size]) {
-        cartData[itemId][size] += 1;
-      } else {
-        cartData[itemId][size] = 1;
-      }
-    } else {
-      cartData[itemId] = {};
-      cartData[itemId][size] = 1;
-    }
+    // if (cartData[itemId]) {
+    //   if (cartData[itemId][size]) {
+    //     cartData[itemId][size] += 1;
+    //   } else {
+    //     cartData[itemId][size] = 1;
+    //   }
+    // } else {
+    //   cartData[itemId] = {};
+    //   cartData[itemId][size] = 1;
+    // }
 
-    if (token) {
-      try {
-        const res = await axios.post(
-          backendUrl + "/api/cart/add",
-          {
-            productId: itemId,
-            size,
-          },
-          {
-            headers: {
-              token,
-            },
-          }
-        );
-        if (res.data.success) {
-          setCartItems(cartData);
-          showSuccess("Product added to cart!");
-        }
-      } catch (error) {
-        console.log(error);
-        toast.error(error.message);
-      }
-    } else {
-      navigate("/login");
-    }
+    // if (token) {
+    //   try {
+    //     const res = await axios.post(
+    //       backendUrl + "/api/cart/add",
+    //       {
+    //         productId: itemId,
+    //         size,
+    //       },
+    //       {
+    //         headers: {
+    //           token,
+    //         },
+    //       }
+    //     );
+    //     if (res.data.success) {
+    //       setCartItems(cartData);
+    //       showSuccess("Product added to cart!");
+    //     }
+    //   } catch (error) {
+    //     console.log(error);
+    //     toast.error(error.message);
+    //   }
+    // } else {
+    //   navigate("/login");
+    // }
   };
 
   const updateQuatity = async (itemId, size, quantity) => {
@@ -106,25 +104,25 @@ const ShopContextProvider = (props) => {
     return count;
   };
   const getCartData = async (token) => {
-    try {
-      const res = await axios.post(
-        backendUrl + "/api/cart/get",
-        {},
-        {
-          headers: {
-            token,
-          },
-        }
-      );
-      if (res.data.success) {
-        setCartItems(res.data.cartData);
-      } else {
-        toast.error(res.data.message);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.message);
-    }
+    // try {
+    //   const res = await axios.post(
+    //     backendUrl + "/api/cart/get",
+    //     {},
+    //     {
+    //       headers: {
+    //         token,
+    //       },
+    //     }
+    //   );
+    //   if (res.data.success) {
+    //     setCartItems(res.data.cartData);
+    //   } else {
+    //     toast.error(res.data.message);
+    //   }
+    // } catch (error) {
+    //   console.log(error);
+    //   toast.error(error.message);
+    // }
   };
 
   const getCartAmount = () => {

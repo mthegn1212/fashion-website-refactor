@@ -7,6 +7,15 @@ export const variantCreateSchema = Joi.object({
   price: Joi.number().min(0).required(),
   cost: Joi.number().min(0).required(),
   stock: Joi.number().integer().min(0).default(0),
-  sku: Joi.string().trim().max(100).optional(), // SKU is optional
-  images: Joi.array().items(Joi.string().uri()).optional(),
+  sku: Joi.string().trim().max(100).optional(),
+  image: Joi.string().uri().optional(),
+});
+
+export const variantUpdateSchema = Joi.object({
+  product: Joi.string().hex().length(24).required(),
+  price: Joi.number().min(0).required(),
+  cost: Joi.number().min(0).required(),
+  stock: Joi.number().integer().min(0).default(0),
+  isActive: Joi.boolean().default(true),
+  image: Joi.string().uri().optional(),
 });

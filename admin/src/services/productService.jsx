@@ -56,7 +56,7 @@ export const productService = () => {
     }
   };
 
-  const updateProduct = async (id, data) => {
+  const updateProduct = async ({ id, data }) => {
     try {
       const res = await api.put(resource + id, data);
       if (res.data.success) {

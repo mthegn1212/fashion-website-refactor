@@ -107,7 +107,7 @@ const ImageForm = ({ images, setImages, maxI }) => {
       </div>
       {/* if no items */}
       {imagePreviews.length === 0 ? (
-        <div className="flex max-w-54 h-auto">
+        <div className="flex max-w-64 h-auto">
           <ImageUpload onChange={handleImageChange} />
         </div>
       ) : null}

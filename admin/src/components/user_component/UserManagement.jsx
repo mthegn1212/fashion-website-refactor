@@ -60,7 +60,7 @@ export default function UserManagement({ users = [] }) {
 
       {/* Phân trang */}
       <Paginate
-        filtered={filtered}
+        data={filtered}
         numberPage={usersPerPage}
         setCurrentPage={setCurrentPage}
       />

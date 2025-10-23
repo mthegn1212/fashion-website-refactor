@@ -2,12 +2,16 @@ import Product from "../models/product.model.js";
 import Variant from "../models/variant.model.js";
 import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
+import UploadService from "./upload.service.js";
 import fs from "fs";
 
 class ProductService {
-  async getProducts() {
-    // Execute query
-    const products = await Product.find().populate("brand category tags");
+  async getProducts(req) {
+    const { active } = req.query;
+    const filter = {};
+    if (active !== "" && active !== undefined) filter.isActive = active;
+    console.log(filter);
+    const products = await Product.find(filter).populate("brand category tags");
     return products;
   }
 
@@ -122,7 +126,8 @@ class ProductService {
 
   // Get product by slug
   async getProductBySlug(slug) {
-    const product = await Product.findOne({ slug, isActive: true })
+    const product = await Product.findOne({ slug })
+      // , isActive: true
       .populate("brand category tags")
       .populate({
         path: "variants",
@@ -136,15 +141,34 @@ class ProductService {
     return this.getProductById(product._id);
   }
 
+  async getProductByCategory(id) {
+    const product = await Product.find({ category: id, isActive: true })
+      .populate("brand category tags")
+      .populate({
+        path: "variants",
+        match: { isActive: true },
+      });
+
+    if (!product) {
+      throw new ApiError(404, "Product not found");
+    }
+
+    // return this.getProductById(product._id);
+    return product;
+  }
+
+  // Get product by slug
+
   async createProduct(data) {
     try {
       const productData = this.prepareProductData(data);
       const product = await Product.create(productData);
       const variants = Product.generateVariants(product);
-      console.log("generated", variants);
+
+      console.log(variants);
       if (variants.length > 0) {
         try {
-          await Variant.insertMany(variants, { ordered: false });
+          await Variant.insertMany(variants);
         } catch (err) {
           if (err.code !== 11000)
             console.error("Error inserting generated variants:", err);
@@ -153,7 +177,6 @@ class ProductService {
 
         await product.updateCachedPrice();
       }
-
       console.log("Product created successfully:", product._id);
       return product;
     } catch (error) {
@@ -161,108 +184,42 @@ class ProductService {
     }
   }
 
-  // Update block product ==> isactive
-  async isActiveProduct(id, isActive) {
-    const product = await Product.findById(id);
-    if (!product) {
-      throw new ApiError(404, "Product not found");
-    }
-    product.isActive = isActive;
-    product.save();
-
-    // Also soft delete all variants
-    await Variant.updateMany({ product: id }, { isActive: isActive });
-    return product;
-  }
-
   // Update product
-  async updateProduct(id, data, files = []) {
-    const product = await Product.findById(id);
-    if (!product) {
-      throw new ApiError(404, "Product not found");
-    }
-
-    let newImages = [];
+  async updateProduct(id, data) {
     try {
-      if (files && files.length > 0) {
-        newImages = await this.uploadImages(files, "products");
+      const product = await Product.findById(id);
+      if (!product) {
+        throw new ApiError(404, "Product not found");
       }
 
-      // Normalize keepImages from incoming form data (support keepImages, keepImages[] or comma-separated string)
-      let keepImages = [];
-      if (data.keepImages) {
-        if (Array.isArray(data.keepImages)) keepImages = data.keepImages;
-        else if (typeof data.keepImages === "string") {
-          keepImages = data.keepImages
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        }
-      }
-      if (data["keepImages[]"]) {
-        const k = data["keepImages[]"];
-        if (Array.isArray(k)) keepImages = keepImages.concat(k);
-        else if (typeof k === "string")
-          keepImages = keepImages.concat(
-            k
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          );
+      const updateData = this.prepareProductData(data);
+
+      // Kiểm tra nếu ảnh mới khác ảnh cũ
+      if (updateData.image && updateData.image !== product.image) {
+        const deleteImage = [product.image];
+
+        // Xóa ảnh cũ song song (không chặn response)
+        (async () => {
+          try {
+            await UploadService.deleteImages(deleteImage);
+          } catch (bgErr) {
+            console.error(
+              "Background image deletion failed for product",
+              id,
+              bgErr
+            );
+          }
+        })();
       }
 
-      // Build final images list: kept existing URLs + newly uploaded images
-      const existingImages = [
-        product.image,
-        ...(Array.isArray(product.images) ? product.images : []),
-      ].filter(Boolean);
-      const finalImages = [...keepImages, ...newImages].filter(Boolean);
-
-      const updateData = this.prepareProductData(data, finalImages, product);
-
+      // Cập nhật product
       const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
         new: true,
         runValidators: true,
       });
 
-      // Cleanup images that existed before but were not kept
-      try {
-        const removed = existingImages.filter(
-          (img) => !finalImages.includes(img)
-        );
-        if (removed.length > 0) {
-          await this.cleanupImages(removed);
-        }
-      } catch (cleanupErr) {
-        console.error("Error cleaning removed product images:", cleanupErr);
-      }
-
-      if (data.variants || data.price) {
-        await updatedProduct.updateCachedPrice();
-      }
-
-      // Optionally generate variants during update
-      if (data.generateVariants === "true" || data.generateVariants === true) {
-        const variants = Product.generateVariants(updatedProduct);
-        if (variants.length > 0) {
-          try {
-            await Variant.insertMany(variants, { ordered: false });
-          } catch (err) {
-            if (err.code !== 11000)
-              console.error(
-                "Error inserting generated variants on update:",
-                err
-              );
-          }
-          await updatedProduct.updateCachedPrice();
-        }
-      }
-
       return updatedProduct;
     } catch (error) {
-      if (newImages.length > 0) {
-        await this.cleanupImages(newImages);
-      }
       throw error;
     }
   }
@@ -274,38 +231,41 @@ class ProductService {
       throw new ApiError(404, "Product not found");
     }
 
-    // Collect product images
-    const productImages = [product.image]
-      .concat(Array.isArray(product.image) ? product.image : [])
-      .filter(Boolean);
+    // Product chỉ có 1 ảnh duy nhất (string)
+    const productImage = product.image ? [product.image] : [];
 
-    // Find all variants for this product and collect their images
+    // Lấy các variant của product
     const variants = await Variant.find({ product: id });
-    const variantImages = variants
-      .flatMap((v) => (Array.isArray(v.images) ? v.images : []))
-      .filter(Boolean);
 
-    // Merge and dedupe
-    const allImages = Array.from(new Set([...productImages, ...variantImages]));
+    // Mỗi variant cũng chỉ có 1 ảnh duy nhất (string)
+    const variantImages = variants.map((v) => v.image).filter(Boolean);
 
-    // Attempt to cleanup images from Cloudinary. Log but don't fail the whole operation if cleanup fails.
-    try {
-      if (allImages.length > 0) {
-        await this.cleanupImages(allImages);
+    // Hợp nhất tất cả ảnh và loại trùng
+    const allImages = Array.from(new Set([...productImage, ...variantImages]));
+
+    // Xóa ảnh song song (không chặn response)
+    (async () => {
+      try {
+        if (allImages.length > 0) {
+          await UploadService.deleteImages(allImages);
+        }
+      } catch (bgErr) {
+        console.error(
+          "Background image deletion failed for product",
+          id,
+          bgErr
+        );
       }
-    } catch (err) {
-      console.error("Failed to cleanup images for deleted product:", err);
-    }
+    })();
 
-    // Delete variant documents
+    // Xóa tất cả variants của product
     try {
       await Variant.deleteMany({ product: id });
     } catch (err) {
       console.error("Failed to delete variants for product", id, err);
-      // Continue - we'll still attempt to delete the product document
     }
 
-    // Delete product document
+    // Xóa document product chính
     try {
       await Product.findByIdAndDelete(id);
     } catch (err) {
@@ -339,38 +299,6 @@ class ProductService {
         ...uploadedImages,
       ].slice(0, 3); // Giới hạn 3 secondary images
     }
-
-    await product.save();
-    return product;
-  }
-
-  // THÊM: Method để set primary image
-  async setPrimaryImage(productId, imageUrl) {
-    const product = await Product.findById(productId);
-    if (!product) {
-      throw new ApiError(404, "Product not found");
-    }
-
-    // Kiểm tra imageUrl có tồn tại trong images không
-    const allImages = [
-      product.primaryImage,
-      ...(product.secondaryImages || []),
-    ].filter((img) => img && img !== "");
-
-    if (!allImages.includes(imageUrl)) {
-      throw new ApiError(400, "Image not found in product images");
-    }
-
-    // Nếu imageUrl đã là primary, không làm gì
-    if (product.primaryImage === imageUrl) {
-      return product;
-    }
-
-    // Chuyển primary hiện tại vào secondary (nếu có)
-    const newSecondary = allImages.filter((img) => img !== imageUrl);
-
-    product.primaryImage = imageUrl;
-    product.secondaryImages = newSecondary;
 
     await product.save();
     return product;
@@ -485,8 +413,9 @@ class ProductService {
       isActive: data.isActive,
       tags: data.tags || [],
       image: data.image,
+      gender: data.gender.trim(),
       attributes: data.attributes,
-      isFeatured: data.isFeatured == "true",
+      isFeatured: data.isFeatured,
     };
 
     return productData;

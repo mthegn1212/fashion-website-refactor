@@ -7,7 +7,9 @@ import Title from "../component/Title";
 import SortSection from "../component/filter_component/SortSection";
 import FilterSection from "../component/filter_component/FilterSection";
 import ProductSection from "../component/product_component/ProductSection";
-import Filter from "../component/filter_component/FilterSection";
+import Filter from "../component/filter_component/Filter";
+import { productService } from "../services/productService";
+import { useQuery } from "@tanstack/react-query";
 const Collection = () => {
   const { search, showSearch } = useContext(ShopContext);
   // products,
@@ -16,6 +18,19 @@ const Collection = () => {
   const [category, setCategory] = useState([]);
   const [subCategory, setSubCategory] = useState([]);
   const [sortType, setSortType] = useState("relavent");
+
+  const { getAllProducts } = productService();
+  const { data, isLoading } = useQuery({
+    queryKey: ["products"],
+    queryFn: getAllProducts,
+  });
+
+  // Lọc sản phẩm isFeatured
+  const featuredProducts = data?.filter((product) => product.isFeatured) || [];
+  // Sắp xếp mới nhất
+  const newestFeaturedProducts = [...featuredProducts].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
 
   useEffect(() => {
     applyFillter();
@@ -61,12 +76,15 @@ const Collection = () => {
 
   return (
     <div className="flex flex-col gap-1 sm:gap-5 pt-10 border-t px-5 sm:px-20">
-      <Title text1={"ALL"} text2={"COLLECTION"} />
+      <div className="flex">
+        <Title text1={"ALL"} text2={"COLLECTION"} />
+        <SortSection fillterProducts={fillterProducts} />
+      </div>
       <div className="flex flex-row gap-10 ">
         <Filter />
+
         <div className="flex flex-col">
-          <SortSection fillterProducts={fillterProducts} />
-          <ProductSection products={products} />
+          <ProductSection products={data} />
         </div>
       </div>
     </div>
@@ -74,86 +92,3 @@ const Collection = () => {
 };
 
 export default Collection;
-
-// <div className="min-w-60">
-//   <p className="my-2 text-xl flex items-center cursor-pointer gap-2">
-//     FILlTERS
-//     <img
-//       onClick={() => setShowFillter(!showFillter)}
-//       className={`h-3 sm:hidden ${showFillter ? "rotate-90" : ""}`}
-//       src={assets.dropdown_icon}
-//       alt=""
-//     />
-//   </p>
-
-//   {/* category fillters */}
-//   <div
-//     className={`border border-gray-400 pl-5 py-3 mt-6 ${showFillter ? "block" : "hidden"}`}
-//   >
-//     <p className="mb-3 text-sm font-medium"> CATEGORIES</p>
-//     <div className="flex flex-col gap-2 text-sm font-light text-gray-800">
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleCategory}
-//           value={"Men"}
-//         />
-//         Men
-//       </p>
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleCategory}
-//           value={"Women"}
-//         />
-//         Women
-//       </p>
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleCategory}
-//           value={"Kids"}
-//         />
-//         kids
-//       </p>
-//     </div>
-//   </div>
-//   {/* Subcategory */}
-//   <div
-//     className={`border border-gray-400 pl-5 py-3 my-5 ${showFillter ? "block" : "hidden"}`}
-//   >
-//     <p className="mb-3 text-sm font-medium"> TYPE</p>
-//     <div className="flex flex-col gap-2 text-sm font-light text-gray-800">
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleType}
-//           value={"Topwear"}
-//         />
-//         Topwear
-//       </p>
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleType}
-//           value={"Bottomwear"}
-//         />
-//         Bottomwear
-//       </p>
-//       <p className="gap-2 flex">
-//         <input
-//           className="w-3"
-//           type="checkbox"
-//           onChange={toggleType}
-//           value={"Winterwear"}
-//         />
-//         Winterwear
-//       </p>
-//     </div>
-//   </div>
-// </div>;

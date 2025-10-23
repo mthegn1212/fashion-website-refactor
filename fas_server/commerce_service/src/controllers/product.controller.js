@@ -97,7 +97,7 @@ const productController = {
 
   getProducts: async (req, res, next) => {
     try {
-      const result = await productService.getProducts();
+      const result = await productService.getProducts(req);
 
       return res.json(
         new ApiResponse({
@@ -160,8 +160,7 @@ const productController = {
     try {
       const product = await productService.updateProduct(
         req.params.id,
-        req.body,
-        req.files
+        req.body
       );
 
       return res.json(
@@ -191,22 +190,14 @@ const productController = {
 
   getProductsByCategory: async (req, res, next) => {
     try {
-      const { page = 1, limit = 10, sort = "-createdAt" } = req.query;
+      const category = req.params.id;
 
-      const result = await productService.getProducts(
-        {},
-        {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          sort,
-          category: req.params.categoryId,
-        }
-      );
+      const products = await productService.getProductByCategory(category);
 
       return res.json(
         new ApiResponse({
-          data: result.products,
-          pagination: result.pagination,
+          data: products,
+
           message: "Products by category retrieved successfully",
         })
       );
