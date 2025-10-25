@@ -50,3 +50,43 @@ const OrderSchema = new mongoose.Schema(
 
 const Order = mongoose.model("Order", OrderSchema);
 export default Order;
+
+// {
+//   _id: ObjectId,
+//   userId: ObjectId | null,  // null nếu là khách vãng lai
+//   guestInfo: {              // chỉ có nếu userId = null
+//     name: String,
+//     phone: String,
+//     email: String,
+//   },
+//   shippingAddress: {        // lưu trực tiếp địa chỉ tại thời điểm đặt hàng
+//     fullName: String,
+//     phone: String,
+//     address: String,
+//     ward: String,
+//     district: String,
+//     province: String,
+//   },
+//   items: [
+//     {
+//       productId: ObjectId,
+//       variantId: ObjectId,
+//       name: String,
+//       image: String,
+//       price: Number,
+//       quantity: Number,
+//     }
+//   ],
+//   totalAmount: Number,
+//   paymentMethod: {
+//     type: String,  // "COD" | "VNPAY" | "MOMO" | ...
+//     status: String, // "pending" | "paid" | "failed"
+//     transactionId: String | null,
+//   },
+//   status: {
+//     type: String,  // "pending", "confirmed", "delivered", "cancelled"
+//     default: "pending",
+//   },
+//   createdAt: Date,
+//   updatedAt: Date
+// }

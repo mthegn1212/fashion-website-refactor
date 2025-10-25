@@ -19,7 +19,7 @@ const RelatedProducts = ({ category }) => {
       <div className="text-center py-8 text-3xl">
         <Title text1={"SẢN PHẨM"} text2={"LIÊN QUAN"} />
       </div>
-      {console.log(products)}
+
       {products && products.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-6">
           {products.map((product, index) => (

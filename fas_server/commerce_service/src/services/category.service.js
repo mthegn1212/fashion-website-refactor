@@ -4,7 +4,7 @@ import ApiError from "../utils/ApiError.js";
 const createCategory = async (data) => {
   try {
     // console.log("Creating category with data:", data);
-    
+
     const categoryData = {
       name: data.name.trim(),
       description: data.description?.trim() || "",
@@ -13,12 +13,14 @@ const createCategory = async (data) => {
     };
 
     // Check if category already exists
-    const existingCategory = await Category.findOne({ 
-      name: categoryData.name 
+    const existingCategory = await Category.findOne({
+      name: categoryData.name,
     });
-    
+
     if (existingCategory) {
-      throw new Error(`Category with name "${categoryData.name}" already exists`);
+      throw new Error(
+        `Category with name "${categoryData.name}" already exists`
+      );
     }
 
     const category = await Category.create(categoryData);

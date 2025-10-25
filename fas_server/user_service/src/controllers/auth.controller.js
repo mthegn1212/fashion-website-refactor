@@ -1,4 +1,3 @@
-// controllers/auth.controller.js
 import authService from "../services/auth.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";

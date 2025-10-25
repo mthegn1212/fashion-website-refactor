@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { useMutation } from "@tanstack/react-query";
+import { userService } from "../services/userService";
 const Register = () => {
   const [userName, setUserName] = useState("");
   const [phone, setPhone] = useState("");
@@ -11,33 +13,24 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const { backendUrl, navigate, setToken } = useContext(ShopContext);
+  const { backendUrl, navigate } = useContext(ShopContext);
+  const { register } = userService();
 
   const resetForm = () => {
     setEmail("");
     setPassword("");
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await axios.post(backendUrl + "/api/user/register", {
-        name: userName,
-        email,
-        password,
-      });
-      if (res.data.success) {
-        setToken(res.data.token);
-        localStorage.setItem("token", res.data.token);
-        toast.success("Registered successfully");
-        navigate("/login");
-        resetForm();
-      } else {
-        console.log(res.data);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+
+  const registerMutate = useMutation({
+    mutationFn: register,
+    onSuccess: () => {
+      toast.success("Đăng kí thành công mời bạn đăng nhập!");
+      navigate("/login");
+    },
+    onError: (err) => {
+      toast.error("Có lỗi xảy ra");
+    },
+  });
 
   return (
     <div className=" m-5  sm:m-10 border border-gray-200">
@@ -47,7 +40,8 @@ const Register = () => {
       >
         <div
           className="
-          w-1/3
+          w-full
+          max-w-100
           flex flex-col
           bg-white
           shadow-md
@@ -67,7 +61,11 @@ const Register = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                handleSubmit({ userName, phone, gender, email, password });
+                registerMutate.mutate({
+                  name: userName,
+                  email,
+                  password,
+                });
               }}
             >
               {/* Họ và tên */}
@@ -87,47 +85,6 @@ const Register = () => {
                   required
                   onChange={(e) => setUserName(e.target.value)}
                 />
-              </div>
-
-              {/* Số điện thoại */}
-              <div className="flex flex-col mb-4">
-                <label
-                  htmlFor="phone"
-                  className="mb-1  tracking-wide text-gray-600"
-                >
-                  Số điện thoại:
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  className="text-sm pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
-                  placeholder="Nhập số điện thoại"
-                  value={phone}
-                  required
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-
-              {/* Giới tính */}
-              <div className="flex flex-col mb-4">
-                <label
-                  htmlFor="gender"
-                  className="mb-1 tracking-wide text-gray-600"
-                >
-                  Giới tính:
-                </label>
-                <select
-                  id="gender"
-                  className="text-sm pl-3 pr-4 rounded-2xl border border-gray-400 w-full py-2 focus:outline-none focus:border-blue-400"
-                  value={gender}
-                  required
-                  onChange={(e) => setGender(e.target.value)}
-                >
-                  <option value="">-- Chọn giới tính --</option>
-                  <option value="male">Nam</option>
-                  <option value="female">Nữ</option>
-                  <option value="other">Khác</option>
-                </select>
               </div>
 
               {/* Email */}

@@ -11,6 +11,7 @@ import brandRoutes from "./routes/brand.route.js";
 import categoryRoutes from "./routes/category.route.js";
 import vatiantRoutes from "./routes/variant.route.js";
 import uploadRoutes from "./routes/upload.route.js";
+import cartRoutes from "./routes/cart.route.js";
 import morgan from "morgan";
 
 dotenv.config();
@@ -36,6 +37,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/variants", vatiantRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/cart", cartRoutes);
 // test root
 app.get("/", (req, res) => {
   res.send(" API Gateway is running");

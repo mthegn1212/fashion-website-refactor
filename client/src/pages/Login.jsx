@@ -2,40 +2,50 @@ import { useContext, useEffect, useState } from "react";
 import { assets } from "../assets/assets";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
-import axios from "axios";
 import { toast } from "react-toastify";
-
+import { useAuth } from "../store/authStore";
+import { useMutation } from "@tanstack/react-query";
+import { authService } from "../services/authService";
 const Login = () => {
-  const { setToken, token, backendUrl, navigate } = useContext(ShopContext);
+  const { navigate } = useContext(ShopContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const resetForm = () => {
     setEmail("");
     setPassword("");
   };
+
+  const { loginUser } = authService();
+  const { login, accessToken } = useAuth();
+
+  const loginMutate = useMutation({
+    mutationFn: loginUser,
+    onSuccess: (res) => {
+      if (res.success) {
+        login({
+          accessToken: res.data.accessToken,
+          refreshToken: res.data.refreshToken,
+          user: res.data.user,
+        });
+        navigate("/");
+      } else {
+        toast.error(res.message);
+      }
+    },
+    onError: (err) => {
+      console.log(err.message);
+      toast.error("Sai tên hoặc mật khẩu!");
+    },
+  });
+
   useEffect(() => {
-    if (token) {
+    if (accessToken) {
       navigate("/");
     }
   });
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      const res = await axios.post(backendUrl + "/api/user/login", {
-        email,
-        password,
-      });
-      if (res.data.success) {
-        setToken(res.data.token);
-        localStorage.setItem("token", res.data.token);
-        navigate("/");
-        resetForm();
-      } else {
-        toast.error(res.data.message);
-      }
-    } catch (error) {
-      console.log(error);
-    }
+    loginMutate.mutate({ email, password });
   };
   return (
     <div className="min-h-screen bg-gradient-to-br border m-20">

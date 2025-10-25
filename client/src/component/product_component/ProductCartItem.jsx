@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../../context/ShopContext";
 
 const ProductCartItem = ({ product }) => {
-  const { addToCart, cartItems } = useContext(ShopContext);
+  const { addToCart } = useContext(ShopContext);
 
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [selectedColor, setSelectedColor] = useState("");
@@ -179,7 +179,10 @@ const ProductCartItem = ({ product }) => {
                           ? "border-pink-600 bg-pink-50 text-pink-600 shadow-md"
                           : "border-gray-300 bg-white hover:border-pink-400 hover:bg-pink-50"
                       }`}
-                      onClick={() => setSelectedColor(color)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSelectedColor(color);
+                      }}
                     >
                       {color}
                     </button>
@@ -203,7 +206,10 @@ const ProductCartItem = ({ product }) => {
                           ? "border-pink-600 bg-pink-50 text-pink-600 shadow-md"
                           : "border-gray-300 bg-white hover:border-pink-400 hover:bg-pink-50"
                       }`}
-                      onClick={() => setSelectedSize(size)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSelectedSize(size);
+                      }}
                     >
                       {size}
                     </button>
@@ -218,7 +224,10 @@ const ProductCartItem = ({ product }) => {
                 <p className="font-semibold text-gray-900 mb-3">Số lượng:</p>
                 <div className="flex items-center gap-1 sm:gap-2">
                   <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setQuantity(Math.max(1, quantity - 1));
+                    }}
                     className="w-8 h-8 sm:w-10 sm:h-10 border-2 border-gray-300 rounded-lg hover:bg-gray-100 hover:border-pink-600 font-bold text-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={quantity <= 1}
                   >
@@ -228,9 +237,12 @@ const ProductCartItem = ({ product }) => {
                     {quantity}
                   </span>
                   <button
-                    onClick={() =>
-                      setQuantity(Math.min(selectedVariant.stock, quantity + 1))
-                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setQuantity(
+                        Math.min(selectedVariant.stock, quantity + 1)
+                      );
+                    }}
                     className="w-8 h-8 sm:w-10 sm:h-10 border-2 border-gray-300 rounded-lg hover:bg-gray-100 hover:border-pink-600 font-bold text-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={quantity >= selectedVariant.stock}
                   >
@@ -245,9 +257,11 @@ const ProductCartItem = ({ product }) => {
 
             {/* Add to Cart Button */}
             <button
-              onClick={() =>
-                selectedVariant && addToCart(selectedVariant._id, quantity)
-              }
+              onClick={(e) => {
+                e.preventDefault();
+                selectedVariant &&
+                  addToCart(product, selectedVariant, quantity);
+              }}
               disabled={!selectedVariant || selectedVariant.stock === 0}
               className={`w-full py-1 sm:py-2 text-sm sm:text-base font-bold rounded-lg transition-all ${
                 selectedVariant && selectedVariant.stock > 0

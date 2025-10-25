@@ -115,7 +115,12 @@ const authService = {
       return {
         accessToken,
         refreshToken,
-        user: { id: user._id, email: user.email, role: user.role },
+        user: {
+          id: user._id,
+          email: user.email,
+          role: user.role,
+          name: user.name,
+        },
       };
     }
   },

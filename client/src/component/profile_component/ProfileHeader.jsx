@@ -9,7 +9,7 @@ const ProfileHeader = ({ profile }) => {
         <div className="relative">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border border-gray-200">
             <img
-              src={profile?.avatar || assets.user_img}
+              src={profile?.avatar || assets.dev_logo}
               alt="Avatar"
               className="w-full h-full object-cover"
             />

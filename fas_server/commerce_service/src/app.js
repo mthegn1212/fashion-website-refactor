@@ -1,6 +1,5 @@
 import express from "express";
 import dotenv from "dotenv";
-
 import brandRoutes from "./routes/brand.route.js";
 import categoryRoutes from "./routes/category.route.js";
 import productRoutes from "./routes/product.route.js";
@@ -8,6 +7,7 @@ import reviewRoutes from "./routes/review.route.js";
 import tagRoutes from "./routes/tag.route.js";
 import variantRoutes from "./routes/variant.route.js";
 import uploadRoutes from "./routes/upload.route.js";
+import cartRoutes from "./routes/cart.route.js";
 
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import morgan from "morgan";
@@ -33,6 +33,7 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/tags", tagRoutes);
 app.use("/api/variants", variantRoutes);
 app.use("/api/uploads", uploadRoutes);
+app.use("/api/cart", cartRoutes);
 
 // error handler
 app.use(errorHandler);

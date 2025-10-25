@@ -1,7 +1,7 @@
-import LatestCollection from "../component/LatestCollection";
-import BestSeller from "../component/BestSeller";
+import LatestCollection from "../component/home_component/LatestCollection";
+import BestSeller from "../component/home_component/BestSeller";
 import OurPolicy from "../component/home_component/OurPolicy";
-import NewLetterBox from "../component/NewLetterBox";
+import NewLetterBox from "../component/home_component/NewLetterBox";
 import HomeCarousel from "../component/home_component/HomeCarousel";
 import { useQuery } from "@tanstack/react-query";
 import { productService } from "../services/productService";

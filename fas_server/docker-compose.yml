@@ -32,7 +32,7 @@ services:
       - /app/node_modules
     networks:
       - backend
-  
+
   order_service:
     build:
       context: ./order_service
@@ -46,6 +46,25 @@ services:
       - "8003:8003"
     volumes:
       - ./order_service/src:/app/src
+      - /app/node_modules
+    networks:
+      - backend
+
+  search_service:
+    build:
+      context: ./search_service
+      dockerfile: Dockerfile
+    container_name: fas_search_service
+    restart: always
+    env_file:
+      - ./search_service/.env
+    depends_on:
+      - elasticsearch
+    command: npm run dev
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./search_service/src:/app/src
       - /app/node_modules
     networks:
       - backend
@@ -69,6 +88,40 @@ services:
       - /app/node_modules
     networks:
       - backend
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    networks:
+      - backend
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    container_name: kibana
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - backend
+
+volumes:
+  es_data:
+    driver: local
 
 networks:
   backend:

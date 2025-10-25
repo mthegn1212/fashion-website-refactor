@@ -17,13 +17,13 @@ export const authService = () => {
 
   const loginUser = async ({ email, password }) => {
     try {
-      const res = await api.post(resource + "api/auth/login-admin", {
+      const res = await api.post(resource + "/login", {
         email,
         password,
       });
       return res.data;
     } catch (err) {
-      throw err.response || err;
+      throw err.response.data || err;
     }
   };
 

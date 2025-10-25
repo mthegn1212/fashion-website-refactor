@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
-import { ShopContext } from "../context/ShopContext";
-import Title from "./Title";
-import ProductItem from "../component/product_component/ProductItem";
+import { ShopContext } from "../../context/ShopContext";
+import Title from "../Title";
+import ProductItem from "../product_component/ProductItem";
 
 const BestSeller = ({ products, isLoading }) => {
   const [visibleCount, setVisibleCount] = useState(8);

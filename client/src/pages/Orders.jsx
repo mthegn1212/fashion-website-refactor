@@ -44,7 +44,7 @@ const Orders = () => {
   }, [token]);
 
   return (
-    <div className="pt-14 max-w-6xl mx-auto">
+    <div className="pt-14 h-screen max-w-6xl mx-auto">
       <div className="text-2xl mb-8">
         <Title text1={"MY"} text2={"ORDERS"} />
       </div>

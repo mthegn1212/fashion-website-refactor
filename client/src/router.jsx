@@ -7,19 +7,24 @@ import Login from "./pages/Login";
 import PlaceOrder from "./pages/PlaceOrder";
 import Orders from "./pages/Orders";
 import Register from "./pages/Register";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Product from "./pages/Product";
-// import ProfilePage from "./pages/ProfilePage";
+import ProfilePage from "./pages/ProfilePage";
+import { useAuth } from "./store/authStore";
 const token = "";
 const Router = () => {
+  const { accessToken } = useAuth();
   return (
     <Routes>
-      {!token && (
-        <>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />}></Route>
-        </>
-      )}
+      <Route
+        path="/login"
+        element={!accessToken ? <Login /> : <Navigate to={"/home"} />}
+      />
+      <Route
+        path="/register"
+        element={!accessToken ? <Register /> : <Navigate to={"/home"} />}
+      />
+
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
@@ -28,13 +33,9 @@ const Router = () => {
       <Route path="/collection" element={<Collection />} />
       <Route path="/product/:slug" element={<Product />} />
       <Route path="/orders" element={<Orders />} />
-      {/* <Route path="/profile" element={<ProfilePage />} /> */}
-      {token && (
-        <>
-          <Route path="/place-order" element={<PlaceOrder />} />
-          {/* <Route path="/orders" element={<Order />} /> */}
-        </>
-      )}
+      <Route path="/profile" element={<ProfilePage />} />
+
+      <Route path="/place-order" element={<PlaceOrder />} />
     </Routes>
   );
 };

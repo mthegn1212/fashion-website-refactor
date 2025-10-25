@@ -16,7 +16,7 @@ export const userService = () => {
       });
       return res.data;
     } catch (err) {
-      alert(err.message);
+      throw err;
     }
   };
 

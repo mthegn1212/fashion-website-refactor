@@ -1,8 +1,7 @@
-import { useContext, useEffect, useState } from "react";
-import { ShopContext } from "../context/ShopContext";
-import Title from "./Title";
-import ProductItem from "../component/product_component/ProductItem";
-import Spinner from "./Spinner";
+import { useEffect, useState } from "react";
+import Title from "../common/Title";
+import ProductItem from "../product_component/ProductItem";
+import Spinner from "../common/Spinner";
 
 const LatestCollection = ({ products, isLoading }) => {
   const [visibleCount, setVisibleCount] = useState(10);

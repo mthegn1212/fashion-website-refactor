@@ -1,17 +1,21 @@
 import { useContext } from "react";
 
 import { useLocation } from "react-router-dom";
-import { AppContext } from "../../context/AppContext";
-
+import { ShopContext } from "../../context/ShopContext";
+import useCartStore from "../../store/cartStore";
 const CartTotal = () => {
+  const { totalAmount } = useCartStore();
   const location = useLocation();
-  const { amount, currency, delivery_fee, navigate } = useContext(AppContext);
+  const currency = "đ";
+  const delivery_fee = 30000;
+  const { navigate } = useContext(ShopContext);
+
   return (
-    <div className="mt-6 h-full  rounded-lg border bg-white p-6 shadow-md md:mt-0 max-w-1/3 w-full min-w-[300px] right-0">
+    <div className="mt-6 h-full  rounded-lg border bg-white p-6 shadow-md md:mt-0 max-w-[400px] w-full min-w-[300px] right-0">
       <div className="mb-2 flex justify-between">
         <p className="text-gray-700">Tổng thanh toán</p>
         <p className="text-gray-700">
-          {amount.toLocaleString("vi-VN")} {currency}
+          {totalAmount.toLocaleString("vi-VN")} {currency}
         </p>
       </div>
       <div className="flex justify-between">
@@ -25,7 +29,7 @@ const CartTotal = () => {
         <p className="text-lg font-bold">Tổng cộng</p>
         <div className="">
           <p className="mb-1 text-lg font-bold">
-            {(amount + delivery_fee).toLocaleString("vi-Vn")} {currency}
+            {(totalAmount + delivery_fee).toLocaleString("vi-Vn")} {currency}
           </p>
           <p className="text-sm text-gray-700">Bao gồm VAT</p>
         </div>

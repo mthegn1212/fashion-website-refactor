@@ -41,7 +41,7 @@ const Profile = () => {
     <>
       {isLoading && <Spinner />}
       {profile && (
-        <div className="min-h-screen border p-2 shadow  border-gray-200 rounded-lg bg-white">
+        <div className="min-h-screen m-5 sm:m-20 border p-2 shadow  border-gray-200 rounded-lg bg-white">
           <div className="flex flex-row ">
             <div className="w-1/3 ">
               <div className=" rounded-lg p-6">
