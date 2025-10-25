@@ -11,7 +11,11 @@ import brandRoutes from "./routes/brand.route.js";
 import categoryRoutes from "./routes/category.route.js";
 import vatiantRoutes from "./routes/variant.route.js";
 import uploadRoutes from "./routes/upload.route.js";
+<<<<<<< HEAD
 import cartRoutes from "./routes/cart.route.js";
+=======
+import notificationRoutes from "./routes/notification.route.js";
+>>>>>>> 28adca9e5f189fb3be86e90ba6665a8ff21d77eb
 import morgan from "morgan";
 
 dotenv.config();
@@ -28,6 +32,7 @@ app.use(cors());
 // });
 
 app.use(morgan("dev"));
+app.use(express.json());
 
 app.use("/api/uploads", uploadRoutes);
 // Gateway routes
@@ -38,6 +43,7 @@ app.use("/api/variants", vatiantRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/notifications", notificationRoutes);
 // test root
 app.get("/", (req, res) => {
   res.send(" API Gateway is running");
