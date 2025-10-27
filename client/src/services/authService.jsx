@@ -3,6 +3,15 @@ import { toast } from "react-toastify";
 
 export const authService = () => {
   const resource = "/api/auth";
+  const loginGoogle = async (credential) => {
+    try {
+      const res = await api.post(resource + "/google", { credential });
+      return res.data;
+    } catch (err) {
+      throw err.response.data;
+    }
+  };
+
   const loginAdmin = async ({ email, password }) => {
     try {
       const res = await api.post(resource + "/login-admin", {
@@ -81,6 +90,7 @@ export const authService = () => {
 
   return {
     loginAdmin,
+    loginGoogle,
     loginUser,
     logout,
     changePassword,

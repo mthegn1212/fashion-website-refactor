@@ -1,5 +1,4 @@
 import express from "express";
-import proxy from "express-http-proxy";
 import { checkAccessToken } from "../middleware/auth.middleware.js";
 import createServiceProxy from "../lib/proxyFactory.js";
 
@@ -12,6 +11,7 @@ const authServiceProxy = createServiceProxy(USER_SERVICE_URL);
 // Public routes
 router.post("/login", authServiceProxy);
 router.post("/login-admin", authServiceProxy);
+router.post("/google", authServiceProxy);
 router.post("/refresh-token", authServiceProxy);
 router.post("/forgot-password", authServiceProxy);
 router.post("/reset-password", authServiceProxy);

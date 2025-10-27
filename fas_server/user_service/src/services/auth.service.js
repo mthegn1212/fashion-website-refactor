@@ -2,7 +2,7 @@ import AuthToken from "../models/authToken.model.js";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import { resetPasswordTemplate } from "../utils/emailTemplate.js";
+
 // import { sendEmail } from "../services/email.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
@@ -89,14 +89,14 @@ const authService = {
     const user = await User.findOne({ email });
     if (!user) throw new ApiError(400, "User not found");
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = bcrypt.compare(password, user.password);
     if (!isMatch) {
       throw new ApiError(400, "Password is not match");
     } else {
       const accessToken = jwt.sign(
         { userId: user._id, email: user.email, role: user.role },
         process.env.JWT_SECRET,
-        { expiresIn: "30m" }
+        { expiresIn: "60m" }
       );
       const refreshToken = jwt.sign(
         { userId: user._id },
@@ -120,9 +120,61 @@ const authService = {
           email: user.email,
           role: user.role,
           name: user.name,
+          avatar: user.avatar && "",
         },
       };
     }
+  },
+
+  loginGoogle: async (payload) => {
+    const { email, name, picture, sub } = payload; // sub = Google user ID
+    if (!email) throw new Error("Google account missing email");
+
+    // // Find or create user
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        name: name,
+        email,
+        provider: "google",
+        avatar: picture,
+        googleId: sub,
+      });
+    } else if (user && user.provider !== "google") {
+      user.googleId = user.googleId || sub;
+      user.avatar = user.avatar || picture;
+      await user.save();
+    }
+    const accessToken = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: "60m" }
+    );
+    const refreshToken = jwt.sign(
+      { userId: user._id },
+      process.env.JWT_REFRESH_SECRET,
+      {
+        expiresIn: "2d",
+      }
+    );
+
+    await AuthToken.create({
+      user_id: user._id,
+      refreshToken,
+      type: "refresh",
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user._id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        avatar: user.avatar && "",
+      },
+    };
   },
 
   login_admin: async (email, password) => {
@@ -275,47 +327,3 @@ const authService = {
 };
 
 export default authService;
-
-// Reset password
-export const resetPassword = async (email, token, newPassword) => {
-  const user = await User.findOne({ email: email });
-
-  if (!user) {
-    throw new ApiError(
-      404,
-      "User Not Found",
-      "No account found with that email"
-    );
-  }
-
-  const storedToken = await AuthToken.findOne({
-    user_id: user._id,
-    token,
-    type: "forgot_password",
-  });
-
-  if (!storedToken) {
-    throw new ApiError(
-      400,
-      "Invalid Token",
-      "Reset token is invalid or expired"
-    );
-  }
-
-  user.password = await bcrypt.hash(newPassword, 10);
-  await user.save();
-
-  await storedToken.deleteOne();
-
-  return new ApiResponse(200, "Password reset successful", null);
-};
-
-// export default {
-//   login_admin,
-//   login,
-//   logout,
-//   refreshAccessToken,
-//   changePassword,
-//   resetPassword,
-//   forgotPassword,
-// };

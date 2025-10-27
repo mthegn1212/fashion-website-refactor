@@ -8,12 +8,12 @@ import {
   changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
-  guestCheckoutSchema,
 } from "../schemas/auth.schema.js";
 
 const router = express.Router();
 
 router.post("/login", validate(loginSchema), authController.login);
+router.post("/google", authController.googleLogin);
 router.post("/login-admin", validate(loginSchema), authController.login_admin);
 router.post("/logout", validate(logoutSchema), authController.logout);
 

@@ -5,7 +5,6 @@ import morgan from "morgan";
 import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import addressRoutes from "./routes/address.route.js";
-import adminRoutes from "./routes/admin.route.js";
 
 dotenv.config();
 const app = express();

@@ -16,9 +16,8 @@ export async function ensureIndex() {
           number_of_replicas: 0,
           analysis: {
             analyzer: {
-              product_text: {
-                type: "standard",
-                stopwords: "_english_",
+              vietnamese_text: {
+                type: "vietnamese",
               },
             },
           },
@@ -28,20 +27,14 @@ export async function ensureIndex() {
             id: { type: "keyword" },
             name: {
               type: "text",
-              analyzer: "product_text",
+              analyzer: "vietnamese_text",
               fields: { keyword: { type: "keyword" } },
             },
-            description: { type: "text", analyzer: "product_text" },
-            brand: { type: "keyword" },
-            category: { type: "keyword" },
-            price: { type: "float" },
-            inStock: { type: "boolean" },
-            createdAt: { type: "date" },
-            updatedAt: { type: "date" },
+            shortDescription: { type: "text", analyzer: "vietnamese_text" },
+            // description: { type: "text", analyzer: "vietnamese_text" },
           },
         },
       });
-      console.log(`✓ Created index '${ES_INDEX}' with default mapping`);
     } else {
       console.log(`✓ Index '${ES_INDEX}' already exists`);
     }

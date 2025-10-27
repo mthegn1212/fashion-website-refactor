@@ -111,25 +111,6 @@ const productController = {
     }
   },
 
-  isActiveProduct: async (req, res, next) => {
-    try {
-      console.log(req.body);
-      const product = await productService.isActiveProduct(
-        req.params.id,
-        req.body.isActive
-      );
-
-      return res.json(
-        new ApiResponse({
-          data: product,
-          message: "Product blocked successfully",
-        })
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
   getFeaturedProducts: async (req, res, next) => {
     try {
       const { page = 1, limit = 10 } = req.query;
@@ -225,93 +206,6 @@ const productController = {
           data: result.products,
           pagination: result.pagination,
           message: "Products by brand retrieved successfully",
-        })
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  searchProducts: async (req, res, next) => {
-    try {
-      const { page = 1, limit = 10, sort = "-createdAt" } = req.query;
-
-      const result = await productService.getProducts(
-        {},
-        {
-          page: parseInt(page),
-          limit: parseInt(limit),
-          sort,
-          search: req.query.q,
-        }
-      );
-
-      return res.json(
-        new ApiResponse({
-          data: result.products,
-          pagination: result.pagination,
-          message: "Products search completed successfully",
-        })
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  addProductImages: async (req, res, next) => {
-    try {
-      const product = await productService.addProductImages(
-        req.params.id,
-        req.files
-      );
-
-      return res.json(
-        new ApiResponse({
-          data: product,
-          message: "Product images added successfully",
-        })
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  setPrimaryImage: async (req, res, next) => {
-    try {
-      const { imageUrl } = req.body;
-
-      const product = await productService.setPrimaryImage(
-        req.params.id,
-        imageUrl
-      );
-
-      return res.json(
-        new ApiResponse({
-          data: product,
-          message: "Primary image set successfully",
-        })
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  // THÊM: Method removeProductImage (đang bị thiếu)
-  removeProductImage: async (req, res, next) => {
-    try {
-      const { imageUrl } = req.body;
-
-      // TẠM THỜI: Gọi updateProduct để xóa ảnh
-      // HOẶC: Thêm method removeProductImage trong service
-      const updatedProduct = await productService.updateProduct(req.params.id, {
-        $pull: { secondaryImages: imageUrl },
-        // Cần xử lý special case nếu đây là primaryImage
-      });
-
-      return res.json(
-        new ApiResponse({
-          data: updatedProduct,
-          message: "Image removed successfully",
         })
       );
     } catch (error) {

@@ -1,8 +1,39 @@
 import authService from "../services/auth.service.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
+import { OAuth2Client } from "google-auth-library";
 
 const authController = {
+  googleLogin: async (req, res) => {
+    const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+    try {
+      // Accept either 'credential' (from @react-oauth/google)
+      const idToken = req.body?.credential;
+      if (!idToken) {
+        return res.status(400).json({ message: "Missing Google ID token" });
+      }
+
+      const client = new OAuth2Client(GOOGLE_CLIENT_ID);
+      const ticket = await client.verifyIdToken({
+        idToken,
+        audience: GOOGLE_CLIENT_ID,
+      });
+      const payload = ticket.getPayload();
+      if (!payload) throw new Error("Invalid Google token payload");
+
+      const result = await authService.loginGoogle(payload);
+      return res.json(
+        new ApiResponse({
+          message: "login success",
+          data: result,
+        })
+      );
+    } catch (error) {
+      console.error("googleLogin error:", error?.message || error);
+      return res.status(401).json({ message: "Xác thực Google thất bại" });
+    }
+  },
+
   login: async (req, res, next) => {
     try {
       const { email, password } = req.body;
@@ -100,17 +131,6 @@ const authController = {
       next(error);
     }
   },
-
-  // Guest checkout
-  // guestCheckout: async (req, res) => {
-  //   const { name, email, address } = req.body;
-  //   const result = await authService.registerOrAttachGuest(
-  //     name,
-  //     email,
-  //     address
-  //   );
-  //   res.status(result.status).json(result);
-  // },
 
   resetPassword: async (req, res, next) => {
     try {

@@ -14,7 +14,9 @@ const reviewController = {
 
   getReviewsByProduct: async (req, res, next) => {
     try {
-      const response = await reviewService.getReviewsByProduct(req.params.productId);
+      const response = await reviewService.getReviewsByProduct(
+        req.params.productId
+      );
       return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
@@ -23,7 +25,10 @@ const reviewController = {
 
   updateReview: async (req, res, next) => {
     try {
-      const response = await reviewService.updateReview(req.params.id, req.body);
+      const response = await reviewService.updateReview(
+        req.params.id,
+        req.body
+      );
       return res.json(new ApiResponse({ data: response }));
     } catch (err) {
       next(err);
@@ -37,7 +42,7 @@ const reviewController = {
     } catch (err) {
       next(err);
     }
-  }
+  },
 };
 
 export default reviewController;

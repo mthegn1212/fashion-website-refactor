@@ -16,7 +16,6 @@ router.get("/slug/:slug", productServiceProxy);
 router.get("/category/:id", productServiceProxy);
 
 router.put("/:id", checkAccessToken, productServiceProxy);
-router.post("/block/:id", checkAccessToken, productServiceProxy);
 router.delete("/:id", checkAccessToken, productServiceProxy);
 
 // REVIEW ROUTES

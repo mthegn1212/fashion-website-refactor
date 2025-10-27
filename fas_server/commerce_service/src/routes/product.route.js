@@ -4,12 +4,10 @@ import {
   productUpdateSchema,
   productCreateSchema,
 } from "../schemas/product.schema.js";
-import { upload } from "../middlewares/upload.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 
 const router = express.Router();
 
-// Product creation với ảnh
 router.post(
   "/",
   validate(productCreateSchema),
@@ -17,10 +15,8 @@ router.post(
 );
 
 router.delete("/:id", productController.deleteProduct);
-// Get products với các filter
 router.get("/", productController.getProducts);
 
-// Update product (có thể có ảnh mới)
 router.put(
   "/:id",
   validate(productUpdateSchema),
@@ -30,26 +26,13 @@ router.put(
 router.get("/slug/:slug", productController.getProductBySlug);
 router.get("/category/:id", productController.getProductsByCategory);
 
-router.post("/block/:id", productController.isActiveProduct);
-
 router.get("/featured", productController.getFeaturedProducts);
-router.get("/search", productController.searchProducts);
+// router.get("/search", productController.searchProducts);
+
 router.get("/category/:categoryId", productController.getProductsByCategory);
 router.get("/brand/:brandId", productController.getProductsByBrand);
 
 // Get single product bằng ID hoặc slug
 router.get("/:id", productController.getProductById);
-
-// router.patch(
-//   "/:id/primary-image",
-//   validate({ imageUrl: Joi.string().uri().required() }), // Thêm schema nếu cần
-//   productController.setPrimaryImage
-// );
-
-// router.delete(
-//   "/:id/images",
-//   validate({ imageUrl: Joi.string().uri().required() }),
-//   productController.removeProductImage
-//);
 
 export default router;

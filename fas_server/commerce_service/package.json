@@ -8,6 +8,8 @@
   },
   "type": "module",
   "dependencies": {
+    "amqplib": "^0.10.4",
+    "axios": "^1.7.7",
     "bullmq": "^5.61.0",
     "cloudinary": "^2.7.0",
     "cookie-parser": "~1.4.4",

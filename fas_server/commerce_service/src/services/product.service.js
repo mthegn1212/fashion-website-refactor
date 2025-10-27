@@ -3,7 +3,6 @@ import Variant from "../models/variant.model.js";
 import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
 import UploadService from "./upload.service.js";
-import fs from "fs";
 
 class ProductService {
   async getProducts(req) {
@@ -276,34 +275,6 @@ class ProductService {
     return { message: "Product and related variants deleted" };
   }
 
-  async addProductImages(productId, files = []) {
-    const product = await Product.findById(productId);
-    if (!product) {
-      throw new ApiError(404, "Product not found");
-    }
-
-    if (files.length === 0) {
-      throw new ApiError(400, "No images provided");
-    }
-
-    const uploadedImages = await this.uploadImages(files, "products");
-
-    // Nếu chưa có primary image, set ảnh đầu tiên làm primary
-    if (!product.primaryImage) {
-      product.primaryImage = uploadedImages[0];
-      product.secondaryImages = uploadedImages.slice(1);
-    } else {
-      // Thêm vào secondary images
-      product.secondaryImages = [
-        ...(product.secondaryImages || []),
-        ...uploadedImages,
-      ].slice(0, 3); // Giới hạn 3 secondary images
-    }
-
-    await product.save();
-    return product;
-  }
-
   formatDisplayPrice(priceRange) {
     if (!priceRange || priceRange.min === 0) {
       return { formatted: "Liên hệ", min: 0, max: 0 };
@@ -346,61 +317,6 @@ class ProductService {
     });
 
     return sortedImages.slice(0, 10);
-  }
-
-  async uploadImages(files, folder) {
-    const uploadedImages = [];
-
-    for (const file of files) {
-      try {
-        const result = await cloudinary.uploader.upload(file.path, {
-          folder,
-          transformation: [
-            { width: 800, height: 800, crop: "limit" },
-            { quality: "auto" },
-            { format: "webp" },
-          ],
-        });
-
-        uploadedImages.push(result.secure_url);
-
-        // Delete temp file
-        if (fs.existsSync(file.path)) {
-          fs.unlinkSync(file.path);
-        }
-      } catch (uploadError) {
-        console.error("Error uploading image:", uploadError);
-        if (fs.existsSync(file.path)) {
-          fs.unlinkSync(file.path);
-        }
-        throw new Error(`Image upload failed: ${uploadError.message}`);
-      }
-    }
-
-    return uploadedImages;
-  }
-
-  async removeProductImage(productId, imageUrl) {
-    const product = await Product.findById(productId);
-    if (!product) {
-      throw new ApiError(404, "Product not found");
-    }
-
-    // Kiểm tra nếu đây là ảnh chính
-    if (product.image === imageUrl) {
-      throw new ApiError(
-        400,
-        "Cannot remove primary image. Set another image as primary first."
-      );
-    }
-
-    // Xóa khỏi images list nếu có
-    product.images = (
-      Array.isArray(product.images) ? product.images : []
-    ).filter((img) => img !== imageUrl);
-
-    await product.save();
-    return product;
   }
 
   prepareProductData(data) {

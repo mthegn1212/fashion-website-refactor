@@ -1,6 +1,7 @@
 // src/server.js
 import app from "./app.js";
 import { ensureIndex, esClientInfo } from "./config/es.js";
+import { startProductConsumer } from "./messaging/consumer.js";
 
 const PORT = Number(process.env.PORT);
 
@@ -8,13 +9,15 @@ async function startServer() {
   try {
     console.log("=== STARTING SEARCH SERVICE ===");
 
-    // await ensureIndex();
+    await ensureIndex();
     await esClientInfo();
+    // Start RabbitMQ consumer (non-blocking)
+    startProductConsumer().catch((err) => {
+      console.error("Failed to start RabbitMQ consumer:", err?.message || err);
+    });
 
     const server = app.listen(PORT, "0.0.0.0", () => {
       console.log(`Search service running on port ${PORT}`);
-      console.log(`Health check: http://localhost:${PORT}/`);
-      console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
     });
 
     server.on("error", (error) => {

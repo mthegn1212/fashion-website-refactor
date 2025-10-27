@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "../store/authStore";
 import { useMutation } from "@tanstack/react-query";
 import { authService } from "../services/authService";
+import GoogleLoginButton from "../component/common/GoogleLoginButton";
 const Login = () => {
   const { navigate } = useContext(ShopContext);
   const [email, setEmail] = useState("");
@@ -163,6 +164,7 @@ const Login = () => {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              <GoogleLoginButton />
               <button
                 type="submit"
                 className="block w-full bg-indigo-600 mt-5 py-2 rounded-2xl hover:bg-indigo-700 hover:-translate-y-1 transition-all duration-500 text-white font-semibold mb-2"

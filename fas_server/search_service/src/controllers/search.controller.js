@@ -4,31 +4,30 @@ import { esClient, ES_INDEX } from "../config/es.js";
 class SearchController {
   async search(req, res, next) {
     try {
-      const {
-        q = "",
-        from = 0,
-        size = 20,
-        brand,
-        category,
-        minPrice,
-        maxPrice,
-      } = req.query;
+      const { q = "", from = 0, size = 10, minPrice, maxPrice } = req.query;
 
+      // ✅ 1. Tạo các điều kiện tìm kiếm
       const must = [];
-      if (q) {
+      const filter = [];
+
+      // --- Tìm kiếm full-text ---
+      const queryTerm = q.toString();
+      if (queryTerm && queryTerm.trim() !== "") {
         must.push({
           multi_match: {
-            query: q,
-            fields: ["name^3", "description"],
+            query: queryTerm,
+            fields: [
+              "name^3", // chỉ tìm theo name
+              "shortDescription^2", // và shortDescription
+            ],
             type: "best_fields",
-            fuzziness: "AUTO",
+            fuzziness: "AUTO", // cho phép tìm gần đúng ("ao thun" ra "áo thun")
+            operator: "and",
           },
         });
       }
 
-      const filter = [];
-      if (brand) filter.push({ term: { brand } });
-      if (category) filter.push({ term: { category } });
+      // --- Bộ lọc khoảng giá ---
       if (minPrice || maxPrice) {
         const range = {};
         if (minPrice) range.gte = Number(minPrice);
@@ -36,10 +35,11 @@ class SearchController {
         filter.push({ range: { price: range } });
       }
 
+      // ✅ 2. Tạo body truy vấn
       const body = {
         query: {
           bool: {
-            must,
+            must: must.length ? must : [{ match_all: {} }],
             filter,
           },
         },
@@ -48,15 +48,26 @@ class SearchController {
         sort: [{ _score: "desc" }, { createdAt: "desc" }],
       };
 
-      const result = await esClient.search({ index: ES_INDEX, body });
+      // ✅ 3. Gửi truy vấn
+      const result = await esClient.search({
+        index: ES_INDEX,
+        body,
+      });
+
       const hits = result.hits?.hits || [];
 
+      // ✅ 4. Trả về dữ liệu
       res.json({
         success: true,
         total: result.hits?.total?.value || 0,
-        items: hits.map((h) => ({ id: h._id, score: h._score, ...h._source })),
+        items: hits.map((h) => ({
+          id: h._id,
+          score: h._score,
+          ...h._source,
+        })),
       });
     } catch (err) {
+      console.error("Elasticsearch search error:", err.meta?.body || err);
       next(err);
     }
   }
@@ -145,6 +156,218 @@ class SearchController {
       });
 
       res.json({ success: true, message: `Index ${ES_INDEX} reset` });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  // Sync a single product by calling commerce_service then index into ES
+  async syncProductById(req, res, next) {
+    try {
+      const { id } = req.params;
+      if (!id)
+        return res
+          .status(400)
+          .json({ success: false, message: "id is required" });
+
+      const base =
+        process.env.COMMERCE_SERVICE_URL || "http://commerce_service:8002";
+      const url = `${base}/api/products/${encodeURIComponent(id)}`;
+
+      const resp = await fetch(url, {
+        headers: { Accept: "application/json" },
+      });
+      if (!resp.ok) {
+        return res.status(502).json({
+          success: false,
+          message: `Failed to fetch product from commerce_service: ${resp.status}`,
+        });
+      }
+      const payload = await resp.json();
+      const product = payload?.data || payload?.product || payload; // handle ApiResponse or raw
+      if (!product?._id) {
+        return res.status(404).json({
+          success: false,
+          message: "Product not found or invalid response",
+        });
+      }
+
+      // Build search document
+      const doc = {
+        id: String(product._id),
+        name: product.name,
+        shortDescription: product.shortDescription || "",
+        description: `${product.shortDescription || ""}\n\n${
+          product.longDescription || ""
+        }`.trim(),
+        brand: String(product.brand?._id || product.brand || "").toLowerCase(),
+        category: String(
+          product.category?._id || product.category || ""
+        ).toLowerCase(),
+        price: product.cachedPrice?.min ?? 0,
+        inStock: Array.isArray(product.variants)
+          ? product.variants.some(
+              (v) =>
+                v?.isInStock || (typeof v?.stock === "number" && v.stock > 0)
+            )
+          : false,
+        createdAt: product.createdAt,
+        updatedAt: product.updatedAt,
+      };
+
+      await esClient.index({
+        index: ES_INDEX,
+        id: doc.id,
+        document: doc,
+        refresh: "wait_for",
+      });
+      return res.json({ success: true, message: "Indexed", doc });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  // Sync all products from commerce_service into Elasticsearch (DEV utility)
+  async syncAllProducts(req, res, next) {
+    try {
+      const base =
+        process.env.COMMERCE_SERVICE_URL || "http://commerce_service:8002";
+      const limit = Number(req.query.limit) || 200; // import chunk size when pagination is supported
+      const sort = encodeURIComponent(req.query.sort || "-createdAt");
+
+      let totalFetched = 0;
+      let totalIndexed = 0;
+      let totalErrors = 0;
+
+      // Attempt to use a paginated endpoint first
+      const tryPage = async (page) => {
+        const url = `${base}/api/products?page=${page}&limit=${limit}&sort=${sort}`;
+        const resp = await fetch(url, {
+          headers: { Accept: "application/json" },
+        });
+        if (!resp.ok) throw new Error(`Fetch failed ${resp.status}`);
+        const payload = await resp.json();
+        // Two possible shapes:
+        // 1) { data: { products: [...], pagination: {...} } }
+        // 2) { data: [ ... ] }
+        let products = [];
+        let pagination = undefined;
+        if (Array.isArray(payload?.data)) {
+          // Non-paginated shape (entire dataset)
+          products = payload.data;
+        } else if (payload?.data?.products) {
+          products = payload.data.products;
+          pagination = payload.data.pagination || payload.pagination;
+        } else if (Array.isArray(payload)) {
+          products = payload;
+        }
+
+        return { products, pagination };
+      };
+
+      // Fetch first page to detect shape
+      const first = await tryPage(1);
+      if (first.products.length === 0) {
+        return res.json({
+          success: true,
+          message: "No products to index",
+          totalFetched: 0,
+          totalIndexed: 0,
+        });
+      }
+
+      const docsFrom = (product) => ({
+        id: String(product._id),
+        name: product.name,
+        shortDescription: product.shortDescription || "",
+        description: `${product.shortDescription || ""}\n\n${
+          product.longDescription || ""
+        }`.trim(),
+        brand: String(product.brand?._id || product.brand || "").toLowerCase(),
+        category: String(
+          product.category?._id || product.category || ""
+        ).toLowerCase(),
+        price: product.cachedPrice?.min ?? 0,
+        inStock: false, // unknown without variants; can be updated later via events
+        createdAt: product.createdAt,
+        updatedAt: product.updatedAt,
+      });
+
+      const bulkIndex = async (items) => {
+        if (!items.length) return { errors: 0 };
+        const ops = [];
+        for (const it of items) {
+          if (!it?.id) continue;
+          ops.push({ index: { _index: ES_INDEX, _id: String(it.id) } });
+          ops.push(it);
+        }
+        const resp = await esClient.bulk({
+          refresh: "wait_for",
+          operations: ops,
+        });
+        const errored = resp.items?.filter((it) => it.index?.error) || [];
+        return { errors: errored.length };
+      };
+
+      // If non-paginated (entire dataset returned at page 1), just index all
+      if (
+        !first.pagination &&
+        first.products.length > 0 &&
+        first.products.length >= limit
+      ) {
+        // Might still be paginated but unknown; proceed with loop using page until empty
+      }
+
+      if (!first.pagination && first.products.length > 0) {
+        // Assume full dataset
+        const products = first.products;
+        totalFetched = products.length;
+        // chunking
+        const chunkSize = 1000;
+        for (let i = 0; i < products.length; i += chunkSize) {
+          const batch = products.slice(i, i + chunkSize).map(docsFrom);
+          const { errors } = await bulkIndex(batch);
+          totalIndexed += batch.length - errors;
+          totalErrors += errors;
+        }
+
+        return res.json({
+          success: true,
+          totalFetched,
+          totalIndexed,
+          totalErrors,
+        });
+      }
+
+      // Paginated path
+      let page = 1;
+      const chunkSize = 1000; // ES bulk chunk
+      let currentProducts = first.products;
+      let hasMore = true;
+
+      while (hasMore) {
+        totalFetched += currentProducts.length;
+        // bulk in chunks
+        for (let i = 0; i < currentProducts.length; i += chunkSize) {
+          const batch = currentProducts.slice(i, i + chunkSize).map(docsFrom);
+          const { errors } = await bulkIndex(batch);
+          totalIndexed += batch.length - errors;
+          totalErrors += errors;
+        }
+
+        // next page
+        page += 1;
+        const next = await tryPage(page);
+        currentProducts = next.products;
+        hasMore = Array.isArray(currentProducts) && currentProducts.length > 0;
+      }
+
+      return res.json({
+        success: true,
+        totalFetched,
+        totalIndexed,
+        totalErrors,
+      });
     } catch (err) {
       next(err);
     }

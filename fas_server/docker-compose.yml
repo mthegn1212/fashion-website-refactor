@@ -34,25 +34,28 @@ services:
       - /app/node_modules
     networks:
       - backend
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
-  order_service:
-    build:
-      context: ./order_service
-      dockerfile: Dockerfile
-    container_name: fas_order_service
-    restart: always
-    env_file:
-      - ./order_service/.env
-    command: npm run dev
-    ports:
-      - "8003:8003"
-    volumes:
-      - ./order_service/src:/app/src
-      - /app/node_modules
-    networks:
-      - backend
-    # depends_on:
-    #   - rabbitmq
+  # order_service:
+  #   build:
+  #     context: ./order_service
+  #     dockerfile: Dockerfile
+  #   container_name: fas_order_service
+  #   restart: always
+  #   env_file:
+  #     - ./order_service/.env
+  #   command: npm run dev
+  #   ports:
+  #     - "8003:8003"
+  #   volumes:
+  #     - ./order_service/src:/app/src
+  #     - /app/node_modules
+  #   networks:
+  #     - backend
+  # depends_on:
+  #   - rabbitmq
 
   # notification_service:
   #   build:
@@ -74,25 +77,25 @@ services:
   #     rabbitmq:
   #       condition: service_healthy
 
-  # rabbitmq:
-  #   image: rabbitmq:3.13-management-alpine
-  #   container_name: fas_rabbitmq
-  #   restart: always
-  #   ports:
-  #     - "5672:5672"
-  #     - "15672:15672"
-  #   environment:
-  #     - RABBITMQ_DEFAULT_USER=admin
-  #     - RABBITMQ_DEFAULT_PASS=admin123 # truy cập http://localhost:15672 tk và pass này để vào quản lý rabbitmq
-  #   volumes:
-  #     - rabbitmq_data:/var/lib/rabbitmq
-  #   networks:
-  #     - backend
-  #   healthcheck:
-  #     test: ["CMD", "rabbitmq-diagnostics", "ping"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: fas_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   search_service:
     build:
@@ -103,7 +106,10 @@ services:
     env_file:
       - ./search_service/.env
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     command: npm run dev
     ports:
       - "8004:8004"
@@ -124,12 +130,13 @@ services:
     depends_on:
       - user_service
       - commerce_service
+    command: npm run dev
     ports:
       - "8000:8000"
-    command: npm run dev
     volumes:
       - ./api_gateway/src:/app/src
       - /app/node_modules
+
     networks:
       - backend
 
@@ -166,7 +173,8 @@ services:
 volumes:
   es_data:
     driver: local
-  # rabbitmq_data:
+  rabbitmq_data:
+    driver: local
 
 networks:
   backend:
