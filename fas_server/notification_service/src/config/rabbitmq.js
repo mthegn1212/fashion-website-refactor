@@ -5,71 +5,41 @@ let channel = null;
 
 export const connectRabbitMQ = async () => {
   try {
-    connection = await amqp.connect(process.env.RABBITMQ_URL || "amqp://localhost");
+    const url = process.env.RABBITMQ_URL || "amqp://localhost:5672";
+    connection = await amqp.connect(url);
     channel = await connection.createChannel();
-    
-    // Tạo exchange và queue cho notifications
-    await channel.assertExchange("order_events", "topic", { durable: true });
-    await channel.assertQueue("notification_queue", { durable: true });
-    
-    // Bind queue với routing keys
-    await channel.bindQueue("notification_queue", "order_events", "order.created"); // đổi nè
-    await channel.bindQueue("notification_queue", "order_events", "order.completed"); // đổi nè
-    await channel.bindQueue("notification_queue", "order_events", "order.cancelled"); // đổi nè
-    
-    console.log("✅ RabbitMQ Connected");
+    console.log(" RabbitMQ connected", url);
     return channel;
   } catch (error) {
-    console.error("❌ RabbitMQ Connection Error:", error);
+    console.error("RabbitMQ connection error:", error);
     throw error;
   }
 };
 
 export const getChannel = () => {
-  if (!channel) {
-    throw new Error("RabbitMQ channel not initialized");
-  }
+  if (!channel) throw new Error("RabbitMQ channel not initialized");
   return channel;
 };
 
-export const publishEvent = async (exchange, routingKey, data) => {
-  try {
-    const ch = getChannel();
-    ch.publish(
-      exchange,
-      routingKey,
-      Buffer.from(JSON.stringify(data)),
-      { persistent: true }
-    );
-    console.log(`📤 Event published: ${routingKey}`, data);
-  } catch (error) {
-    console.error("❌ Publish event error:", error);
-    throw error;
-  }
+export const assertQueue = async (queueName) => {
+  const ch = getChannel();
+  await ch.assertQueue(queueName, { durable: true });
 };
 
-export const consumeEvents = async (queue, callback) => {
-  try {
-    const ch = getChannel();
-    
-    await ch.consume(queue, async (msg) => {
-      if (msg !== null) {
-        const data = JSON.parse(msg.content.toString());
-        console.log(`📥 Event received from ${queue}:`, data);
-        
-        try {
-          await callback(data);
-          ch.ack(msg); // Acknowledge message
-        } catch (error) {
-          console.error("Error processing message:", error);
-          ch.nack(msg, false, true); // Requeue if failed
-        }
-      }
-    });
-    
-    console.log(`👂 Listening on queue: ${queue}`);
-  } catch (error) {
-    console.error("❌ Consume events error:", error);
-    throw error;
-  }
+export const consumeQueue = async (queueName, handler) => {
+  const ch = getChannel();
+  await assertQueue(queueName);
+  ch.prefetch(10);
+  await ch.consume(queueName, async (msg) => {
+    if (!msg) return;
+    const payload = JSON.parse(msg.content.toString());
+    try {
+      await handler(payload);
+      ch.ack(msg);
+    } catch (err) {
+      console.error("Handler error, discarding message:", err);
+      ch.nack(msg, false, false);
+    }
+  });
+  console.log(` Listening on queue '${queueName}'`);
 };

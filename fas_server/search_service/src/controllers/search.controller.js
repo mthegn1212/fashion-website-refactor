@@ -196,6 +196,8 @@ class SearchController {
       const doc = {
         id: String(product._id),
         name: product.name,
+        slug: product.slug,
+        image: product.image || "",
         shortDescription: product.shortDescription || "",
         description: `${product.shortDescription || ""}\n\n${
           product.longDescription || ""
@@ -227,7 +229,6 @@ class SearchController {
     }
   }
 
-  // Sync all products from commerce_service into Elasticsearch (DEV utility)
   async syncAllProducts(req, res, next) {
     try {
       const base =
@@ -279,6 +280,8 @@ class SearchController {
       const docsFrom = (product) => ({
         id: String(product._id),
         name: product.name,
+        slug: product.slug,
+        image: product.image || "",
         shortDescription: product.shortDescription || "",
         description: `${product.shortDescription || ""}\n\n${
           product.longDescription || ""

@@ -1,12 +1,19 @@
-FROM node:18-alpine
-RUN apk add --no-cache curl
+FROM node:20-slim
 
 WORKDIR /app
 
+# Copy package files
 COPY package*.json ./
-RUN npm install
 
+# Install dependencies
+RUN npm ci
+RUN npm install -g nodemon
+
+# Copy source code
 COPY . .
 
-EXPOSE 8004
-CMD ["npm", "run", "start"]
+# Expose port
+EXPOSE 5005
+
+# Start the application
+CMD ["nodemon", "src/server.js"]

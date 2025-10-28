@@ -2,16 +2,14 @@ import { useContext } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
+import api from "./api";
 export const orderService = () => {
   const { backendUrl, token } = useContext(ShopContext);
   const resource = "/api/order/";
+
   const getAllOrder = async () => {
     try {
-      const res = await axios.get(backendUrl + resource, {
-        headers: {
-          token,
-        },
-      });
+      const res = await api.get(resource, {});
       if (!res.data.success) {
         toast.error(res.data.message);
         return null;
@@ -21,7 +19,7 @@ export const orderService = () => {
     } catch (err) {
       toast.error("Failed to fetch categories: " + (err.message || ""));
       console.error(err);
-      return null;
+      throw err;
     }
   };
 

@@ -11,6 +11,8 @@ import categoryRoutes from "./routes/category.route.js";
 import vatiantRoutes from "./routes/variant.route.js";
 import uploadRoutes from "./routes/upload.route.js";
 import cartRoutes from "./routes/cart.route.js";
+import ordersRoutes from "./routes/order.route.js";
+import searchRoutes from "./routes/search.route.js";
 // import notificationRoutes from "./routes/notification.route.js";
 import morgan from "morgan";
 
@@ -30,6 +32,8 @@ app.use("/api/variants", vatiantRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/orders", ordersRoutes);
+app.use("/api/search", searchRoutes);
 // app.use("/api/notifications", notificationRoutes);
 // test root
 app.get("/", (req, res) => {

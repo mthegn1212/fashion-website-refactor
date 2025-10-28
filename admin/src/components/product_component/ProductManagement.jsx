@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Paginate from "../common/Paginate";
-import { productService } from "@services/productService";
+
 import ProductFeature from "./ProductFeature";
 import ProductTable from "./ProductTable";
 

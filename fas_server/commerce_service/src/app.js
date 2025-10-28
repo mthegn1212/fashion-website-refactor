@@ -8,7 +8,7 @@ import tagRoutes from "./routes/tag.route.js";
 import variantRoutes from "./routes/variant.route.js";
 import uploadRoutes from "./routes/upload.route.js";
 import cartRoutes from "./routes/cart.route.js";
-
+import orderRoutes from "./routes/order.route.js";
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import morgan from "morgan";
 
@@ -34,6 +34,7 @@ app.use("/api/tags", tagRoutes);
 app.use("/api/variants", variantRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
 
 // error handler
 app.use(errorHandler);

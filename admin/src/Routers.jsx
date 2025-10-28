@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import OverView from "./pages/OverView";
-import Orders from "./pages/Orders";
+import OrderPage from "./pages/OrderPage";
 import Customers from "./pages/Customers";
 import Inbox from "./pages/Inbox";
 import CategoryBrandManager from "./pages/CategoriesAndBrand";
@@ -19,7 +19,7 @@ const Routers = () => {
         <Route path="/products/add" element={<AddProductForm />} />
 
         <Route path="/customers" element={<Customers />} />
-        <Route path="/orders" element={<Orders />} />
+        <Route path="/orders" element={<OrderPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/categories" element={<CategoryBrandManager />} />

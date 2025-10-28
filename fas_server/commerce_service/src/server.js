@@ -10,7 +10,7 @@ async function startServer() {
     await connectDB();
 
     const server = app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Product service running on port ${PORT}`);
+      console.log(`Commerce service running on port ${PORT}`);
     });
 
     // Handle server errors

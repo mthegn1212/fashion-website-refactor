@@ -30,8 +30,9 @@ export async function ensureIndex() {
               analyzer: "vietnamese_text",
               fields: { keyword: { type: "keyword" } },
             },
+            slug: { type: "keyword" },
+            image: { type: "keyword" },
             shortDescription: { type: "text", analyzer: "vietnamese_text" },
-            // description: { type: "text", analyzer: "vietnamese_text" },
           },
         },
       });
