@@ -3,21 +3,45 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { ShopContext } from "../context/ShopContext";
 import api from "./api";
+
 export const orderService = () => {
   const { backendUrl, token } = useContext(ShopContext);
-  const resource = "/api/order/";
+  const resource = "/api/orders/";
 
-  const getAllOrder = async () => {
+  const getAllOrder = async (params = {}) => {
     try {
-      const res = await api.get(resource, {});
+      const res = await api.get(resource + "all", {
+        params: {
+          page: params.page || 1,
+          limit: params.limit || 10,
+          status: params.status !== "all" ? params.status : undefined,
+          search: params.search || undefined,
+        },
+      });
       if (!res.data.success) {
         toast.error(res.data.message);
         return null;
       }
 
+      // Trả về cả data và pagination
       return res.data.data;
     } catch (err) {
-      toast.error("Failed to fetch categories: " + (err.message || ""));
+      toast.error("Failed to fetch orders: " + (err.message || ""));
+      console.error(err);
+      throw err;
+    }
+  };
+
+  const getOrderById = async (id) => {
+    try {
+      const res = await api.get(resource + id);
+      if (!res.data.success) {
+        toast.error(res.data.message);
+        return null;
+      }
+      return res.data.data;
+    } catch (err) {
+      toast.error("Failed to fetch order detail: " + (err.message || ""));
       console.error(err);
       throw err;
     }
@@ -64,6 +88,7 @@ export const orderService = () => {
 
   return {
     getAllOrder,
+    getOrderById,
     UpdateOrderStatus,
     deleteOrder,
   };

@@ -7,7 +7,6 @@ const ProductSchema = new mongoose.Schema(
       required: [true, "Product name is required"],
       trim: true,
       maxlength: [200, "Product name cannot exceed 200 characters"],
-      index: true,
     },
     shortDescription: {
       type: String,
@@ -25,7 +24,6 @@ const ProductSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Brand",
       required: [true, "Brand reference is required"],
-      index: true,
     },
     category: {
       type: mongoose.Schema.Types.ObjectId,

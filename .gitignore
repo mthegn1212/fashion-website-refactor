@@ -23,7 +23,3 @@ jspm_packages/
 .temp
 .cache
 
-# Vite logs files
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-

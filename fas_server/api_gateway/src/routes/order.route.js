@@ -17,7 +17,8 @@ router.post("/claim", checkAccessToken, productServiceProxy);
 // Get orders by email (supports both guest and logged-in users)
 router.get("/by-email", productServiceProxy);
 
-router.get("/all", checkAccessToken, checkRole(["admin"]), productServiceProxy);
+// checkRole(["admin"]);
+router.get("/all", checkAccessToken, productServiceProxy);
 
 router.get("/my-orders", checkAccessToken, productServiceProxy);
 

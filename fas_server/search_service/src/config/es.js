@@ -17,7 +17,8 @@ export async function ensureIndex() {
           analysis: {
             analyzer: {
               vietnamese_text: {
-                type: "vietnamese",
+                type: "standard",
+                stopwords: "_none_",
               },
             },
           },

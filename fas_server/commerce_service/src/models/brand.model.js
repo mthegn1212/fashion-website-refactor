@@ -32,7 +32,7 @@ const BrandSchema = new mongoose.Schema(
 );
 
 // Index cho search và performance
-BrandSchema.index({ name: 1 });
+// name đã có unique index tự động, không cần index riêng
 BrandSchema.index({ isActive: 1 });
 BrandSchema.index({ createdAt: -1 });
 

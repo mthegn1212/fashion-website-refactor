@@ -8,14 +8,12 @@ const TagSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       maxlength: [50, "Tag name cannot exceed 50 characters"],
-      index: true,
     },
     slug: {
       type: String,
       unique: true,
       lowercase: true,
       trim: true,
-      index: true,
     },
     isActive: {
       type: Boolean,

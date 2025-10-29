@@ -8,6 +8,7 @@ import ProfilePage from "./pages/ProfilePage";
 import ProductPage from "./pages/ProductPage";
 import AddProductForm from "./components/product_component/AddProductForm";
 import ProductDetailPage from "./components/product_component/ProductDetailPage";
+import OrderDetail from "./components/order_component/OrderDetail";
 
 const Routers = () => {
   return (
@@ -20,6 +21,7 @@ const Routers = () => {
 
         <Route path="/customers" element={<Customers />} />
         <Route path="/orders" element={<OrderPage />} />
+        <Route path="/orders/:id" element={<OrderDetail />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/categories" element={<CategoryBrandManager />} />

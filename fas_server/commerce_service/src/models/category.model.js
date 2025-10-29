@@ -8,7 +8,6 @@ const CategorySchema = new mongoose.Schema(
       unique: true,
       trim: true,
       maxlength: [100, "Category name cannot exceed 100 characters"],
-      index: true,
     },
     description: {
       type: String,

@@ -15,6 +15,7 @@ services:
       - /app/node_modules
     networks:
       - backend
+
     # depends_on:
     #   - rabbitmq
 
@@ -26,6 +27,7 @@ services:
     restart: always
     env_file:
       - ./commerce_service/.env
+
     command: npm run dev
     ports:
       - "8002:8002"
@@ -34,28 +36,10 @@ services:
       - /app/node_modules
     networks:
       - backend
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
 
-  # order_service:
-  #   build:
-  #     context: ./order_service
-  #     dockerfile: Dockerfile
-  #   container_name: fas_order_service
-  #   restart: always
-  #   env_file:
-  #     - ./order_service/.env
-  #   command: npm run dev
-  #   ports:
-  #     - "8003:8003"
-  #   volumes:
-  #     - ./order_service/src:/app/src
-  #     - /app/node_modules
-  #   networks:
-  #     - backend
-  # depends_on:
-  #   - rabbitmq
+    # depends_on:
+    #   rabbitmq:
+    #     condition: service_healthy
 
   # notification_service:
   #   build:

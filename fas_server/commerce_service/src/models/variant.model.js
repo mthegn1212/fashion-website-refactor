@@ -6,7 +6,6 @@ const VariantSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
       required: [true, "Product reference is required"],
-      index: true,
     },
     sku: {
       type: String,
@@ -24,7 +23,6 @@ const VariantSchema = new mongoose.Schema(
     attributesKey: {
       type: String,
       required: true,
-      index: true,
     },
     price: {
       type: Number,

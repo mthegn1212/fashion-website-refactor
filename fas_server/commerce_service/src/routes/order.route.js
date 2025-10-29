@@ -38,7 +38,7 @@ router.post("/claim", requireUser, orderController.claimGuestOrders);
 // Get orders by email (supports both guest and logged-in users)
 router.get("/by-email", optionalAuth, orderController.getOrdersByEmail);
 
-router.get("/all", orderController.getAllOrders);
+router.get("/all", optionalAuth, orderController.getAllOrders);
 
 router.get("/my-orders", requireUser, orderController.getMyOrders);
 
