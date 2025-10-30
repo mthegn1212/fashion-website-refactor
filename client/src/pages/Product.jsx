@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import RelatedProducts from "../component/RelatedProducts";
+import RelatedProducts from "../component/product_component/RelatedProducts";
 import { productService } from "../services/productService";
 import { useQuery } from "@tanstack/react-query";
 import ProductCartItem from "../component/product_component/ProductCartItem";

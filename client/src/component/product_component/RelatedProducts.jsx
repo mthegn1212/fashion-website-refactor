@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { ShopContext } from "../context/ShopContext";
-import Title from "./Title";
-import ProductItem from "../component/product_component/ProductItem";
-import { productService } from "../services/productService";
+
+import Title from "../common/Title";
+import ProductItem from "./ProductItem";
+import { productService } from "../../services/productService";
 import { useQuery } from "@tanstack/react-query";
 
 const RelatedProducts = ({ category }) => {

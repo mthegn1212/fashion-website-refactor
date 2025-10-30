@@ -2,8 +2,8 @@ import { useContext, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { productService } from "../../services/productService";
-import { ShopContext } from "../../context/ShopContext";
-import Spinner from "../Spinner";
+
+import Spinner from "../common/Spinner";
 import ProductCartItem from "./ProductCartItem";
 
 const AddCartModal = ({ product, setShowModal }) => {

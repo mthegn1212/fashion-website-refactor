@@ -1,4 +1,4 @@
-import Title from "../component/Title";
+import Title from "../component/common/Title";
 import CartTotal from "../component/cart_component/CartTotal";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
@@ -7,8 +7,7 @@ import CartItem from "../component/cart_component/CartItem";
 import PolicySection from "../component/cart_component/PolicySection";
 
 const Cart = () => {
-  const { cartItems, currency } = useContext(ShopContext);
-  // items are rendered via CartItem; summary is in CartTotal
+  const { cartItems } = useContext(ShopContext);
 
   return (
     <>

@@ -37,7 +37,7 @@ const PaymentInfo = ({ paymentMethod, setPaymentMethod }) => {
 
           <label className="flex items-center cursor-pointer">
             <input
-              checked={paymentMethod === "cod"}
+              checked={paymentMethod === "COD"}
               onChange={(e) => setPaymentMethod(e.target.value)}
               type="radio"
               name="payment"

@@ -9,14 +9,14 @@ export const userService = () => {
 
   const register = async ({ name, email, password }) => {
     try {
-      const res = await axios.post(backendUrl + resource + "register", {
+      const res = await api.post(resource + "register", {
         name,
         email,
         password,
       });
       return res.data;
     } catch (err) {
-      throw err;
+      throw err.response.data;
     }
   };
 

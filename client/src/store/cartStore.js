@@ -119,12 +119,12 @@ const useCartStore = create(
           try {
             set({ isLoading: true });
             const cart = await cartService.clearCart();
-            const items = mapCartDocToItems(cart);
-            set({
-              cartItems: items,
-              ...calculateTotals(items),
-              isLoading: false,
-            });
+            // const items = mapCartDocToItems(cart);
+            // set({
+            //   cartItems: items,
+            //   ...calculateTotals(items),
+            //   isLoading: false,
+            // });
             toast.success("Cart cleared");
             return;
           } catch (e) {
@@ -134,7 +134,7 @@ const useCartStore = create(
           }
         }
         set({ cartItems: [], totalQuantity: 0, totalAmount: 0 });
-        toast.success("Cart cleared");
+        // toast.success("Cart cleared");
       },
 
       // Get cart item by product id and size

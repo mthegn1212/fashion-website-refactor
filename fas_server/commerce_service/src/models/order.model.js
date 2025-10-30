@@ -66,20 +66,13 @@ const OrderSchema = new mongoose.Schema(
       required: true,
       default: "COD",
     },
-
+    shippingFee: { type: Number, required: false, default: 0 },
     totalAmount: { type: Number, required: true, default: 0 },
     notes: { type: String, default: "" },
 
     status: {
       type: String,
-      enum: [
-        "pending",
-        "confirmed",
-        "processing",
-        "shipped",
-        "delivered",
-        "cancelled",
-      ],
+      enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
       default: "pending",
     },
   },

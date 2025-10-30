@@ -30,5 +30,6 @@ router.patch(
   checkRole(["admin"]),
   productServiceProxy
 );
+router.delete("/:id", productServiceProxy);
 
 export default router;

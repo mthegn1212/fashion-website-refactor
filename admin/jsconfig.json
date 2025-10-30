@@ -9,5 +9,5 @@
       "@components/*": ["src/components/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "../client/src/component/order_component/OrderLine.jsx"]
 }

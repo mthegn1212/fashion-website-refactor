@@ -1,8 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ShopContext } from "../context/ShopContext";
-import { assets } from "../assets/assets";
-import { products } from "../assets/assets";
-import Title from "../component/Title";
+import { useEffect, useMemo, useState } from "react";
 
 import SortSection from "../component/filter_component/SortSection";
 import ProductSection from "../component/product_component/ProductSection";
@@ -10,7 +6,7 @@ import Filter from "../component/filter_component/Filter";
 import { productService } from "../services/productService";
 import { useQuery } from "@tanstack/react-query";
 import CurrentFilter from "../component/filter_component/CurrentFilter";
-import Spinner from "../component/Spinner";
+import Spinner from "../component/common/Spinner";
 const Collection = () => {
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [filters, setFilters] = useState({

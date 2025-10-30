@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
-import { ShopContext } from "../../context/ShopContext";
-import Title from "../Title";
+
+import Title from "../common/Title";
 import ProductItem from "../product_component/ProductItem";
 
 const BestSeller = ({ products, isLoading }) => {

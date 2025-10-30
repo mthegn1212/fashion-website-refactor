@@ -1,90 +1,85 @@
-import React, { use, useContext, useEffect, useState } from "react";
-import Title from "../component/Title";
+import { useContext, useEffect, useState } from "react";
 import CartTotal from "../component/cart_component/CartTotal";
 import { toast } from "react-toastify";
-import axios from "axios";
 import UserCheckout from "../component/order_component/UserCheckout";
 import PaymentInfo from "../component/order_component/PaymentInfo";
 import { useAuth } from "../store/authStore";
 import GuestCheckout from "../component/order_component/GuestCheckout";
+import { useMutation } from "@tanstack/react-query";
+import { orderService } from "../services/ordersService";
+
+import useCartStore from "../store/cartStore";
+
+import { validateOrderForm, createOrderData } from "../utils/orderHelpers";
+import { ShopContext } from "../context/ShopContext";
+
 const PlaceOrder = () => {
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState("COD");
   const { user, accessToken } = useAuth();
+  const { createOrder } = orderService();
+  const delivery_fee = 30000;
+  const { cartItems, clearCart, totalAmount } = useCartStore();
+  const [coupon, setCoupon] = useState(null);
+  const { navigate } = useContext(ShopContext);
   // Guest form data
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
-    phone: "",
     addressDetail: "",
-    note: "",
-    paymentMethod: "cod",
+    ward: "",
+    district: "",
+    province: "",
+    notes: "",
   });
 
   useEffect(() => {
     if (user) {
-      ((formData.fullName = user.name), (formData.email = user.email));
+      setFormData((prev) => ({
+        ...prev,
+        fullName: user.name || "",
+        email: user.email || "",
+      }));
     }
-  }, []);
+  }, [user]);
+
+  const addOrder = useMutation({
+    mutationFn: createOrder,
+    onSuccess: (data) => {
+      toast.success("Đặt hàng thành công!");
+      clearCart();
+      if (accessToken) {
+        navigate("/orders");
+      }
+      navigate("/cart");
+    },
+    onError: (error) => {
+      console.error("Order error:", error);
+      const errorMessage =
+        error.response?.data?.message || error.message || "Đặt hàng thất bại!";
+      toast.error(errorMessage);
+    },
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    formData.paymentMethod = paymentMethod;
-    toast.success("Tiến hành thanh toán");
 
-    // try {
-    //   if (paymentMethod === "cod") {
-    //     try {
-    //       const res = await axios.post(
-    //         backendUrl + "/api/orders/place",
-    //         orderData,
-    //         {
-    //           headers: {
-    //             token,
-    //           },
-    //         }
-    //       );
-    //       if (res.data.success) {
-    //         setCartItems({});
-    //         navigate("/orders");
-    //       } else {
-    //         toast.error(res.data.message);
-    //       }
-    //     } catch (error) {
-    //       console.log(error);
-    //       toast.error(error.message);
-    //     }
-    //   }
-    //   //stripe order
-    //   switch (paymentMethod) {
-    //     case "stripe":
-    //       const res = await axios.post(
-    //         backendUrl + "/api/orders/stripe",
-    //         orderData,
-    //         {
-    //           headers: {
-    //             token,
-    //           },
-    //         }
-    //       );
-    //       if (res.data.success) {
-    //         setCartItems({});
-    //         navigate("/orders");
-    //       } else {
-    //         toast.error(res.data.message);
-    //       }
+    const validation = validateOrderForm(formData, cartItems);
+    if (!validation.isValid) {
+      toast.warning(validation.message);
+      return;
+    }
 
-    //       break;
-    //     case "razorpay":
-    //       break;
+    const orderData = createOrderData({
+      user,
+      formData,
+      cartItems,
+      totalAmount,
+      paymentMethod,
+      delivery_fee,
+      coupon,
+    });
 
-    //     default:
-    //       // console.log("No payment method selected");
-    //       break;
-    //   }
-    // } catch (error) {
-    //   console.log(error);
-    //   toast.error(error.message);
-    // }
+    addOrder.mutate(orderData);
   };
 
   return (
@@ -109,10 +104,21 @@ const PlaceOrder = () => {
         />
         <button
           type="submit"
-          className="w-full bg-black text-center text-white py-3 px-6 rounded-md hover:bg-gray-800 transition-colors font-medium"
+          disabled={addOrder.isPending || cartItems.length === 0}
+          className={`w-full text-center text-white py-3 px-6 rounded-md font-medium transition-colors ${
+            addOrder.isPending || cartItems.length === 0
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-black hover:bg-gray-800"
+          }`}
         >
-          PLACE ORDER
+          {addOrder.isPending ? "Đang xử lý..." : "ĐẶT HÀNG"}
         </button>
+
+        {cartItems.length === 0 && (
+          <p className="text-center text-red-500 text-sm mt-2">
+            Giỏ hàng trống
+          </p>
+        )}
       </div>
     </form>
   );

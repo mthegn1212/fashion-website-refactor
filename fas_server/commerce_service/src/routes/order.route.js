@@ -46,4 +46,6 @@ router.get("/:id", optionalAuth, orderController.getOrderById);
 
 router.patch("/:id/status", requireUser, orderController.updateOrderStatus);
 
+router.delete("/:id", optionalAuth, orderController.deleteOrderById);
+
 export default router;

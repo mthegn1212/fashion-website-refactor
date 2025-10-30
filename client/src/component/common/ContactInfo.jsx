@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { assets } from "../assets/assets";
 import { RiArrowDropDownFill } from "react-icons/ri";
 import { FaPhoneAlt } from "react-icons/fa";
 

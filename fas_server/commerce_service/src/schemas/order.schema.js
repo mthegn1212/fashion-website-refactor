@@ -65,5 +65,6 @@ export const createOrderSchema = Joi.object({
     .default("COD"),
 
   totalAmount: Joi.number().min(0).required(),
+  shippingFee: Joi.number().min(0).optional(),
   notes: Joi.string().allow("").optional(),
 });

@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { assets } from "../../assets/assets";
+
 import { toast } from "react-toastify";
 import { orderService } from "../../services/ordersService";
 import DeleteConfirmModal from "../common/DeleteConfirmModal";
-import OrderDetail from "./OrderDetail";
+import { Link } from "react-router-dom";
+import { IoMdMore } from "react-icons/io";
+import Spinner from "../common/Spinner";
 
-const ActionButton = ({ order = null }) => {
+const ActionButton = ({ order_id }) => {
   const [showConfirm, setShowConfirm] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
   const queryClient = useQueryClient();
   const { deleteOrder } = orderService();
 
-  const { mutate: mutateDelete, isPending: isDeleting } = useMutation({
+  const { mutate: mutateDelete, isPending } = useMutation({
     mutationFn: deleteOrder,
     onSuccess: (res) => {
       if (res?.success) {
@@ -27,19 +28,14 @@ const ActionButton = ({ order = null }) => {
     },
   });
 
-  const handleView = (e) => {
-    e.preventDefault();
-    setShowDetail(true);
-  };
-
   const handleDelete = (e) => {
     e.preventDefault();
     setShowConfirm(true);
   };
 
   const confirmDelete = () => {
-    if (order?._id) {
-      mutateDelete({ id: order._id });
+    if (order_id) {
+      mutateDelete(order_id);
     }
   };
 
@@ -47,36 +43,35 @@ const ActionButton = ({ order = null }) => {
     <>
       {/* Delete Confirmation Modal */}
       {showConfirm && (
-        <DeleteConfirmModal
-          title="Xóa đơn hàng"
-          message={`Bạn có chắc chắn muốn xóa đơn hàng #${order?._id
-            ?.slice(-8)
-            .toUpperCase()} không?`}
-          onClose={() => setShowConfirm(false)}
-          onConfirm={confirmDelete}
-        />
-      )}
-
-      {/* Order Detail Modal */}
-      {showDetail && (
-        <OrderDetail orderId={order?._id} setShowDetail={setShowDetail} />
+        <>
+          <DeleteConfirmModal
+            title="Xóa đơn hàng"
+            message={`Bạn có chắc chắn muốn xóa đơn hàng #${order_id
+              ?.slice(-8)
+              .toUpperCase()} không?`}
+            onClose={() => setShowConfirm(false)}
+            onConfirm={confirmDelete}
+          />{" "}
+        </>
       )}
 
       <div className="relative flex items-center justify-end">
         <div className="group/action relative">
           <button className="p-2 rounded-full hover:bg-gray-100 transition w-10 h-10 flex items-center justify-center">
-            <img src={assets.more_vert} alt="Actions" className="w-6 h-6" />
+            <IoMdMore className="w-6 h-6" />
           </button>
-
+          {isPending && <Spinner />}
           <div
             id="dropdownDivider"
             className="z-20 absolute right-0 top-8 min-w-[9rem] bg-white border border-gray-200 rounded-lg shadow-lg group-hover/action:block hidden animate-fadeIn"
           >
             <ul className="py-2 text-sm text-gray-700">
-              <li onClick={handleView} className="cursor-pointer">
-                <span className="block px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition rounded">
-                  Xem chi tiết
-                </span>
+              <li className="cursor-pointer">
+                <Link to={`/orders/${order_id}`}>
+                  <span className="block px-4 py-2 hover:bg-blue-50 hover:text-blue-700 transition rounded">
+                    Xem chi tiết
+                  </span>
+                </Link>
               </li>
 
               <li onClick={handleDelete} className="cursor-pointer">

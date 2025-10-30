@@ -5,20 +5,18 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Spinner from "../common/Spinner";
 import { orderService } from "../../services/ordersService";
-import { FaTrashAlt, FaEye } from "react-icons/fa";
+
 import { toast } from "react-toastify";
 import ActionButton from "./ActionButton";
 
 const OrderTable = ({ displayed }) => {
-  const { deleteOrder, UpdateOrderStatus } = orderService();
+  const { updateOrderStatus } = orderService();
   const [showConfirm, setShowConfirm] = useState(false);
   const [order_id, setOrder_id] = useState("");
   const queryClient = useQueryClient();
-  const [showModal, setShowModal] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState(null);
 
   const { mutate: mutateStatus, isPending: isUpdating } = useMutation({
-    mutationFn: UpdateOrderStatus,
+    mutationFn: updateOrderStatus,
     onSuccess: (res) => {
       if (res.success) {
         queryClient.invalidateQueries(["orders"]);
@@ -54,7 +52,7 @@ const OrderTable = ({ displayed }) => {
 
   return (
     <div className="overflow-x-auto rounded-t-xl border border-gray-300 shadow-md bg-white">
-      {(isDeleting || isUpdating) && (
+      {isUpdating && (
         <div className="fixed z-40 inset-0 flex justify-center items-center bg-black/20">
           <Spinner />
         </div>
@@ -128,7 +126,7 @@ const OrderTable = ({ displayed }) => {
                 >
                   <option value="pending">Chờ xử lý</option>
                   <option value="confirmed">Đã xác nhận</option>
-                  <option value="shipping">Đang giao</option>
+                  <option value="shipped">Đang giao</option>
                   <option value="delivered">Đã giao</option>
                   <option value="cancelled">Đã hủy</option>
                   {/* enum: [ "pending", "confirmed", "processing", "shipped",
@@ -154,7 +152,7 @@ const OrderTable = ({ displayed }) => {
 
               {/* Nút thao tác */}
               <td className=" text-center border border-gray-400 gap-2">
-                <ActionButton />
+                <ActionButton order_id={order._id} />
               </td>
             </tr>
           ))}

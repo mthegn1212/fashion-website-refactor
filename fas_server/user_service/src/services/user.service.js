@@ -3,26 +3,14 @@ import Address from "../models/address.model.js";
 import ApiError from "../utils/apiError.js";
 import bcrypt from "bcrypt";
 
-function generateRandomPassword(length = 12) {
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-  let password = "";
-  for (let i = 0; i < length; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return password;
-}
-
 const userService = {
-  createUser: async (name, email, password, role = "user", address) => {
+  createUser: async (name, email, password, role = "user") => {
     const existing = await User.findOne({ email });
     if (existing) {
       throw new ApiError(400, "Email đã tồn tại", "Bad Request");
     }
 
-    // nếu không có password (guest checkout) → generate random
-    const rawPassword = password || generateRandomPassword();
-    const hashedPassword = await bcrypt.hash(rawPassword, 10);
+    const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
       name,

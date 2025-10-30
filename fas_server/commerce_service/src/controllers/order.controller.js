@@ -5,7 +5,7 @@ import ApiResponse from "../utils/apiResponse.js";
 const orderController = {
   createOrder: async (req, res, next) => {
     try {
-      const order = await orderService.createOrder(req.body, req.userId);
+      const order = await orderService.createOrder(req.body);
 
       return res.json(
         new ApiResponse({
@@ -56,7 +56,7 @@ const orderController = {
 
   getOrderById: async (req, res, next) => {
     try {
-      const order = await orderService.getOrderDetails(req.params.id, req.user);
+      const order = await orderService.getOrderDetails(req.params.id);
 
       return res.status(200).json(
         new ApiResponse({
@@ -121,10 +121,6 @@ const orderController = {
     }
   },
 
-  /**
-   * Get orders by email (for viewing order history)
-   * GET /api/orders/by-email?email=xxx
-   */
   getOrdersByEmail: async (req, res, next) => {
     try {
       const { email } = req.query;
@@ -152,55 +148,19 @@ const orderController = {
     }
   },
 
-  // getMyOrders: async (req, res, next) => {
-  //   try {
-  //     const orders = await orderService.getOrdersByUserId(req.userId);
-
-  //     return res.status(200).json(
-  //       new ApiResponse({
-  //         data: orders,
-  //         message: "Orders retrieved successfully",
-  //       })
-  //     );
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // },
-
-  // getOrderById: async (req, res, next) => {
-  //   try {
-  //     const order = await orderService.getOrderDetails(req.params.id, req.user);
-
-  //     return res.status(200).json(
-  //       new ApiResponse({
-  //         data: order,
-  //         message: "Order retrieved successfully",
-  //       })
-  //     );
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // },
-
-  // updateOrderStatus: async (req, res, next) => {
-  //   try {
-  //     const { status } = req.body;
-  //     const order = await orderService.updateOrderStatus(
-  //       req.params.id,
-  //       status,
-  //       req.user
-  //     );
-
-  //     return res.status(200).json(
-  //       new ApiResponse({
-  //         data: order,
-  //         message: "Order status updated successfully",
-  //       })
-  //     );
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // },
+  deleteOrderById: async (req, res, next) => {
+    try {
+      const order = await orderService.deleteOrder(req.params.id);
+      return res.status(200).json(
+        new ApiResponse({
+          data: order,
+          message: "Order deleted!",
+        })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 export default orderController;

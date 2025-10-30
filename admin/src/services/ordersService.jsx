@@ -15,15 +15,12 @@ export const orderService = () => {
           page: params.page || 1,
           limit: params.limit || 10,
           status: params.status !== "all" ? params.status : undefined,
-          search: params.search || undefined,
         },
       });
       if (!res.data.success) {
         toast.error(res.data.message);
         return null;
       }
-
-      // Trả về cả data và pagination
       return res.data.data;
     } catch (err) {
       toast.error("Failed to fetch orders: " + (err.message || ""));
@@ -47,49 +44,34 @@ export const orderService = () => {
     }
   };
 
-  const deleteOrder = async ({ id }) => {
+  const deleteOrder = async (id) => {
     try {
-      const res = await axios.delete(
-        backendUrl + resource + id,
-        {},
-        {
-          headers: {
-            token,
-          },
-        }
-      );
-
+      const res = await api.delete(resource + id);
       return res.data;
     } catch (err) {
       toast.error("Failed to delete category: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 
-  const UpdateOrderStatus = async ({ id, status }) => {
+  const updateOrderStatus = async ({ id, status }) => {
     try {
-      const res = await axios.patch(
-        backendUrl + resource + id + "/status",
-        {
-          status,
-        },
-        {
-          headers: {
-            token,
-          },
-        }
-      );
+      const res = await api.patch(resource + id + "/status", {
+        status,
+      });
       return res.data;
     } catch (err) {
       toast.error("Failed to delete category: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 
   return {
     getAllOrder,
     getOrderById,
-    UpdateOrderStatus,
+    updateOrderStatus,
     deleteOrder,
   };
 };

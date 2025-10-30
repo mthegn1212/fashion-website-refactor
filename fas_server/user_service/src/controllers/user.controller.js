@@ -5,20 +5,14 @@ import ApiResponse from "../utils/apiResponse.js";
 
 const userController = {
   register: async (req, res, next) => {
-    const { name, email, password, role, address } = req.body;
+    const { name, email, password, role = "user" } = req.body;
     try {
       const user = await userService.createUser(name, email, password, role);
-
-      // 2. Nếu có address thì lưu
-      let createdAddress = null;
-      if (address) {
-        createdAddress = await addressService.addAddress(user._id, address);
-      }
 
       res.json(
         new ApiResponse({
           message: "User created successfully",
-          data: { user, address: createdAddress },
+          data: { user },
         })
       );
     } catch (error) {

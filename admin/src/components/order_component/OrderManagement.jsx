@@ -7,7 +7,6 @@ import OrderTable from "./OrderTable";
 import Pagination from "../common/Pagination";
 
 const OrderManagement = () => {
-  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -43,7 +42,6 @@ const OrderManagement = () => {
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
-    // Scroll to top khi chuyển trang
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -54,7 +52,7 @@ const OrderManagement = () => {
       <OrderFeature
         data={orders}
         handleStatusFilterChange={handleStatusFilterChange}
-        setStatusFilter={setStatusFilter}
+        statusFilter={statusFilter}
       />
 
       <OrderTable displayed={orders} />

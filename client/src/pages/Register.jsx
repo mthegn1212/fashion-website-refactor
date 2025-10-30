@@ -8,12 +8,11 @@ import { useMutation } from "@tanstack/react-query";
 import { userService } from "../services/userService";
 const Register = () => {
   const [userName, setUserName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [gender, setGender] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const { backendUrl, navigate } = useContext(ShopContext);
+  const { navigate } = useContext(ShopContext);
   const { register } = userService();
 
   const resetForm = () => {
@@ -26,9 +25,10 @@ const Register = () => {
     onSuccess: () => {
       toast.success("Đăng kí thành công mời bạn đăng nhập!");
       navigate("/login");
+      resetForm();
     },
     onError: (err) => {
-      toast.error("Có lỗi xảy ra");
+      toast.error(err.message);
     },
   });
 
