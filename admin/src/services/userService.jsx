@@ -86,16 +86,15 @@ export const userService = () => {
 
   const GetSummary = async () => {
     try {
-      const res = await axios.get(backendUrl + "/api/summary", {
-        headers: {
-          token,
-        },
-      });
+      // use shared api instance so Authorization header and baseURL are handled
+      const res = await api.get("/api/summary");
 
-      return res.data;
+      // normalize response: many endpoints return { success, data }.
+      // prefer res.data.data when present, otherwise return res.data
+      return res.data?.data ?? res.data;
     } catch (err) {
-      toast.error(err.message);
-      return [];
+      toast.error(err.message || "Failed to fetch summary");
+      return {};
     }
   };
 
