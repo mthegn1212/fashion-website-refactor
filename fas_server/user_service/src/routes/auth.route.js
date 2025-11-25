@@ -40,11 +40,4 @@ router.post(
   authController.resetPassword
 );
 
-// // Guest checkout route
-// router.post(
-//   "/guest-checkout",
-//   validate(guestCheckoutSchema),
-//   authController.guestCheckout
-// );
-
 export default router;

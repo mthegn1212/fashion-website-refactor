@@ -11,7 +11,7 @@ const SecurityTab = () => {
       <div className="p-8">
         {/* Header Section */}
         <div className="flex items-center space-x-3 mb-8">
-          <div className="p-2 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl">
+          <div className="p-2 bg-blue-800 rounded-xl">
             <Shield className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -23,17 +23,17 @@ const SecurityTab = () => {
         </div>
 
         {/* Security Status */}
-        <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-6 mb-8">
+        <div className=" border rounded-xl p-6 mb-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="p-2 bg-emerald-100 rounded-lg">
-                <CheckCircle className="w-6 h-6 text-emerald-600" />
+              <div className="p-2 bg-blue-500 rounded-lg">
+                <CheckCircle className="w-6 h-6 text-green-200" />
               </div>
               <div>
-                <h3 className="font-semibold text-emerald-800">
+                <h3 className="font-semibold text-black">
                   Tài khoản được bảo vệ
                 </h3>
-                <p className="text-emerald-600 text-sm">
+                <p className="text-black text-sm">
                   Tài khoản của bạn đã được xác thực và bảo mật
                 </p>
               </div>
@@ -41,7 +41,7 @@ const SecurityTab = () => {
             {!showEdit && (
               <button
                 onClick={() => setShowEdit(true)}
-                className="flex items-center space-x-2 px-2 py-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl hover:from-emerald-600 hover:to-teal-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
+                className="flex items-center space-x-2 px-2 py-1 bg-indigo-700 text-white rounded-xl hover:bg-indigo-800 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
               >
                 <span>Đổi mật khẩu</span>
               </button>

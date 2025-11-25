@@ -4,7 +4,6 @@ import ApiResponse from "../utils/apiResponse.js";
 const productController = {
   createProduct: async (req, res, next) => {
     try {
-      // Ensure attributes passed correctly (form-data may send attributes as JSON string)
       if (req.body.attributes && typeof req.body.attributes === "string") {
         try {
           req.body.attributes = JSON.parse(req.body.attributes);

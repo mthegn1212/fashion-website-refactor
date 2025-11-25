@@ -124,7 +124,7 @@ const Brands = () => {
                     <FiEdit2 size={16} />
                   </button>
                   <button
-                    // onClick={() => mutate(b._id)}
+                    onClick={() => mutate(b._id)}
                     className="text-gray-600 hover:text-red-500"
                     title="Xóa"
                   >

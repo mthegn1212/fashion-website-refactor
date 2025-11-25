@@ -97,6 +97,7 @@ api.interceptors.response.use(
             login({
               accessToken: newAccess,
               refreshToken: newRefresh,
+              user,
             });
             // cập nhật global header
             api.defaults.headers.common.Authorization = `Bearer ${newAccess}`;

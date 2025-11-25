@@ -35,15 +35,6 @@ const userController = {
     }
   },
 
-  updateRole: async (req, res, next) => {
-    try {
-      const user = await userService.updateRole(req.params.id, req.body.role);
-      res.json(new ApiResponse({ data: user, message: "Role updated" }));
-    } catch (error) {
-      next(error);
-    }
-  },
-
   getProfile: async (req, res, next) => {
     try {
       const user = await userService.getUserById(req.params.id);
@@ -86,13 +77,27 @@ const userController = {
     }
   },
 
-  // blockUser: async (req, res, next) => {
-  //   try {
+  updateProfile: async (req, res, next) => {
+    try {
+      const user = await userService.updateProfile(req.body.user);
+      res.json(
+        new ApiResponse({ success: true, data: user, message: "User found" })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
 
-  //   } catch (error) {
-  //     next(error)
-  //   }
-  // },
+  deleteUser: async (req, res, next) => {
+    try {
+      const user = await userService.deleteUser(req.params.id);
+      res.json(
+        new ApiResponse({ success: true, data: user, message: "User found" })
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 export default userController;

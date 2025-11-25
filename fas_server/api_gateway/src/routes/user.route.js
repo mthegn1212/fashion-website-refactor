@@ -10,17 +10,11 @@ const userServiceProxy = createServiceProxy(USER_SERVICE_URL);
 
 router.post("/register", userServiceProxy);
 router.get("/:id", checkAccessToken, userServiceProxy);
+router.put("/:id", checkAccessToken, userServiceProxy);
 
 // ADMIN ONLY ROUTES
 // GET all users (admin only)
 router.get("/", checkAccessToken, checkRole(["admin"]), userServiceProxy);
-
-router.put(
-  "admin/:id/role",
-  checkAccessToken,
-  checkRole(["admin"]),
-  userServiceProxy
-);
 
 // ================= ADDRESS =================
 // Add address
@@ -29,7 +23,6 @@ router.post("/address", checkAccessToken, userServiceProxy);
 router.delete("/address/:id", checkAccessToken, userServiceProxy);
 // Set default address
 router.patch("/address/:addressId/default", checkAccessToken, userServiceProxy);
-
 // Get address list
 router.get("/address/:userId", checkAccessToken, userServiceProxy);
 

@@ -9,7 +9,7 @@ export const useAuth = create((set) => ({
     localStorage.setItem("accessToken", accessToken);
     localStorage.setItem("refreshToken", refreshToken);
     localStorage.setItem("user", JSON.stringify(user));
-
+    localStorage.removeItem("fashion-cart-storage");
     set({
       accessToken,
       refreshToken: refreshToken,
@@ -20,7 +20,6 @@ export const useAuth = create((set) => ({
   logout: () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-
     localStorage.removeItem("user");
     localStorage.removeItem("fashion-cart-storage");
 

@@ -13,11 +13,10 @@ export const uploadService = () => {
         toast.error(res.data.message);
         return null;
       }
+      console.log(res.data);
       return res.data.data;
     } catch (err) {
-      toast.error(
-        "Failed to create category: " + (err.response.data.message || "")
-      );
+      toast.error("Failed upload : " + (err.response.data.message || ""));
       console.error(err);
       throw err;
     }

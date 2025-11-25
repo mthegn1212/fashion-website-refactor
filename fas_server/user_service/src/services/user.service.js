@@ -37,16 +37,26 @@ const userService = {
   getUserByEmail: async (email) => {
     return await User.findOne({ email });
   },
+
   updatePassword: async (id, newPassword) => {
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     return await User.findByIdAndUpdate(id, { password: hashedPassword });
   },
+
   getAllUsers: async () => {
     return await User.find({ role: { $ne: "admin" } });
   },
 
-  updateRole: async (id, role) => {
-    return await User.findByIdAndUpdate(id, { role }, { new: true });
+  updateProfile: async (data) => {
+    return await User.findByIdAndUpdate(
+      data._id, // id
+      { name: data.name },
+      { new: true }
+    );
+  },
+
+  deleteUser: async (id) => {
+    return await User.findByIdAndDelete(id);
   },
 };
 

@@ -1,9 +1,5 @@
-import { useContext } from "react";
-import axios from "axios";
 import { toast } from "react-toastify";
-import { ShopContext } from "../context/ShopContext";
 import api from "./api";
-import { useAuth } from "@/store/authStore";
 export const brandsService = () => {
   const resource = "/api/brands";
   const getAllBrands = async () => {
@@ -28,6 +24,7 @@ export const brandsService = () => {
     } catch (err) {
       toast.error("Failed to create category: " + (err.message || ""));
       console.error(err);
+      throw err;
     }
   };
 

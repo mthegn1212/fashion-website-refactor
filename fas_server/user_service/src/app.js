@@ -25,7 +25,6 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/users/address", addressRoutes);
-// app.use("/api/users/admin", adminRoutes);
 
 // global error handler
 app.use(errorHandler);

@@ -20,8 +20,6 @@ export default function ProductManagement({ data = [] }) {
 
   return (
     <div className=" border  border-gray-200 rounded-lg p-3 bg-white mb-20">
-      {/* <DeleteConfirmModal /> */}
-
       <ProductFeature
         data={filtered}
         searchTerm={searchTerm}

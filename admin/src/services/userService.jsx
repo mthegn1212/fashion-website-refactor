@@ -1,15 +1,16 @@
 import axios from "axios";
 import { useContext } from "react";
 import { ShopContext } from "../context/ShopContext";
-import { toast } from "react-toastify";
+
 import api from "./api";
+import { toast } from "react-toastify";
 export const userService = () => {
   const { backendUrl } = useContext(ShopContext);
   const resource = "/api/users/";
 
   const register = async ({ name, email, password }) => {
     try {
-      const res = await axios.post(backendUrl + resource + "register", {
+      const res = await api.post(resource + "register", {
         name,
         email,
         password,
@@ -53,48 +54,26 @@ export const userService = () => {
         return res.data.data.user;
       }
     } catch (err) {
-      toast.error(err.response.data);
+      console.log(err.response.data);
+
       throw err.response.data;
     }
   };
 
-  const UpdateUser = async ({ userInfo }) => {
+  const updateUser = async ({ userInfo }) => {
     try {
-      const res = await axios.put(
-        backendUrl + resource + "profile",
-        {
-          user: userInfo,
-        },
-        {
-          headers: {
-            token,
-          },
-        }
-      );
+      const res = await api.put(resource + "profile", {
+        user: userInfo,
+      });
       if (res.data.success) {
         return res.data.data;
       } else {
-        console.log(res.data);
-        toast.error(res.data.message);
+        console.log(res.data.message);
+        throw res.data.message;
       }
-      return [];
     } catch (err) {
-      toast.error(err.message);
-      return [];
-    }
-  };
-
-  const GetSummary = async () => {
-    try {
-      // use shared api instance so Authorization header and baseURL are handled
-      const res = await api.get("/api/summary");
-
-      // normalize response: many endpoints return { success, data }.
-      // prefer res.data.data when present, otherwise return res.data
-      return res.data?.data ?? res.data;
-    } catch (err) {
-      toast.error(err.message || "Failed to fetch summary");
-      return {};
+      console.log(err.response.data);
+      throw err;
     }
   };
 
@@ -106,7 +85,7 @@ export const userService = () => {
         return res.data.data;
       }
     } catch (err) {
-      toast.error(err.response.data);
+      console.log(err.response.data);
       throw err.response.data;
     }
   };
@@ -122,7 +101,7 @@ export const userService = () => {
       if (res.data.success) {
         return res.data.data;
       } else {
-        toast.error(res.data.message);
+        console.log(res.data.message);
       }
       return [];
     } catch (err) {
@@ -138,7 +117,7 @@ export const userService = () => {
       if (res.data.success) {
         return res.data.data;
       } else {
-        toast.error(res.data.message);
+        console.log(res.data.message);
       }
       return [];
     } catch (err) {
@@ -165,9 +144,8 @@ export const userService = () => {
     getProfile,
     getAllUser,
     deleteUser,
-    UpdateUser,
+    updateUser,
 
-    GetSummary,
     // address
     getUserAddress,
     addAddress,

@@ -6,9 +6,10 @@ import { Lock, Key, AlertTriangle, CheckCircle2, Shield } from "lucide-react";
 import { useAuth } from "../../store/authStore";
 import Spinner from "../common/Spinner";
 import { authService } from "../../services/authService";
+import DeleteConfirmModal from "../common/DeleteConfirmModal";
 const ChangePasswordForm = ({ setShowEdit }) => {
   const { user } = useAuth();
-
+  const [showConfrim, setShowConfirm] = useState(false);
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
     newPassword: "",
@@ -32,6 +33,7 @@ const ChangePasswordForm = ({ setShowEdit }) => {
       toast.error(err.message);
     },
   });
+
   const handleChangePassword = async (e) => {
     e.preventDefault();
 
@@ -44,12 +46,16 @@ const ChangePasswordForm = ({ setShowEdit }) => {
       toast.error("Mật khẩu mới phải có ít nhất 6 ký tự!");
       return;
     }
-
-    mutate({
-      userId: user.id,
-      oldPassword: passwordData.currentPassword,
-      newPassword: passwordData.newPassword,
-    });
+    const confirmed = window.confirm(
+      "Bạn có chắc chắn muốn đổi mật khẩu không?"
+    );
+    if (confirmed) {
+      mutate({
+        userId: user.id,
+        oldPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword,
+      });
+    }
   };
 
   const getPasswordStrength = (password) => {
@@ -75,6 +81,7 @@ const ChangePasswordForm = ({ setShowEdit }) => {
   return (
     <>
       {isPending && <Spinner />}
+
       <div className="bg-white border border-gray-200 rounded-xl p-6">
         <div className="flex items-center space-x-3 mb-6">
           <div className="p-2 bg-indigo-100 rounded-lg">

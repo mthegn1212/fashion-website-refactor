@@ -15,10 +15,22 @@ services:
       - /app/node_modules
     networks:
       - backend
-
-    # depends_on:
-    #   - rabbitmq
-
+  interaction_service:
+    build:
+      context: ./interaction_service
+      dockerfile: Dockerfile
+    container_name: fas_interaction_service
+    restart: always
+    env_file:
+      - ./interaction_service/.env
+    command: npm run dev
+    ports:
+      - "8006:8006"
+    volumes:
+      - ./interaction_service/src:/app/src
+      - /app/node_modules
+    networks:
+      - backend
   commerce_service:
     build:
       context: ./commerce_service
@@ -36,10 +48,6 @@ services:
       - /app/node_modules
     networks:
       - backend
-
-    # depends_on:
-    #   rabbitmq:
-    #     condition: service_healthy
 
   notification_service:
     build:
@@ -80,7 +88,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
   search_service:
     build:
       context: ./search_service
@@ -102,7 +109,6 @@ services:
       - /app/node_modules
     networks:
       - backend
-
   api_gateway:
     build:
       context: ./api_gateway

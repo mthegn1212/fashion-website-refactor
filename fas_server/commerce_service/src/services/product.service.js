@@ -156,8 +156,6 @@ class ProductService {
     return product;
   }
 
-  // Get product by slug
-
   async createProduct(data) {
     try {
       const productData = this.prepareProductData(data);
@@ -169,7 +167,7 @@ class ProductService {
         try {
           await Variant.insertMany(variants);
         } catch (err) {
-          if (err.code !== 11000)
+          if (err.code !== 1100)
             console.error("Error inserting generated variants:", err);
           throw err;
         }
@@ -194,22 +192,22 @@ class ProductService {
       const updateData = this.prepareProductData(data);
 
       // Kiểm tra nếu ảnh mới khác ảnh cũ
-      if (updateData.image && updateData.image !== product.image) {
-        const deleteImage = [product.image];
+      // if (updateData.image && updateData.image !== product.image) {
+      //   const deleteImage = [product.image];
 
-        // Xóa ảnh cũ song song (không chặn response)
-        (async () => {
-          try {
-            await UploadService.deleteImages(deleteImage);
-          } catch (bgErr) {
-            console.error(
-              "Background image deletion failed for product",
-              id,
-              bgErr
-            );
-          }
-        })();
-      }
+      // Xóa ảnh cũ song song (không chặn response)
+      // (async () => {
+      //   try {
+      //     await UploadService.deleteImages(deleteImage);
+      //   } catch (bgErr) {
+      //     console.error(
+      //       "Background image deletion failed for product",
+      //       id,
+      //       bgErr
+      //     );
+      //   }
+      // })();
+      // }
 
       // Cập nhật product
       const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
@@ -223,13 +221,11 @@ class ProductService {
     }
   }
 
-  // Delete product (hard delete) and cleanup images + related variants
   async deleteProduct(id) {
     const product = await Product.findById(id);
     if (!product) {
       throw new ApiError(404, "Product not found");
     }
-
     // Product chỉ có 1 ảnh duy nhất (string)
     const productImage = product.image ? [product.image] : [];
 

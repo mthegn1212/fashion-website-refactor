@@ -29,11 +29,11 @@ const ProfileTab = ({ user }) => {
     dob: "",
   });
 
-  const { UpdateUser } = userService();
+  const { updateUser } = userService();
   const queryClient = useQueryClient();
 
   const updateMutation = useMutation({
-    mutationFn: UpdateUser,
+    mutationFn: updateUser,
     onSuccess: (res) => {
       toast.success("Cập nhật thông tin thành công");
       queryClient.invalidateQueries(["profile", user?._id]);
@@ -50,11 +50,9 @@ const ProfileTab = ({ user }) => {
       setUserInfo({
         name: user.name || "",
         email: user.email || "",
-        phone: user.phone || "",
+
         addresses: user.addresses || (user.address ? [user.address] : []),
         avatar: user.avatar || "",
-        gender: user.gender || "",
-        dob: user.dob ? user.dob.split("T")[0] : "",
       });
     }
   }, [user]);
@@ -142,78 +140,6 @@ const ProfileTab = ({ user }) => {
               </div>
             </div>
 
-            {/* Phone Field */}
-            <div className="group">
-              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <Phone className="w-4 h-4 text-indigo-600" />
-                <span>Số điện thoại</span>
-              </label>
-              <div>
-                <input
-                  type="tel"
-                  value={userInfo.phone}
-                  onChange={(e) =>
-                    setUserInfo({ ...userInfo, phone: e.target.value })
-                  }
-                  disabled={!isEditing}
-                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
-                    isEditing
-                      ? "border-indigo-200 focus:border-indigo-400 focus:ring-0 bg-white"
-                      : "border-gray-200 bg-gray-50 text-gray-700"
-                  }`}
-                  placeholder="Số điện thoại"
-                />
-              </div>
-            </div>
-            {/* Gender Field */}
-            <div className="group">
-              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <Sparkles className="w-4 h-4 text-indigo-600" />
-                <span>Giới tính</span>
-              </label>
-              <div>
-                <select
-                  value={userInfo.gender}
-                  onChange={(e) =>
-                    setUserInfo({ ...userInfo, gender: e.target.value })
-                  }
-                  disabled={!isEditing}
-                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
-                    isEditing
-                      ? "border-indigo-200 bg-white"
-                      : "border-gray-200 bg-gray-50 text-gray-700"
-                  }`}
-                >
-                  <option value="">Chọn</option>
-                  <option value="male">Nam</option>
-                  <option value="female">Nữ</option>
-                  <option value="other">Khác</option>
-                </select>
-              </div>
-            </div>
-            {/* DOB Field */}
-            <div className="group">
-              <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700 mb-3">
-                <Calendar className="w-4 h-4 text-indigo-600" />
-                <span>Ngày sinh</span>
-              </label>
-              <div>
-                <input
-                  type="date"
-                  value={userInfo.dob}
-                  onChange={(e) =>
-                    setUserInfo({ ...userInfo, dob: e.target.value })
-                  }
-                  disabled={!isEditing}
-                  className={`w-full px-2 py-2 border-1 rounded-xl transition-all duration-200 ${
-                    isEditing
-                      ? "border-indigo-200 bg-white"
-                      : "border-gray-200 bg-gray-50 text-gray-700"
-                  }`}
-                />
-              </div>
-            </div>
-
             <AddressManage user_id={user._id} />
           </div>
 
@@ -227,7 +153,6 @@ const ProfileTab = ({ user }) => {
                     setUserInfo({
                       name: user.name,
                       email: user.email,
-                      phone: user.phone || "",
                       address: user.address || "",
                       avatar: user.avatar || "",
                     });
@@ -240,7 +165,6 @@ const ProfileTab = ({ user }) => {
               </button>
               <button
                 type="submit"
-                // disabled={isPending}
                 className="px-3 py-1 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
               >
                 <div className="flex items-center space-x-2">

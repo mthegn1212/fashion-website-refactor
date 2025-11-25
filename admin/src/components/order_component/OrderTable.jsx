@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-import { CiEdit } from "react-icons/ci";
 import DeleteConfirmModal from "../common/DeleteConfirmModal";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
