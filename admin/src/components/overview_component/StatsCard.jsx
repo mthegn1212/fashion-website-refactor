@@ -34,8 +34,8 @@ const StatsCard = () => {
     summary.totalProfit ?? summary.totalRevenue ?? summary.revenue ?? 0;
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm border">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="p-6 bg-white border shadow-sm rounded-xl">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">
@@ -63,7 +63,7 @@ const StatsCard = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border">
+        <div className="p-6 bg-white border shadow-sm rounded-xl">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">
@@ -89,7 +89,7 @@ const StatsCard = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border">
+        <div className="p-6 bg-white border shadow-sm rounded-xl">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Orders</p>
@@ -113,7 +113,7 @@ const StatsCard = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-sm border">
+        <div className="p-6 bg-white border shadow-sm rounded-xl">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Revenue</p>

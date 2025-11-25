@@ -29,12 +29,16 @@ app.get("/", (req, res) => {
 app.use("/api/brands", brandRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
-app.use("/api/reviews", reviewRoutes);
-app.use("/api/tags", tagRoutes);
+// app.use("/api/reviews", reviewRoutes);
+// app.use("/api/tags", tagRoutes);
 app.use("/api/variants", variantRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+
+// app.use("/api/statistic", statisticRoutes);
+// app.use("/api/deliveries", deliveryRoutes);
+// app.use("/api/coupons", couponRoutes);
 
 // error handler
 app.use(errorHandler);

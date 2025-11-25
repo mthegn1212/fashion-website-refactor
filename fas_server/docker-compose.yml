@@ -41,25 +41,25 @@ services:
     #   rabbitmq:
     #     condition: service_healthy
 
-  # notification_service:
-  #   build:
-  #     context: ./notification_service
-  #     dockerfile: Dockerfile
-  #   container_name: fas_notification_service
-  #   restart: always
-  #   env_file:
-  #     - ./notification_service/.env
-  #   command: npm run dev
-  #   ports:
-  #     - "8004:8004"
-  #   volumes:
-  #     - ./notification_service/src:/app/src
-  #     - /app/node_modules
-  #   networks:
-  #     - backend
-  #   depends_on:
-  #     rabbitmq:
-  #       condition: service_healthy
+  notification_service:
+    build:
+      context: ./notification_service
+      dockerfile: Dockerfile
+    container_name: fas_notification_service
+    restart: always
+    env_file:
+      - ./notification_service/.env
+    command: npm run dev
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./notification_service/src:/app/src
+      - /app/node_modules
+    networks:
+      - backend
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
@@ -96,7 +96,7 @@ services:
         condition: service_healthy
     command: npm run dev
     ports:
-      - "8004:8004"
+      - "8003:8003"
     volumes:
       - ./search_service/src:/app/src
       - /app/node_modules

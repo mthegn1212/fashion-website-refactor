@@ -1,0 +1,611 @@
+{
+  "info": {
+    "name": "Coupon Service API",
+    "description": "API Collection for Coupon Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "ADMIN_TOKEN",
+      "value": "YOUR_ADMIN_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "COUPON_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "COUPON_CODE",
+      "value": "WELCOME10",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public Routes",
+      "item": [
+        {
+          "name": "Get Valid Coupons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/valid",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "valid"]
+            },
+            "description": "Lấy danh sách coupon hợp lệ (đang active và chưa hết hạn)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Coupon By Code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/code/{{COUPON_CODE}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "code", "{{COUPON_CODE}}"]
+            },
+            "description": "Lấy thông tin chi tiết coupon theo mã code"
+          },
+          "response": []
+        },
+        {
+          "name": "Apply Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-user-id",
+                "value": "USER_ID_HERE",
+                "description": "Optional - ID của user để check điều kiện newUserOnly"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 500000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/{{COUPON_CODE}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "{{COUPON_CODE}}"]
+            },
+            "description": "Áp dụng coupon và tính toán số tiền giảm giá"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin Routes",
+      "item": [
+        {
+          "name": "Create Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WELCOME10\",\n  \"description\": \"Giảm giá 10% cho khách hàng mới\",\n  \"type\": \"percentage\",\n  \"discountValue\": 10,\n  \"maxDiscountAmount\": 50000,\n  \"conditions\": {\n    \"minOrderAmount\": 100000,\n    \"maxOrderAmount\": null,\n    \"newUserOnly\": true\n  },\n  \"validFrom\": \"2024-01-01T00:00:00.000Z\",\n  \"validTo\": \"2024-12-31T23:59:59.999Z\",\n  \"usageLimit\": {\n    \"totalUsageLimit\": 1000,\n    \"perUserLimit\": 1\n  },\n  \"isActive\": true,\n  \"notes\": \"Chỉ áp dụng cho khách hàng mới đăng ký\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"]
+            },
+            "description": "Tạo coupon mới (Admin only)"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set(\"COUPON_ID\", response.data._id);",
+                  "    pm.collectionVariables.set(\"COUPON_CODE\", response.data.code);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Fixed Amount Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAVE50K\",\n  \"description\": \"Giảm 50k cho đơn hàng từ 500k\",\n  \"type\": \"fixed\",\n  \"discountValue\": 50000,\n  \"conditions\": {\n    \"minOrderAmount\": 500000,\n    \"maxOrderAmount\": null,\n    \"newUserOnly\": false\n  },\n  \"validFrom\": \"2024-06-01T00:00:00.000Z\",\n  \"validTo\": \"2024-06-30T23:59:59.999Z\",\n  \"usageLimit\": {\n    \"totalUsageLimit\": 500,\n    \"perUserLimit\": 3\n  },\n  \"isActive\": true,\n  \"notes\": \"Campaign tháng 6\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"]
+            },
+            "description": "Tạo coupon giảm giá cố định (Fixed Amount)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Unlimited Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FREESHIP15\",\n  \"description\": \"Giảm giá 15% không giới hạn\",\n  \"type\": \"percentage\",\n  \"discountValue\": 15,\n  \"maxDiscountAmount\": 100000,\n  \"conditions\": {\n    \"minOrderAmount\": 0,\n    \"newUserOnly\": false\n  },\n  \"validFrom\": \"2024-01-01T00:00:00.000Z\",\n  \"validTo\": \"2025-12-31T23:59:59.999Z\",\n  \"usageLimit\": {\n    \"totalUsageLimit\": null,\n    \"perUserLimit\": 10\n  },\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"]
+            },
+            "description": "Tạo coupon không giới hạn tổng số lượt sử dụng"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Coupons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons?page=1&limit=10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "percentage",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "valid",
+                  "disabled": true,
+                  "description": "valid | expired | depleted"
+                },
+                {
+                  "key": "search",
+                  "value": "WELCOME",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lấy tất cả coupon với phân trang và filter (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Active Coupons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons?isActive=true&page=1&limit=20",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Lấy tất cả coupon đang hoạt động"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Percentage Coupons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons?type=percentage",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "percentage"
+                }
+              ]
+            },
+            "description": "Lấy tất cả coupon loại phần trăm"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Coupons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons?search=WELCOME",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "WELCOME"
+                }
+              ]
+            },
+            "description": "Tìm kiếm coupon theo code hoặc description"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Coupon",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Giảm giá 15% cho khách hàng mới (Updated)\",\n  \"discountValue\": 15,\n  \"maxDiscountAmount\": 75000,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/{{COUPON_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "{{COUPON_ID}}"]
+            },
+            "description": "Cập nhật thông tin coupon (Admin only). Có thể cập nhật một hoặc nhiều trường."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Coupon Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/{{COUPON_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "{{COUPON_ID}}"]
+            },
+            "description": "Tắt/bật trạng thái hoạt động của coupon"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Coupon",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/{{COUPON_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "{{COUPON_ID}}"]
+            },
+            "description": "Xóa coupon (Admin only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Test Scenarios",
+      "item": [
+        {
+          "name": "Scenario 1: New User Applies Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-user-id",
+                "value": "NEW_USER_ID",
+                "description": "ID của user mới (chưa có đơn hàng nào)"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 500000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/WELCOME10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "WELCOME10"]
+            },
+            "description": "Test case: User mới áp dụng coupon WELCOME10 (newUserOnly=true)"
+          },
+          "response": []
+        },
+        {
+          "name": "Scenario 2: Apply with Insufficient Amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 50000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/WELCOME10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "WELCOME10"]
+            },
+            "description": "Test case: Đơn hàng không đủ điều kiện minOrderAmount (50k < 100k)"
+          },
+          "response": []
+        },
+        {
+          "name": "Scenario 3: Apply Fixed Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 600000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/SAVE50K",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "SAVE50K"]
+            },
+            "description": "Test case: Áp dụng coupon giảm giá cố định 50k"
+          },
+          "response": []
+        },
+        {
+          "name": "Scenario 4: Apply Percentage with Max Discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 1000000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/WELCOME10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "WELCOME10"]
+            },
+            "description": "Test case: Giảm 10% = 100k nhưng maxDiscount = 50k, nên chỉ giảm 50k"
+          },
+          "response": []
+        },
+        {
+          "name": "Scenario 5: Apply Invalid Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 500000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/INVALID_CODE",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "INVALID_CODE"]
+            },
+            "description": "Test case: Mã coupon không tồn tại"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Integration Flow",
+      "item": [
+        {
+          "name": "Step 1: Get Valid Coupons for UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/valid",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "valid"]
+            },
+            "description": "Bước 1: Frontend lấy danh sách coupon để hiển thị"
+          },
+          "response": []
+        },
+        {
+          "name": "Step 2: Validate Coupon Code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/code/WELCOME10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "code", "WELCOME10"]
+            },
+            "description": "Bước 2: Validate mã code khi user nhập"
+          },
+          "response": []
+        },
+        {
+          "name": "Step 3: Apply Coupon to Calculate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-user-id",
+                "value": "USER_ID"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderAmount\": 500000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/coupons/apply/WELCOME10",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "coupons", "apply", "WELCOME10"]
+            },
+            "description": "Bước 3: Tính toán số tiền giảm giá"
+          },
+          "response": []
+        },
+        {
+          "name": "Step 4: Create Order with Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ADMIN_TOKEN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [...],\n  \"shippingAddress\": {...},\n  \"couponCode\": \"WELCOME10\",\n  \"discount\": 50000,\n  \"totalAmount\": 450000\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Bước 4: Tạo đơn hàng với coupon đã áp dụng"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

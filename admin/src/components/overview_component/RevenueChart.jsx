@@ -72,7 +72,7 @@ const RevenueChart = ({ data }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border">
+    <div className="p-6 bg-white border shadow-sm rounded-xl">
       <Line options={options} data={chartData} />
     </div>
   );
