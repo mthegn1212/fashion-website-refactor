@@ -11,7 +11,7 @@ const PaymentInfo = ({ paymentMethod, setPaymentMethod }) => {
 
         {/* Payment Methods */}
         <div className="flex flex-col gap-3">
-          <label className="flex items-center cursor-pointer ">
+          {/* <label className="flex items-center cursor-pointer ">
             <input
               checked={paymentMethod === "stripe"}
               onChange={(e) => setPaymentMethod(e.target.value)}
@@ -21,9 +21,9 @@ const PaymentInfo = ({ paymentMethod, setPaymentMethod }) => {
               className="mr-3"
             />
             <img className="w-20" src={assets.stripe_logo} alt="" />
-          </label>
+          </label> */}
 
-          <label className="flex items-center cursor-pointer">
+          {/* <label className="flex items-center cursor-pointer">
             <input
               checked={paymentMethod === "razorpay"}
               onChange={(e) => setPaymentMethod(e.target.value)}
@@ -33,7 +33,7 @@ const PaymentInfo = ({ paymentMethod, setPaymentMethod }) => {
               className="mr-3"
             />
             <img className="w-20" src={assets.razorpay_logo} alt="" />
-          </label>
+          </label> */}
 
           <label className="flex items-center cursor-pointer">
             <input

@@ -118,22 +118,17 @@ export const couponService = () => {
     }
   };
 
-  const applyCoupon = async (code, orderAmount, userId = null) => {
+  const applyCoupon = async (code, orderAmount) => {
     try {
-      const res = await api.post(
-        `${resource}/apply/${code}`,
-        {
-          orderAmount,
-        },
-        {
-          headers: userId ? { "x-user-id": userId } : {},
-        }
-      );
+      const res = await api.post(`${resource}/apply/${code}`, {
+        orderAmount,
+      });
       if (!res.data.success) {
         toast.error(res.data.message);
         return null;
       }
       return res.data.data;
+      return "ok";
     } catch (err) {
       toast.error("Lỗi khi áp dụng coupon: " + (err.message || ""));
       console.error(err);

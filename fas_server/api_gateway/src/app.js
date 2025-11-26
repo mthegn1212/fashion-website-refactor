@@ -13,6 +13,9 @@ import uploadRoutes from "./routes/upload.route.js";
 import cartRoutes from "./routes/cart.route.js";
 import ordersRoutes from "./routes/order.route.js";
 import searchRoutes from "./routes/search.route.js";
+import statisticRoutes from "./routes/statistic.route.js";
+import deliveryRoutes from "./routes/delivery.route.js";
+import couponRoutes from "./routes/coupon.route.js";
 // import notificationRoutes from "./routes/notification.route.js";
 import morgan from "morgan";
 
@@ -33,6 +36,9 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/statistic", statisticRoutes);
+app.use("/api/deliveries", deliveryRoutes);
+app.use("/api/coupons", couponRoutes);
 // app.use("/api/notifications", notificationRoutes);
 // test root
 app.get("/", (req, res) => {

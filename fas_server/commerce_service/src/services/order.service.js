@@ -5,12 +5,13 @@ import Variant from "../models/variant.model.js";
 class OrderService {
   async createOrder(orderData) {
     try {
-      // Validate items array
       if (!orderData.items || orderData.items.length === 0) {
         throw new ApiError(400, "Order must have at least one item");
       }
 
-      // Kiểm tra tồn kho trước khi tạo đơn
+      let variantPrice = 0;
+
+      // Kiểm tra tồn kho và tính tổng giá
       for (const item of orderData.items) {
         if (item.variantId) {
           const variant = await Variant.findById(item.variantId);
@@ -19,21 +20,27 @@ class OrderService {
             throw new ApiError(404, `Variant not found for: ${item.name}`);
           }
 
+          // Kiểm tra tồn kho
           if (variant.stock < item.quantity) {
             throw new ApiError(
               400,
               `Sản phẩm "${item.name}" không đủ hàng. Còn lại: ${variant.stock}`
             );
           }
+
+          // Bổ sung field price cho item
+          item.price = variant.price;
         }
       }
 
+      // Tạo đơn hàng mới
       const order = new Order({
         ...orderData,
       });
 
       const createdOrder = await order.save();
       return createdOrder;
+      return order;
     } catch (err) {
       throw err;
     }

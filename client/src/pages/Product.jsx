@@ -5,6 +5,7 @@ import RelatedProducts from "../component/product_component/RelatedProducts";
 import { productService } from "../services/productService";
 import { useQuery } from "@tanstack/react-query";
 import ProductCartItem from "../component/product_component/ProductCartItem";
+import CouponList from "../component/common/CouponList";
 const Product = () => {
   const { slug } = useParams();
   const { getProductBySlug } = productService();
@@ -25,13 +26,14 @@ const Product = () => {
     <>
       <ProductCartItem product={productData} />
       {/* // preview section */}
+
       <div className="mx-5 sm:mx-20">
-        <div className="flex">
-          <b className="border px-5 py-3 text-sm">Disciption</b>
-          {/* <p className="border px-5 py-3 text-sm"> Review(123)</p> */}
-        </div>
-        <div className="flex flex-col gap-4 border px-6 py-6 text:sm text-gray-500 ">
-          {product?.longDescription}
+        <CouponList />
+        <div className="flex flex-col border mt-10 ">
+          <b className=" px-5 py-3 text-md">Disciption</b>
+          <div className="flex flex-col gap-4  px-6  text:sm text-gray-500 ">
+            {product?.longDescription}
+          </div>
         </div>
       </div>
 

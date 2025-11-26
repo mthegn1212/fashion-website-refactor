@@ -4,7 +4,6 @@ import {
   createDeliverySchema,
   calculateShippingSchema,
   objectIdSchema,
-  deliveryQuerySchema,
 } from "../schemas/delivery.schema.js";
 import validate from "../middlewares/validate.middleware.js";
 

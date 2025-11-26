@@ -4,7 +4,7 @@ import Joi from "joi";
 // Item trong đơn hàng theo model mới
 const orderItemSchema = Joi.object({
   name: Joi.string().required(),
-  price: Joi.number().min(0).required(),
+  // price: Joi.number().min(0).required(),
   image: Joi.string().uri().optional(),
   productId: Joi.string().hex().length(24).required().messages({
     "string.base": `"productId" should be a type of 'text'`,

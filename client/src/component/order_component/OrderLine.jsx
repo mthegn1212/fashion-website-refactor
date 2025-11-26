@@ -73,8 +73,8 @@ const OrderLine = ({ order }) => {
             <div className="flex justify-between items-center bg-green-50 p-2 rounded">
               <span className="text-gray-700">Mã giảm giá:</span>
               <span className="font-semibold text-green-700">
-                {order.coupon.code} (-{currency}
-                {order.coupon.discountAmount.toLocaleString()})
+                {/* {order.coupon.code} (-{currency} */}
+                {order.coupon?.discountAmount.toLocaleString()}
               </span>
             </div>
           )}

@@ -17,9 +17,10 @@ const PlaceOrder = () => {
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const { user, accessToken } = useAuth();
   const { createOrder } = orderService();
-  const delivery_fee = 30000;
-  const { cartItems, clearCart, totalAmount } = useCartStore();
+  const [deliveryFee, setDeliveryFee] = useState(0);
   const [coupon, setCoupon] = useState(null);
+  const { cartItems, clearCart, totalAmount } = useCartStore();
+
   const { navigate } = useContext(ShopContext);
   // Guest form data
   const [formData, setFormData] = useState({
@@ -47,10 +48,7 @@ const PlaceOrder = () => {
     onSuccess: (data) => {
       toast.success("Đặt hàng thành công!");
       clearCart();
-      if (accessToken) {
-        navigate("/orders");
-      }
-      navigate("/cart");
+      navigate("/orders");
     },
     onError: (error) => {
       console.error("Order error:", error);
@@ -75,8 +73,8 @@ const PlaceOrder = () => {
       cartItems,
       totalAmount,
       paymentMethod,
-      delivery_fee,
-      coupon,
+      delivery_fee: deliveryFee,
+      coupon: coupon,
     });
 
     addOrder.mutate(orderData);
@@ -85,7 +83,7 @@ const PlaceOrder = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-5 md:mx-auto flex flex-col sm:flex-row justify-center gap-10 md:gap-20 pt-5 sm:pt-14 min-h-[80vh] max-w-6xl "
+      className="mx-5 mb-20 md:mx-auto flex flex-col sm:flex-row justify-center gap-10 md:gap-20 pt-5 sm:pt-14 min-h-[80vh] max-w-6xl "
     >
       {accessToken ? (
         <UserCheckout form={formData} setForm={setFormData} />
@@ -96,7 +94,10 @@ const PlaceOrder = () => {
       {/* Right side - Cart Total & Payment */}
       <div className="w-full sm:max-w-[400px]">
         <div className="mb-8 ">
-          <CartTotal />
+          <CartTotal
+            setParentCoupon={(e) => setCoupon(e)}
+            setParentDelivery={(e) => setDeliveryFee(e)}
+          />
         </div>
         <PaymentInfo
           paymentMethod={paymentMethod}

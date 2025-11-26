@@ -287,7 +287,7 @@ const authService = {
     // Step 2: Validate mật khẩu cũ
     const isValid = await bcrypt.compare(oldPassword, user.password);
     if (!isValid) {
-      throw new ApiError(401, "Invalid old password");
+      throw new ApiError(404, "Mật khảu cũ không khớp!");
     }
 
     // Step 3: Hash mật khẩu mới và lưu

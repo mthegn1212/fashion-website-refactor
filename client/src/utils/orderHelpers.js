@@ -8,12 +8,13 @@
  * @returns {Array} Formatted items for order
  */
 export const formatCartItemsForOrder = (cartItems) => {
+  console.log("iten", cartItems);
   return cartItems.map((item) => ({
     productId: item.product._id,
     variantId: item.variant._id,
     name: item.product.name,
     image: item.variant.image || item.product.image,
-    price: item.price,
+    // price: item.price,
     quantity: item.quantity,
   }));
 };
@@ -25,20 +26,10 @@ export const formatCartItemsForOrder = (cartItems) => {
  * @param {Number} discount - Discount amount
  * @returns {Object} Order totals
  */
-export const calculateOrderTotal = (
-  cartItems,
-  shippingFee = 0,
-  discount = 0
-) => {
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
-  const totalAmount = subtotal + shippingFee - discount;
+export const calculateOrderTotal = (shippingFee = 0, discount = 0) => {
+  const totalAmount = shippingFee - discount;
 
   return {
-    subtotal,
     shippingFee,
     discount,
     totalAmount,
@@ -61,11 +52,8 @@ export const createOrderData = ({
   coupon = {},
 }) => {
   const items = formatCartItemsForOrder(cartItems);
-  // const { totalAmount } = calculateOrderTotal(
-  //   cartItems,
-  //   delivery_fee,
-  //   coupon?.discountAmount || 0
-  // );
+
+  const fee = coupon?.discountAmount || 0;
 
   return {
     userId: user?.id || null,
@@ -77,14 +65,12 @@ export const createOrderData = ({
       phone: formData.phone,
       address: formData.addressDetail,
     },
-    coupon: coupon
-      ? {
-          code: coupon.code,
-          discountAmount: coupon.discountAmount,
-        }
-      : {},
+    coupon: {
+      code: coupon?.code,
+      discountAmount: coupon?.discountAmount,
+    },
     paymentMethod: paymentMethod,
-    totalAmount: totalAmount + delivery_fee,
+    totalAmount: totalAmount + delivery_fee - fee,
     shippingFee: delivery_fee,
     notes: formData.notes || "",
   };

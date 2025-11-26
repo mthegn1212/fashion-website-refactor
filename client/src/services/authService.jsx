@@ -79,9 +79,10 @@ export const authService = () => {
       if (res.data.success) {
         return res.data;
       } else {
-        console.log(res.data);
+        // console.log(res.data);
         toast.error(res.data.message);
       }
+      console.log(res.data.message);
       return [];
     } catch (err) {
       throw err.response.data;

@@ -26,6 +26,7 @@ const ChangePasswordForm = ({ setShowEdit }) => {
         setShowEdit(false);
         setPasswordData({});
       } else {
+        console.log(res);
         toast.success(res.message);
       }
     },

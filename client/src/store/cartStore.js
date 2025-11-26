@@ -125,7 +125,7 @@ const useCartStore = create(
             //   ...calculateTotals(items),
             //   isLoading: false,
             // });
-            toast.success("Cart cleared");
+            // toast.success("Cart cleared");
             return;
           } catch (e) {
             console.error(e);

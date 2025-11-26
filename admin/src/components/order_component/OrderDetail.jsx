@@ -117,7 +117,7 @@ const OrderDetail = () => {
                       className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                         order.status === "delivered"
                           ? "bg-green-100 text-green-700"
-                          : order.status === "shipping"
+                          : order.status === "shipped"
                           ? "bg-purple-100 text-purple-700"
                           : order.status === "confirmed"
                           ? "bg-blue-100 text-blue-700"
@@ -128,7 +128,7 @@ const OrderDetail = () => {
                     >
                       {order.status === "delivered"
                         ? "Đã giao"
-                        : order.status === "shipping"
+                        : order.status === "shipped"
                         ? "Đang giao"
                         : order.status === "confirmed"
                         ? "Đã xác nhận"
@@ -208,9 +208,7 @@ const OrderDetail = () => {
                   <span className="text-gray-600">Tạm tính:</span>
                   <span className="font-medium">
                     {(
-                      order.totalAmount ||
-                      order.totalPrice ||
-                      0
+                      order.totalAmount + order.coupon.discountAmount || 0
                     ).toLocaleString("vi-VN")}{" "}
                     {currency}
                   </span>
@@ -223,11 +221,12 @@ const OrderDetail = () => {
                     </span>
                   </div>
                 )}
-                {order.discount && (
+                {order.coupon && (
                   <div className="flex justify-between text-sm text-green-600">
                     <span>Giảm giá:</span>
                     <span className="font-medium">
-                      -{order.discount.toLocaleString("vi-VN")} {currency}
+                      -{order.coupon.discountAmount.toLocaleString("vi-VN")}{" "}
+                      {currency}
                     </span>
                   </div>
                 )}
