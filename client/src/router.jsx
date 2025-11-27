@@ -11,7 +11,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Product from "./pages/Product";
 import ProfilePage from "./pages/ProfilePage";
 import { useAuth } from "./store/authStore";
-const token = "";
+import ForgotPasswordForm from "./component/common/ForgotPasswordForm";
 const Router = () => {
   const { accessToken } = useAuth();
   return (
@@ -32,10 +32,14 @@ const Router = () => {
       <Route path="/home" element={<Home />} />
       <Route path="/collection" element={<Collection />} />
       <Route path="/product/:slug" element={<Product />} />
-      <Route path="/orders" element={<Orders />} />
+      <Route
+        path="/orders"
+        element={accessToken ? <Orders /> : <Navigate to={"/home"} />}
+      />
       <Route path="/profile" element={<ProfilePage />} />
 
       <Route path="/place-order" element={<PlaceOrder />} />
+      <Route path="/forgot-password" element={<ForgotPasswordForm />} />
     </Routes>
   );
 };

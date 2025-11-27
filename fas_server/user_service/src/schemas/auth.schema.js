@@ -31,7 +31,6 @@ export const forgotPasswordSchema = Joi.object({
 // Reset mật khẩu
 export const resetPasswordSchema = Joi.object({
   email: Joi.string().email().required(),
-  token: Joi.string().required(),
   newPassword: Joi.string().min(6).required(),
 });
 

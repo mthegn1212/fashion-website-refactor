@@ -16,7 +16,7 @@ import searchRoutes from "./routes/search.route.js";
 import statisticRoutes from "./routes/statistic.route.js";
 import deliveryRoutes from "./routes/delivery.route.js";
 import couponRoutes from "./routes/coupon.route.js";
-// import notificationRoutes from "./routes/notification.route.js";
+import notificationRoutes from "./routes/notification.route.js";
 import morgan from "morgan";
 
 dotenv.config();
@@ -39,7 +39,7 @@ app.use("/api/search", searchRoutes);
 app.use("/api/statistic", statisticRoutes);
 app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/coupons", couponRoutes);
-// app.use("/api/notifications", notificationRoutes);
+app.use("/api/notifications", notificationRoutes);
 // test root
 app.get("/", (req, res) => {
   res.send(" API Gateway is running");

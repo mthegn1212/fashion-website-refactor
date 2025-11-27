@@ -160,11 +160,11 @@ const notificationService = {
   // Verify OTP
   verifyOTP: async (email, otp, type = "password_reset") => {
     try {
+      console.log(email);
       const notification = await Notification.findOne({
         email,
         otp,
         type,
-
         expiresAt: { $gt: new Date() },
       }).sort({ createdAt: -1 });
 

@@ -32,7 +32,7 @@ export const sendOrderOTPSchema = Joi.object({
       Joi.object({
         name: Joi.string().required(),
         quantity: Joi.number().integer().min(1).required(),
-        price: Joi.number().min(0).required(),
+        // price: Joi.number().min(0).required(),
       })
     )
     .min(1)

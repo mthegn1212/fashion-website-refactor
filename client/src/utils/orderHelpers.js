@@ -118,6 +118,13 @@ export const validateOrderForm = (formData, cartItems) => {
   return { isValid: true, message: "" };
 };
 
+export const formatCartItemsForEmail = (cartItems) => {
+  return cartItems.map((item) => ({
+    name: item.product.name,
+    // price: item.product.price,
+    quantity: item.quantity,
+  }));
+};
 /**
  * Format currency for display
  * @param {Number} amount - Amount to format

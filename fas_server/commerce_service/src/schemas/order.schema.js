@@ -36,7 +36,7 @@ const shippingAddressSchema = Joi.object({
 
 // Schema tạo đơn hàng phù hợp với Order model mới
 export const createOrderSchema = Joi.object({
-  userId: Joi.string().hex().length(24).optional(),
+  userId: Joi.string().hex().length(24).optional().allow("", null),
 
   // danh sách sản phẩm
   items: Joi.array().items(orderItemSchema).min(1).required().messages({

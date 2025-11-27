@@ -7,82 +7,6 @@ import bcrypt from "bcrypt";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
 
-// Guest checkout
-// export const registerOrAttachGuest = async (name, email, address) => {
-//   try {
-//     const response = await axios.post(`${USER_SERVICE_URL}/users`, {
-//       name,
-//       email,
-//       role: "user",
-//       address,
-//     });
-
-//     const payload = extractPayload(response);
-//     const user = getUserFromPayload(payload);
-//     const rawPassword = payload?.rawPassword ?? null;
-
-//     if (!user || !user._id) {
-//       throw new ApiError(
-//         400,
-//         "Guest creation failed",
-//         "User object not returned"
-//       );
-//     }
-
-//     // nếu có rawPassword (guest) → gửi mail
-//     if (rawPassword) {
-//       // accountCreatedTemplate may be defined elsewhere — keep existing usage
-//       const mail = accountCreatedTemplate(user.email, rawPassword);
-//       await sendEmail(user.email, mail.subject, mail.html);
-//     }
-
-//     const accessToken = jwt.sign(
-//       { userId: user._id, role: user.role },
-//       process.env.JWT_SECRET,
-//       { expiresIn: "60m" }
-//     );
-
-//     const token = jwt.sign(
-//       { userId: user._id },
-//       process.env.JWT_REFRESH_SECRET,
-//       { expiresIn: "7d" }
-//     );
-
-//     await AuthToken.create({
-//       user_id: user._id,
-//       token,
-//       type: "refresh",
-//       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-//     });
-
-//     return new ApiResponse(201, "Guest user created successfully", {
-//       accessToken,
-//       token,
-//       user: { id: user._id, email: user.email, role: user.role },
-//     });
-//   } catch (err) {
-//     if (err.response?.status === 409) {
-//       throw new ApiError(
-//         409,
-//         "Email already exists",
-//         "Please login to continue"
-//       );
-//     }
-//     // map some common 400->409 user-service behavior
-//     if (
-//       err.response?.status === 400 &&
-//       err.response?.data?.title?.toLowerCase?.().includes("email")
-//     ) {
-//       throw new ApiError(
-//         409,
-//         "Email already exists",
-//         "Please login to continue"
-//       );
-//     }
-//     throw err;
-//   }
-// };
-
 // Login user
 const authService = {
   login: async (email, password) => {
@@ -323,6 +247,23 @@ const authService = {
     // await sendEmail(user.email, subject, html);
 
     return { email: email, message: "had sent email" };
+  },
+
+  // Forgot password
+  resetPassword: async (email, newPassword) => {
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new ApiError(
+        404,
+        "User Not Found",
+        "No account found with that email"
+      );
+    }
+
+    // Hash mật khẩu mới và lưu
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    return user;
   },
 };
 

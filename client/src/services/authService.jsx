@@ -46,9 +46,14 @@ export const authService = () => {
       throw err.response || err;
     }
   };
-  const sendOTP = async (data) => {
+
+  const verifyOTP = async ({ email, otp, type = "password_reset" }) => {
     try {
-      const res = await api.post(resource + "send-otp", { email: data });
+      const res = await api.post("/api/notifications/verify-otp", {
+        email,
+        otp,
+        type,
+      });
       return res.data;
     } catch (err) {
       console.error(err.message);
@@ -56,18 +61,6 @@ export const authService = () => {
     }
   };
 
-  const verifyOTP = async ({ tokenOTP, confirmOTP }) => {
-    try {
-      const res = await api.post(resource + "verify-otp", {
-        otpToken: tokenOTP,
-        OTP: confirmOTP,
-      });
-      return res.data;
-    } catch (err) {
-      toast.error(err.message);
-      throw new Error(err.message);
-    }
-  };
   const changePassword = async ({ userId, oldPassword, newPassword }) => {
     console.log(userId);
     try {
@@ -79,13 +72,27 @@ export const authService = () => {
       if (res.data.success) {
         return res.data;
       } else {
-        // console.log(res.data);
+        console.log(res.data);
         toast.error(res.data.message);
       }
-      console.log(res.data.message);
       return [];
     } catch (err) {
       throw err.response.data;
+    }
+  };
+
+  const resetPassword = async ({ email, newPassword }) => {
+    try {
+      const res = await api.post(resource + "/reset-password", {
+        email,
+        newPassword,
+      });
+      if (res?.data.success) {
+        toast.success("Đặt lại mật khẩu thành công!");
+      }
+      return res.data;
+    } catch (err) {
+      throw new Error(err.response?.data?.message || err.message);
     }
   };
 
@@ -94,8 +101,8 @@ export const authService = () => {
     loginGoogle,
     loginUser,
     logout,
+    resetPassword,
     changePassword,
-    sendOTP,
     verifyOTP,
   };
 };

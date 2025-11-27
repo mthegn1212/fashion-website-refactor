@@ -5,9 +5,11 @@ import useCartStore from "../../store/cartStore";
 import { deliveryService } from "../../services/deliveryService";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { couponService } from "../../services/couponService";
+import { useAuth } from "../../store/authStore";
 
 const CartTotal = ({ setParentCoupon, setParentDelivery }) => {
   const { totalAmount } = useCartStore();
+  const { user, accessToken } = useAuth();
   const { getAllDeliveries } = deliveryService();
   const location = useLocation();
   const { currency, navigate } = useContext(ShopContext);
@@ -101,49 +103,56 @@ const CartTotal = ({ setParentCoupon, setParentDelivery }) => {
       </div>
 
       {/* Coupon input UI */}
-      <div className="mb-4">
-        <div className="flex gap-2">
-          <input
-            type="text"
-            className="flex-1 border rounded p-2"
-            placeholder="Nhập mã giảm giá"
-            value={couponInput}
-            onChange={(e) => {
-              setCouponInput(e.target.value);
-              setCouponError("");
-            }}
-            disabled={applyCouponMutate.isPending}
-          />
-          <button
-            onClick={handleApplyCoupon}
-            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-            disabled={applyCouponMutate.isPending}
-          >
-            {applyCouponMutate.isPending ? "Đang kiểm tra..." : "Áp dụng"}
-          </button>
-        </div>
-        {couponError && (
-          <p className="text-red-500 text-sm mt-1">{couponError}</p>
-        )}
-        {coupon && (
-          <div className="mt-2 p-2 bg-green-100 rounded text-green-700 text-sm">
-            Đã áp dụng mã: <b>{coupon.code}</b> (-
-            {coupon.discountAmount?.toLocaleString("vi-VN")} {currency})
-            <button
-              type="button"
-              className="ml-2 px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-xs inline-block"
-              onClick={() => {
-                setCoupon(null);
-                setCouponInput("");
+      {user && accessToken ? (
+        <div className="mb-4">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              className="flex-1 border rounded p-2"
+              placeholder="Nhập mã giảm giá"
+              value={couponInput}
+              onChange={(e) => {
+                setCouponInput(e.target.value);
                 setCouponError("");
-                setFee(0);
               }}
+              disabled={applyCouponMutate.isPending}
+            />
+            <button
+              onClick={handleApplyCoupon}
+              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+              disabled={applyCouponMutate.isPending}
             >
-              Xóa
+              {applyCouponMutate.isPending ? "Đang kiểm tra..." : "Áp dụng"}
             </button>
           </div>
-        )}
-      </div>
+          {couponError && (
+            <p className="text-red-500 text-sm mt-1">{couponError}</p>
+          )}
+          {coupon && (
+            <div className="mt-2 p-2 bg-green-100 rounded text-green-700 text-sm">
+              Đã áp dụng mã: <b>{coupon.code}</b> (-
+              {coupon.discountAmount?.toLocaleString("vi-VN")} {currency})
+              <button
+                type="button"
+                className="ml-2 px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-xs inline-block"
+                onClick={() => {
+                  setCoupon(null);
+                  setCouponInput("");
+                  setCouponError("");
+                  setFee(0);
+                }}
+              >
+                Xóa
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="text-orange-500">
+          Đăng nhập để nhận được nhiều ưu đãi hơn
+        </div>
+      )}
+
       <hr className="my-4" />
       <div className="flex justify-between">
         <p className="text-lg font-bold">Tổng cộng</p>

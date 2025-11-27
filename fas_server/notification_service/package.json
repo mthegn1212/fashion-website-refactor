@@ -15,7 +15,6 @@
   "dependencies": {
     "amqplib": "^0.10.9",
     "axios": "^1.12.2",
-     "joi": "^18.0.1",
     "bcryptjs": "^3.0.2",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
@@ -24,6 +23,8 @@
     "express-validator": "^7.3.0",
     "firebase-admin": "^13.5.0",
     "helmet": "^8.1.0",
+    "joi": "^18.0.1",
+    "joy": "^0.1.1",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.2",
     "morgan": "^1.10.1",

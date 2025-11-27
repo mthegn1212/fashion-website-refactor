@@ -134,10 +134,15 @@ const authController = {
 
   resetPassword: async (req, res, next) => {
     try {
-      const { email, token, newPassword } = req.body;
-      const result = await authService.resetPassword(email, token, newPassword);
+      const { email, newPassword } = req.body;
+      const result = await authService.resetPassword(email, newPassword);
 
-      res.json(new ApiResponse({ message: "Email verify has sent to user" }));
+      res.json(
+        new ApiResponse({
+          data: result,
+          message: "Update passwod successfully!",
+        })
+      );
     } catch (error) {
       next(error);
     }

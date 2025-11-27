@@ -84,6 +84,45 @@ export const orderService = () => {
       throw err;
     }
   };
+  const getOTP = async (data) => {
+    try {
+      const res = await api.post("/api/notifications/order-confirm-otp", data);
+
+      if (!res.data.success) {
+        toast.error(res.data.message);
+        return null;
+      }
+
+      return res.data.data;
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message || err.message || "Gửi otp thất bại!";
+
+      toast.error(errorMessage);
+      console.error("Get otp error:", err);
+      throw err;
+    }
+  };
+
+  const verifyOTP = async (data) => {
+    try {
+      const res = await api.post("/api/notifications/verify-otp", data);
+
+      if (!res.data.success) {
+        toast.error(res.data.message);
+        return null;
+      }
+
+      return res.data.data;
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message || err.message || "Xác thực OTP thất bại!";
+
+      toast.error(errorMessage);
+      console.error("Verify OTP error:", err);
+      throw err;
+    }
+  };
 
   const getMyOrder = async () => {
     try {
@@ -107,5 +146,7 @@ export const orderService = () => {
     createOrder,
     deleteOrder,
     updateOrderStatus,
+    getOTP,
+    verifyOTP,
   };
 };

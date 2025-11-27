@@ -5,13 +5,15 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-RUN npm install
+# Install dependencies
+RUN npm ci
+RUN npm install -g nodemon
 
 # Copy source code
 COPY . .
 
 # Expose port
-EXPOSE 5005
+EXPOSE 8003
 
 # Start the application
 CMD ["nodemon", "src/server.js"]
