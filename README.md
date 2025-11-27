@@ -44,14 +44,25 @@ Dự án website thương mại điện tử thời trang sử dụng kiến tr�
 
 ---
 
-## 🏆 2. Các tính năng nâng cao (Điểm cộng)
+## 🏆 2. Các tính năng nâng cao & Điểm cộng
 
-* **Microservices Architecture**: Hệ thống gồm nhiều service độc lập (User, Commerce, Search, Interaction, Notification).
-* **Elasticsearch Search Service**: Tìm kiếm nhanh, hỗ trợ fuzzy search.
-* **RabbitMQ Message Queue**: Xử lý các tác vụ nặng, đặc biệt gửi Email ở Notification Service.
-* **Real-time Chat (Socket.io)**: Chat trực tiếp giữa User ↔ Admin, có lưu lịch sử.
-* **Redis Caching**: Tăng tốc truy vấn, lưu session.
-* **Dockerization**: Chạy toàn bộ Backend ecosystem chỉ bằng 1 lệnh `docker-compose`.
+Nhóm đã tối ưu hóa hệ thống để đáp ứng các tiêu chí đánh giá nâng cao:
+
+* **Microservices Architecture & Horizontal Scaling:**
+    * Hệ thống thiết kế theo kiến trúc **Stateless**, tách biệt các module (User, Commerce, Search...) giúp dễ dàng mở rộng theo chiều ngang (Horizontal Scaling) để chịu tải cao mà không ảnh hưởng toàn bộ hệ thống.
+* **UI/UX & Fully Responsive:**
+    * Giao diện được thiết kế hiện đại, trực quan với **TailwindCSS**.
+    * Tương thích hoàn hảo trên mọi thiết bị (Mobile, Tablet, Desktop), đảm bảo trải nghiệm người dùng liền mạch (Seamless Experience).
+* **Advanced Search (Elasticsearch):**
+    * Tích hợp công cụ tìm kiếm chuyên dụng, hỗ trợ **Fuzzy Search** (tìm kiếm gần đúng) với tốc độ phản hồi cực nhanh.
+* **Asynchronous Processing (RabbitMQ):**
+    * Sử dụng Message Queue để xử lý bất đồng bộ các tác vụ nặng (như gửi Email xác nhận), giúp giảm tải cho server chính.
+* **Real-time Interaction (Socket.io):**
+    * Hệ thống Chat trực tuyến thời gian thực giữa Admin và User, có lưu trữ lịch sử hội thoại.
+* **Performance Optimization (Redis):**
+    * Sử dụng Redis để Caching dữ liệu và quản lý Session, tăng tốc độ truy vấn đáng kể.
+* **DevOps (Dockerization):**
+    * Toàn bộ hệ thống Backend ecosystem được đóng gói hoàn chỉnh, chạy môi trường đồng nhất chỉ với 1 lệnh `docker-compose`.
 
 ---
 
