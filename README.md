@@ -1,340 +1,152 @@
-# 🛍️ Fashion Website - E-commerce Platform
+# 🛍️ Fashion Website – Microservices E-commerce Platform
 
-Một website thương mại điện tử hiện đại chuyên bán quần áo và phụ kiện thời trang, được xây dựng bằng MERN Stack với kiến trúc Microservices.
+Dự án website thương mại điện tử thời trang sử dụng kiến trúc **Microservices** hiện đại kết hợp MERN Stack cùng các công nghệ mạnh như **Elasticsearch, RabbitMQ, Redis, Docker**.
+
+---
 
 ## 📋 Mục lục
 
-- [Tính năng chính](#-tính-năng-chính)
-- [Công nghệ sử dụng](#-công-nghệ-sử-dụng)
-- [Kiến trúc hệ thống](#-kiến-trúc-hệ-thống)
-- [Cài đặt và chạy dự án](#-cài-đặt-và-chạy-dự-án)
-- [API Documentation](#-api-documentation)
-- [Screenshots](#-screenshots)
-- [Đóng góp](#-đóng-góp)
-- [License](#-license)
+1. Thông tin đánh giá (Accounts & Links)
+2. Các tính năng nâng cao (Điểm cộng)
+3. Kiến trúc hệ thống
+4. Cài đặt và chạy dự án
+5. Công nghệ sử dụng
+6. Liên hệ
 
-## ✨ Tính năng chính
+---
 
-### 🛒 **Shopping Features**
+## 🔑 1. Thông tin đánh giá (Accounts & Links)
 
-- **Danh mục sản phẩm đa dạng**: Quần áo nam, nữ, phụ kiện
-- **Tìm kiếm & lọc**: Tìm kiếm theo tên, lọc theo danh mục, giá, size
-- **Giỏ hàng thông minh**: Thêm, sửa, xóa sản phẩm với quản lý size
-- **Wishlist**: Lưu sản phẩm yêu thích
-- **Đánh giá sản phẩm**: Hệ thống rating và review từ khách hàng
+### **URLs**
 
-### 👤 **User Management**
+* **Client (User):** [http://localhost:5173](http://localhost:5173)
+* **Admin Dashboard:** [http://localhost:5174](http://localhost:5174)
+* **API Gateway:** [http://localhost:8000](http://localhost:8000)
 
-- **Xác thực người dùng**: Đăng ký, đăng nhập, quên mật khẩu
-- **Quản lý profile**: Cập nhật thông tin cá nhân
-- **Lịch sử đơn hàng**: Theo dõi trạng thái đặt hàng
-- **Địa chỉ giao hàng**: Quản lý nhiều địa chỉ
+### **Tài khoản kiểm thử (Pre-loaded Data)**
 
-### 💳 **Payment & Orders**
+#### **Admin Account (Full quyền)**
 
-- **Thanh toán đa dạng**:
-  - COD (Cash on Delivery)
-  - Stripe Payment Gateway
-  - Razorpay (Coming soon)
-- **Quản lý đơn hàng**: Theo dõi từ đặt hàng đến giao hàng
-- **Email notifications**: Thông báo trạng thái đơn hàng
+* Email: `admin@gmail.com`
+* Password: `Admin123@`
+  **Quyền:** truy cập CMS, quản lý sản phẩm, đơn hàng, xem thống kê.
 
-### 🎨 **UI/UX Features**
+#### **User Account (Có dữ liệu mẫu)**
 
-- **Responsive Design**: Tối ưu cho mobile, tablet, desktop
-- **Modern UI**: Sử dụng TailwindCSS với thiết kế hiện đại
-- **Loading States**: Spinner và skeleton loading
-- **Toast Notifications**: Thông báo real-time cho các hành động
-- **Image Gallery**: Carousel hiển thị ảnh sản phẩm
+* Email: `user@gmail.com`
+* Password: `User123@`
+  **Có sẵn:** lịch sử đơn hàng, địa chỉ, giỏ hàng.
 
-## 🚀 Công nghệ sử dụng
+#### **User Account (Khách hàng mới)**
 
-### **Frontend**
+* Email: `newuser@gmail.com`
+* Password: `User123@`
 
-- **React 19.1.0** - UI Library
-- **Vite** - Build tool & dev server
-- **TailwindCSS 4.1.11** - CSS Framework
-- **React Router DOM** - Client-side routing
-- **React Query (TanStack)** - Data fetching & caching
-- **Axios** - HTTP client
-- **React Toastify** - Notifications
-- **React Icons & Lucide React** - Icon libraries
+---
 
-### **Backend (Microservices)**
+## 🏆 2. Các tính năng nâng cao (Điểm cộng)
 
-- **Node.js & Express.js** - Server framework
-- **MongoDB** - Database
-- **JWT** - Authentication
-- **Docker** - Containerization
-- **API Gateway Pattern** - Microservices architecture
+* **Microservices Architecture**: Hệ thống gồm nhiều service độc lập (User, Commerce, Search, Interaction, Notification).
+* **Elasticsearch Search Service**: Tìm kiếm nhanh, hỗ trợ fuzzy search.
+* **RabbitMQ Message Queue**: Xử lý các tác vụ nặng, đặc biệt gửi Email ở Notification Service.
+* **Real-time Chat (Socket.io)**: Chat trực tiếp giữa User ↔ Admin, có lưu lịch sử.
+* **Redis Caching**: Tăng tốc truy vấn, lưu session.
+* **Dockerization**: Chạy toàn bộ Backend ecosystem chỉ bằng 1 lệnh `docker-compose`.
 
-### **Services Architecture**
+---
+
+## 🏗️ 3. Kiến trúc hệ thống (API Gateway Pattern)
 
 ```
 📦 API Gateway (Port: 8000)
-├── 👤 User Service (Port: 8001)
-├── 🛍️ Product Service (Port: 8002)
-└── 📦 Order Service (Port: 8005)
+ ┣ 🛡️ Auth Middleware (JWT Validation)
+ ┣ 👤 User Service (Port: 8001)
+ ┃    ┗ User, Auth, Address
+ ┣ 🛒 Commerce Service (Port: 8002)
+ ┃    ┗ Product, Cart, Order, Coupon, Inventory
+ ┣ 🔍 Search Service (Port: 8003)
+ ┃    ┗ Elasticsearch search engine
+ ┣ 💬 Interaction Service (Port: 8004)
+ ┃    ┗ Real-time chat (Socket.io)
+ ┗ 🔔 Notification Service (Port: 8005)
+      ┗ Email sending (RabbitMQ consumer)
 ```
-
-### **DevOps & Tools**
-
-- **Docker & Docker Compose** - Containerization
-- **Nodemon** - Development server
-- **ESLint & Prettier** - Code formatting
-- **Git** - Version control
-
-## 🏗️ Kiến trúc hệ thống
-
-Dự án sử dụng **Microservices Architecture** với các thành phần chính:
-
-### **Frontend Architecture**
-
-- **Component-based**: Tái sử dụng components
-- **Context API**: Quản lý state toàn cục
-- **Custom Hooks**: Logic tái sử dụng
-- **Service Layer**: API calls centralized
-
-### **Backend Architecture**
-
-- **API Gateway**: Route requests, authentication middleware
-- **Service Discovery**: Dynamic service routing
-- **Database per Service**: Data isolation
-- **JWT Token**: Stateless authentication
-
-## ⚡ Cài đặt và chạy dự án
-
-### **Yêu cầu hệ thống**
-
-- Node.js >= 18.0.0
-- MongoDB >= 6.0
-- Docker & Docker Compose (tuỳ chọn)
-- Git
-
-### **1. Clone repository**
-
-```bash
-git clone https://github.com/TuMinhIT/Fashion-website.git
-cd Fashion-website
-```
-
-### **2. Cài đặt dependencies**
-
-#### **Frontend (Client)**
-
-```bash
-cd client
-npm install
-```
-
-#### **Backend (Server)**
-
-```bash
-cd server
-
-# Install main dependencies
-npm install
-
-# Install API Gateway dependencies
-cd api_gateway
-npm install
-
-# Install Auth Service dependencies
-cd ../auth_service
-npm install
-
-# Install User Service dependencies
-cd ../user_service
-npm install
-```
-
-### **3. Cấu hình Environment Variables**
-
-#### **Client (.env)**
-
-```env
-VITE_BACKEND_URL=http://localhost:8000
-VITE_STRIPE_PUBLIC_KEY=your_stripe_public_key
-```
-
-#### **Server (.env)**
-
-```env
-# API Gateway
-PORT=8000
-JWT_SECRET=your_jwt_secret_key
-AUTH_SERVICE_URL=http://auth-service:8001
-USER_SERVICE_URL=http://user-service:8002
-
-# Auth Service
-AUTH_PORT=8001
-MONGODB_URI=mongodb://localhost:27017/fashion_auth
-JWT_ACCESS_SECRET=your_access_token_secret
-JWT_REFRESH_SECRET=your_refresh_token_secret
-
-# Database URLs for other services
-USER_DB_URL=mongodb://localhost:27017/fashion_users
-PRODUCT_DB_URL=mongodb://localhost:27017/fashion_products
-CART_DB_URL=mongodb://localhost:27017/fashion_carts
-ORDER_DB_URL=mongodb://localhost:27017/fashion_orders
-```
-
-### **4. Chạy ứng dụng**
-
-#### **Option 1: Development Mode**
-
-**Terminal 1 - Frontend:**
-
-```bash
-cd client
-npm run dev
-# Server chạy tại: http://localhost:3000
-```
-
-**Terminal 2 - API Gateway:**
-
-```bash
-cd server/api_gateway
-npm run dev
-# API Gateway chạy tại: http://localhost:8000
-```
-
-**Terminal 3 - Auth Service:**
-
-```bash
-cd server/auth_service
-npm run dev
-# Auth Service chạy tại: http://localhost:8001
-```
-
-#### **Option 2: Docker (Recommended)**
-
-```bash
-cd server
-docker-compose up -d
-```
-
-#### **Option 3: Windows Batch Script**
-
-```bash
-cd server
-./install-all.bat
-```
-
-### **5. Truy cập ứng dụng**
-
-- **Frontend**: http://localhost:3000
-- **API Gateway**: http://localhost:8000
-- **API Documentation**: http://localhost:8000/api-docs
-
-## 🔌 API Documentation
-
-### **Authentication Endpoints**
-
-```http
-POST /api/auth/register        # Đăng ký tài khoản
-POST /api/auth/login           # Đăng nhập
-POST /api/auth/refresh-token   # Refresh JWT token
-POST /api/auth/logout          # Đăng xuất
-POST /api/auth/forgot-password # Quên mật khẩu
-POST /api/auth/reset-password  # Reset mật khẩu
-```
-
-### **Product Endpoints**
-
-```http
-GET    /api/products           # Lấy danh sách sản phẩm
-GET    /api/products/:id       # Lấy chi tiết sản phẩm
-GET    /api/products/category/:category # Lọc theo danh mục
-POST   /api/products/search    # Tìm kiếm sản phẩm
-```
-
-### **Cart Endpoints**
-
-```http
-GET    /api/cart               # Lấy giỏ hàng
-POST   /api/cart/add           # Thêm sản phẩm vào giỏ
-PUT    /api/cart/update        # Cập nhật số lượng
-DELETE /api/cart/remove        # Xóa sản phẩm khỏi giỏ
-```
-
-### **Order Endpoints**
-
-```http
-GET    /api/orders             # Lịch sử đơn hàng
-POST   /api/orders/place       # Đặt hàng (COD)
-POST   /api/orders/stripe      # Thanh toán Stripe
-GET    /api/orders/:id         # Chi tiết đơn hàng
-```
-
-## 📱 Screenshots
-
-### **Homepage**
-
-![Homepage](./docs/screenshots/homepage.png)
-
-### **Product Collection**
-
-![Products](./docs/screenshots/products.png)
-
-### **Shopping Cart**
-
-![Cart](./docs/screenshots/cart.png)
-
-### **Checkout Process**
-
-![Checkout](./docs/screenshots/checkout.png)
-
-## 🤝 Đóng góp
-
-Chúng tôi hoan nghênh mọi đóng góp! Để đóng góp:
-
-1. **Fork** repository này
-2. **Clone** fork về máy local
-3. **Tạo branch** mới: `git checkout -b feature/AmazingFeature`
-4. **Commit** thay đổi: `git commit -m 'Add some AmazingFeature'`
-5. **Push** lên branch: `git push origin feature/AmazingFeature`
-6. **Tạo Pull Request**
-
-### **Coding Standards**
-
-- Sử dụng ESLint & Prettier cho code formatting
-- Tuân thủ React best practices
-- Viết commit message rõ ràng
-- Thêm tests cho tính năng mới
-
-### **Bug Reports**
-
-Nếu bạn tìm thấy bug, vui lòng tạo issue với:
-
-- Mô tả chi tiết vấn đề
-- Steps to reproduce
-- Expected vs actual behavior
-- Screenshots (nếu có)
-- Environment info (OS, Browser, versions)
-
-## 📄 License
-
-Dự án này được phân phối dưới **MIT License**. Xem file [LICENSE](LICENSE) để biết thêm chi tiết.
 
 ---
 
-## 👨‍💻 Tác giả
+## ⚡ 4. Cài đặt và chạy dự án
 
-**TuMinhIT** - _Full Stack Developer_
+### **Yêu cầu**
 
-- GitHub: [@TuMinhIT](https://github.com/TuMinhIT)
-- Email: contact@tuminh.dev
-
----
-
-## 🙏 Acknowledgments
-
-- **React Team** - Cho framework tuyệt vời
-- **TailwindCSS** - Cho CSS framework hiện đại
-- **MongoDB** - Cho database linh hoạt
-- **Stripe** - Cho payment gateway
+* Node.js ≥ 18
+* Docker Desktop
+* Git
 
 ---
 
-⭐ **Star this repo nếu bạn thấy hữu ích!**
+### **Bước 1 — Khởi chạy Backend (Docker)**
+
+```bash
+cd Fashion-website-main/fas_server
+docker-compose up --build
+```
+
+> Lưu ý: Docker sẽ tải images và khởi động các service (MongoDB, Redis, RabbitMQ, Elasticsearch,…). Có thể mất vài phút.
+
+---
+
+### **Bước 2 — Khởi chạy Client**
+
+```bash
+cd Fashion-website-main/client
+npm install
+npm run dev
+```
+
+Truy cập: **[http://localhost:5173](http://localhost:5173)**
+
+---
+
+### **Bước 3 — Khởi chạy Admin Dashboard**
+
+```bash
+cd Fashion-website-main/admin
+npm install
+npm run dev
+```
+
+Truy cập: **[http://localhost:5174](http://localhost:5174)**
+
+---
+
+## 🚀 5. Công nghệ sử dụng
+
+### **Frontend (Client & Admin)**
+
+* React 19
+* Vite
+* TailwindCSS
+* React Query
+* Socket.io Client
+
+### **Backend Ecosystem**
+
+* Node.js & Express
+* MongoDB (Database per Service)
+* Redis
+* RabbitMQ
+* Elasticsearch
+* Socket.io
+* Docker
+
+---
+
+## 🤝 6. Đóng góp & Liên hệ
+
+Nếu có vấn đề trong quá trình chạy dự án, vui lòng liên hệ:
+
+* **Sinh viên:** [Tên Của Bạn]
+* **MSSV:** [Mã Số Sinh Viên]
+* **Email:** [Email Của Bạn]
+
+---
