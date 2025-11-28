@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { chatService } from "../../services/chatService.jsx";
+import { chatService } from "../../services/chatService.js";
 import { MessageCircle, Clock, User } from "lucide-react";
 
 const ChatList = ({ userId, onSelectConversation }) => {

@@ -1,6 +1,6 @@
 import api from "./api.js";
 
-const CHAT_API_BASE = "http://localhost:8008/api/chat";
+const CHAT_API_BASE = "http://localhost:8000/api/chat";
 
 // Tạo axios instance riêng cho chat service
 const chatApi = {

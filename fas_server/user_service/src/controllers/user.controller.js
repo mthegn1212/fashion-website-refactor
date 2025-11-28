@@ -101,25 +101,24 @@ const userController = {
 
   getAdmin: async (req, res, next) => {
     try {
-      // const admin = await userService.getAdmin();
+      const admin = await userService.getAdmin();
 
-      // if (!admin) {
-      //   return res.status(404).json(
-      //     new ApiResponse({
-      //       success: false,
-      //       message: "Admin not found",
-      //     })
-      //   );
-      // }
-      console.log("hello ");
+      if (!admin) {
+        return res.status(404).json(
+          new ApiResponse({
+            success: false,
+            message: "Admin not found",
+          })
+        );
+      }
 
-      // return res.json(
-      //   new ApiResponse({
-      //     success: true,
-      //     data: admin,
-      //     message: "Admin fetched successfully",
-      //   })
-      // );
+      return res.json(
+        new ApiResponse({
+          success: true,
+          data: admin,
+          message: "Admin fetched successfully",
+        })
+      );
       return res.json({ success: true });
     } catch (error) {
       console.log(error);

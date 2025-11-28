@@ -81,7 +81,7 @@ const Chat = ({ user, onToggle }) => {
       setIsLoading(true);
 
       const adminResponse = await getAdmin();
-      console.log(adminResponse);
+
       if (adminResponse) {
         setAdminUser(adminResponse);
 
@@ -92,7 +92,6 @@ const Chat = ({ user, onToggle }) => {
         );
         if (convResponse.success) {
           setConversation(convResponse.data);
-
           // Load messages
           const messagesResponse = await chatService.getMessages(
             convResponse.data._id
@@ -177,7 +176,7 @@ const Chat = ({ user, onToggle }) => {
       }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 text-white bg-green-500 rounded-t-lg">
+      <div className="flex items-center justify-between p-4 text-white bg-pink-500 rounded-t-lg">
         <div className="relative flex items-center space-x-2">
           <MessageCircle size={20} />
 
@@ -191,11 +190,11 @@ const Chat = ({ user, onToggle }) => {
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsMinimized(!isMinimized)}
-            className="p-1 rounded hover:bg-green-600"
+            className="p-1 rounded hover:bg-pink-500"
           >
             <Minimize2 size={16} />
           </button>
-          <button onClick={onToggle} className="p-1 rounded hover:bg-green-600">
+          <button onClick={onToggle} className="p-1 rounded hover:bg-pink-500">
             <X size={16} />
           </button>
         </div>
@@ -222,7 +221,7 @@ const Chat = ({ user, onToggle }) => {
                   <div
                     className={`max-w-xs px-3 py-2 rounded-lg ${
                       message.sender === user.id
-                        ? "bg-green-500 text-white"
+                        ? "bg-pink-500 text-white"
                         : "bg-gray-200 text-gray-800"
                     }`}
                   >
@@ -272,13 +271,13 @@ const Chat = ({ user, onToggle }) => {
                 onChange={handleInputChange}
                 onKeyPress={handleKeyPress}
                 placeholder="Nhập tin nhắn..."
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1  focus:border-transparent"
                 disabled={!isConnected || !adminUser}
               />
               <button
                 onClick={handleSendMessage}
                 disabled={!newMessage.trim() || !isConnected || !adminUser}
-                className="p-2 text-white transition-colors bg-green-500 rounded-lg hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="p-2 text-white transition-colors bg-pink-500 rounded-lg hover:bg-pink-500 disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
                 <Send size={16} />
               </button>

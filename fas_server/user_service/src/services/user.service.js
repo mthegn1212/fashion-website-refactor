@@ -23,8 +23,11 @@ const userService = {
   },
 
   getAdmin: async () => {
-    const user = await User.findOne({ role: "admin" });
-    console.log(user);
+    const user = await User.findOne(
+      { role: "admin" },
+      "_id role name email avatar"
+    );
+
     return user;
   },
 
@@ -37,7 +40,7 @@ const userService = {
   },
 
   getUserById: async (id) => {
-    return await User.findById(id);
+    return await User.findById(id, "-password");
   },
 
   getUserByEmail: async (email) => {

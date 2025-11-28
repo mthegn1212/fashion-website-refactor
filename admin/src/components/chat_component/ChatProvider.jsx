@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Chat from "./chat.jsx";
-import { chatService } from "../../services/chatService.jsx";
+import { chatService } from "../../services/chatService.js";
 import { FaRegMessage } from "react-icons/fa6";
 
 const ChatProvider = ({ user, setShowChat }) => {
