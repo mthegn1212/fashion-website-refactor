@@ -19,6 +19,8 @@ import couponRoutes from "./routes/coupon.route.js";
 import notificationRoutes from "./routes/notification.route.js";
 import morgan from "morgan";
 
+import chatRoutes from "./routes/chat.route.js";
+
 dotenv.config();
 const app = express();
 app.use(cors());
@@ -40,6 +42,7 @@ app.use("/api/statistic", statisticRoutes);
 app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/coupons", couponRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/chat", chatRoutes);
 // test root
 app.get("/", (req, res) => {
   res.send(" API Gateway is running");

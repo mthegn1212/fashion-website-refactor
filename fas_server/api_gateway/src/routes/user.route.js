@@ -15,6 +15,7 @@ router.put("/:id", checkAccessToken, userServiceProxy);
 // ADMIN ONLY ROUTES
 // GET all users (admin only)
 router.get("/", checkAccessToken, checkRole(["admin"]), userServiceProxy);
+router.get("/admin", checkAccessToken, userServiceProxy);
 
 // ================= ADDRESS =================
 // Add address

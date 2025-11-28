@@ -4,7 +4,7 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import chatSocket from "./sockets/chat.socket.js";
 
-const PORT = process.env.PORT || 8008;
+const PORT = process.env.PORT;
 
 async function startServer() {
   try {

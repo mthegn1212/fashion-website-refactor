@@ -22,6 +22,12 @@ const userService = {
     return user;
   },
 
+  getAdmin: async () => {
+    const user = await User.findOne({ role: "admin" });
+    console.log(user);
+    return user;
+  },
+
   getUserWithAddress: async (id) => {
     const user = await User.findById(id);
     if (!user) return null;

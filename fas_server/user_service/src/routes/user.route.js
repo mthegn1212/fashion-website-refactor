@@ -8,6 +8,8 @@ const router = express.Router();
 
 router.post("/register", validate(registerSchema), userController.register);
 
+router.get("/admin", userController.getAdmin);
+
 router.get("/:id", userController.getProfile);
 
 router.get("/", userController.getAll);

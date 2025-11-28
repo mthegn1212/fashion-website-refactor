@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useSocket } from "../../hooks/useSocket";
 import { chatService } from "../../services/chatService";
 import { Send, MessageCircle, X, Minimize2 } from "lucide-react";
-import { userService } from "@/services";
+import { userService } from "../../services/userService";
 
 const Chat = ({ user, onToggle }) => {
   const { getAdmin } = userService();
@@ -81,6 +81,7 @@ const Chat = ({ user, onToggle }) => {
       setIsLoading(true);
 
       const adminResponse = await getAdmin();
+      console.log(adminResponse);
       if (adminResponse) {
         setAdminUser(adminResponse);
 

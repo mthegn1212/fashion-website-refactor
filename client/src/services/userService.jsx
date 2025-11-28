@@ -138,8 +138,21 @@ export const userService = () => {
       throw err.response.data;
     }
   };
+
+  const getAdmin = async () => {
+    try {
+      const res = await api.get(resource + "admin");
+      if (res.data.success) {
+        return res.data.data;
+      }
+    } catch (err) {
+      toast.error(err.response.data);
+      throw err.response.data;
+    }
+  };
   return {
     // User
+    getAdmin,
     register,
     getProfile,
     getAllUser,

@@ -2,7 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import errorHandler from "./middlewares/errorHandler.middleware.js";
-import { corsMiddleware } from "./middlewares/auth.middleware.js";
+// import { corsMiddleware } from "./middlewares/auth.middleware.js";
 import morgan from "morgan";
 import chatRoutes from "./routes/chat.route.js";
 
@@ -27,11 +27,6 @@ app.use(morgan("dev"));
 // root test
 app.get("/", (req, res) => {
   res.json({ service: "interaction_service", status: "ok" });
-});
-
-// health check route
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
 });
 
 // Chat routes

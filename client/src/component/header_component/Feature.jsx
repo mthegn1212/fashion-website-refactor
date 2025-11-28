@@ -1,16 +1,17 @@
 import { useContext, useEffect } from "react";
 import { ShopContext } from "../../context/ShopContext";
 import { Link } from "react-router-dom";
-import { IoSearch } from "react-icons/io5";
 import { FaUser } from "react-icons/fa";
 
 import { IoMdCart } from "react-icons/io";
 import { useAuth } from "../../store/authStore";
-import useCartStore from "../../store/cartStore";
+import ChatProvider from "../chat_component/ChatProvider";
+import { useState } from "react";
+
 const Feature = () => {
   const { totalQuantity, navigate } = useContext(ShopContext);
-  const { logout, accessToken } = useAuth();
-
+  const { logout, accessToken, user } = useAuth();
+  const [showChat, setShowChat] = useState(false);
   return (
     <>
       <div className="flex flex-row justify-end w-full items-center gap-6 ">
@@ -65,6 +66,8 @@ const Feature = () => {
             {totalQuantity}
           </p>
         </Link>
+
+        {user && <ChatProvider user={user} setShowChat={true} />}
       </div>
     </>
   );

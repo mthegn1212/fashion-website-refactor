@@ -98,6 +98,34 @@ const userController = {
       next(error);
     }
   },
+
+  getAdmin: async (req, res, next) => {
+    try {
+      // const admin = await userService.getAdmin();
+
+      // if (!admin) {
+      //   return res.status(404).json(
+      //     new ApiResponse({
+      //       success: false,
+      //       message: "Admin not found",
+      //     })
+      //   );
+      // }
+      console.log("hello ");
+
+      // return res.json(
+      //   new ApiResponse({
+      //     success: true,
+      //     data: admin,
+      //     message: "Admin fetched successfully",
+      //   })
+      // );
+      return res.json({ success: true });
+    } catch (error) {
+      console.log(error);
+      next(error);
+    }
+  },
 };
 
 export default userController;
