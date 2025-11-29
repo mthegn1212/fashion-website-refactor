@@ -37,7 +37,13 @@ router.get(
 
 // ADMIN ROUTES
 // CREATE - Tạo coupon mới
-router.post("/", validate(createCouponSchema), CouponController.createCoupon);
+router.post(
+  "/",
+
+  // validate(createCouponSchema),
+
+  CouponController.createCoupon
+);
 
 // READ - Lấy tất cả coupon (có phân trang, filter)
 router.get("/", CouponController.getAllCoupons);

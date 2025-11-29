@@ -74,7 +74,7 @@ const useCartStore = create(
           ...calculateTotals(updatedCartItems),
         });
 
-        toast.success("Item removed from cart");
+        // toast.success("Item removed from cart");
       },
 
       // Update item quantity

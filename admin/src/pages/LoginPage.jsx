@@ -39,9 +39,9 @@ const LoginPage = () => {
     loginMutate.mutate({ email, password });
   };
 
-  useEffect(() => {
-    toast.warning("tài khoảng admin:vominhtu1212004@gmail.com, pass: 123456");
-  }, []);
+  // useEffect(() => {
+  //   toast.warning("tài khoảng admin:vominhtu1212004@gmail.com, pass: 123456");
+  // }, []);
 
   return (
     <>

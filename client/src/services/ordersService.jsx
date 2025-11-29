@@ -73,7 +73,7 @@ export const orderService = () => {
         return null;
       }
 
-      toast.success("Đặt hàng thành công!");
+      // toast.success("Đặt hàng thành công!");
       return res.data;
     } catch (err) {
       const errorMessage =
@@ -118,7 +118,7 @@ export const orderService = () => {
       const errorMessage =
         err.response?.data?.message || err.message || "Xác thực OTP thất bại!";
 
-      toast.error(errorMessage);
+      // toast.error(errorMessage);
       console.error("Verify OTP error:", err);
       throw err;
     }

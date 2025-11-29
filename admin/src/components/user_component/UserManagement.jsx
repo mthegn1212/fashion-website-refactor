@@ -40,10 +40,10 @@ export default function UserManagement({ users = [] }) {
 
   const deleteData = async (id) => {
     // keep existing behavior for safety
-    toast.warning("Không thể xóa dữ liệu demo.");
+    // toast.warning("Không thể xóa dữ liệu demo.");
     // If you want to enable deletion, uncomment below:
-    // if (!window.confirm("Bạn có chắc muốn xóa user này?")) return;
-    // mutate({ userId: id });
+    if (!window.confirm("Bạn có chắc muốn xóa user này?")) return;
+    mutate({ userId: id });
   };
 
   return (

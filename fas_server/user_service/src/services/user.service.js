@@ -53,7 +53,19 @@ const userService = {
   },
 
   getAllUsers: async () => {
-    return await User.find({ role: { $ne: "admin" } });
+    const users = await User.find({ role: { $ne: "admin" } });
+    const usersWithAddress = await Promise.all(
+      users.map(async (user) => {
+        const address = await Address.findOne({
+          user_id: user._id,
+          isDefault: true,
+        });
+        const userObj = user.toObject();
+        userObj.address = address;
+        return userObj;
+      })
+    );
+    return usersWithAddress;
   },
 
   updateProfile: async (data) => {
