@@ -1,104 +1,115 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { io } from "socket.io-client";
+import { useChat } from "../store/chatStore";
+import { useContext } from "react";
+import { ShopContext } from "../context/ShopContext";
 
 const SOCKET_URL = "http://localhost:8006";
 
 export const useSocket = (user, userType = "user") => {
-  const [socket, setSocket] = useState(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [onlineUsers, setOnlineUsers] = useState([]);
+  const {
+    socket,
+    setSocket,
+    setIsConnected,
+    setOnlineUsers,
+    setIsTyping,
+    addMessage,
+    updateConversation,
+  } = useChat();
+  const { unRead, setUnRead } = useContext(ShopContext);
+
   const socketRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
 
-    // Tạo socket connection
+    // Nếu socket đã tồn tại thì không tạo thêm
+    if (socketRef.current) return;
+
     const socketInstance = io(SOCKET_URL, {
-      transports: ["websocket", "polling"],
+      transports: ["websocket"],
       autoConnect: true,
     });
 
     socketRef.current = socketInstance;
+    setSocket(socketInstance);
 
-    // Connection events
+    //socket eevnt
     socketInstance.on("connect", () => {
-      console.log("Connected to socket server");
       setIsConnected(true);
 
-      // Join room sau khi connect
       socketInstance.emit("join", {
         userId: user.id,
-        userType: userType,
+        userType,
       });
     });
 
     socketInstance.on("disconnect", () => {
-      console.log("Disconnected from socket server");
       setIsConnected(false);
     });
 
-    socketInstance.on("connect_error", (error) => {
-      console.error("Socket connection error:", error);
+    socketInstance.on("connect_error", () => {
       setIsConnected(false);
     });
 
-    // Chat events
     socketInstance.on("online_users", (users) => {
       setOnlineUsers(users);
     });
 
-    socketInstance.on("user_online", (data) => {
-      console.log("User status changed:", data);
+    socketInstance.on("receive_message", (message) => {
+      addMessage(message);
+      // ghi nhận
+      setUnRead(unRead + 1);
+      updateConversation(message.conversation, {
+        lastMessage: message,
+        updatedAt: new Date(),
+      });
     });
 
-    socketInstance.on("error", (error) => {
-      console.error("Socket error:", error);
+    socketInstance.on("message_sent", (message) => {
+      addMessage(message);
     });
 
-    setSocket(socketInstance);
+    socketInstance.on("user_typing", (data) => {
+      setIsTyping(data.isTyping);
+    });
 
     // Cleanup
     return () => {
-      console.log("Cleaning up socket connection");
       socketInstance.disconnect();
       setSocket(null);
       setIsConnected(false);
+      socketRef.current = null;
     };
-  }, [user.id, userType]);
+  }, [user?.id]);
 
-  // Send message function
+  // SOCKET EMIT FUNCTIONS
+
   const sendMessage = (data) => {
-    if (socket && isConnected) {
-      socket.emit("send_message", data);
-    } else {
-      console.warn("Socket not connected, cannot send message");
-    }
+    const s = useChat.getState().socket;
+    if (s) s.emit("send_message", data);
   };
 
-  // Mark as read function
   const markAsRead = (data) => {
-    if (socket && isConnected) {
-      socket.emit("mark_as_read", data);
-    }
+    const s = useChat.getState().socket;
+    if (s) s.emit("mark_as_read", data);
   };
 
-  // Typing indicators
   const startTyping = (data) => {
-    if (socket && isConnected) {
-      socket.emit("typing_start", data);
-    }
+    const s = useChat.getState().socket;
+    if (s) s.emit("typing_start", data);
   };
 
   const stopTyping = (data) => {
-    if (socket && isConnected) {
-      socket.emit("typing_stop", data);
-    }
+    const s = useChat.getState().socket;
+    if (s) s.emit("typing_stop", data);
   };
 
   return {
-    socket,
-    isConnected,
-    onlineUsers,
+    socket: useChat.getState().socket,
+    isConnected: useChat.getState().isConnected,
+    onlineUsers: useChat.getState().onlineUsers,
+
     sendMessage,
     markAsRead,
     startTyping,

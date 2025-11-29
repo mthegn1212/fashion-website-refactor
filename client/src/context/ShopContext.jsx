@@ -16,7 +16,7 @@ const ShopContextProvider = (props) => {
     initializeCart,
   } = useCartStore();
   const navigate = useNavigate();
-
+  const [unRead, setUnRead] = useState();
   const addToCart = async (product = {}, variant = {}, quantity = 1) => {
     try {
       await addToCartStore(product, variant, quantity);
@@ -40,6 +40,8 @@ const ShopContextProvider = (props) => {
     addToCart,
     totalQuantity,
     navigate,
+    unRead,
+    setUnRead,
   };
 
   return (

@@ -8,14 +8,8 @@ import UserConversation from "./UserConversation";
 import { FaRegCommentDots } from "react-icons/fa";
 
 const ChatSidebar = () => {
-  const {
-    isConnected,
-    conversations,
-    selectedChat,
-    setConversations,
-    setUnreadCounts,
-    setSelectedChat,
-  } = useChat();
+  const { isConnected, conversations, setConversations, setUnreadCounts } =
+    useChat();
 
   const { user } = useAuth();
 

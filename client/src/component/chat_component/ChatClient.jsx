@@ -3,29 +3,27 @@ import { useSocket } from "../../hooks/useSocket";
 import { chatService } from "../../services/chatService";
 import { Send, MessageCircle, X, Minimize2 } from "lucide-react";
 import { userService } from "../../services/userService";
+import { useChat } from "../../store/chatStore";
+import { useAuth } from "../../store/authStore";
 
-const Chat = ({ user, onToggle }) => {
+const Chat = ({ onToggle }) => {
   const { getAdmin } = userService();
 
-  const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const [conversation, setConversation] = useState(null);
   const [adminUser, setAdminUser] = useState(null);
-  const [isTyping, setIsTyping] = useState(false);
+
   const [isLoading, setIsLoading] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const { user } = useAuth();
 
   const messagesEndRef = useRef(null);
   const typingTimeoutRef = useRef(null);
 
-  const {
-    socket,
-    isConnected,
-    sendMessage,
-    markAsRead,
-    startTyping,
-    stopTyping,
-  } = useSocket(user, "user");
+  const { sendMessage, markAsRead, startTyping, stopTyping } = useSocket();
+
+  const { socket, isConnected, messages, setMessages, isTyping, setIsTyping } =
+    useChat();
 
   // Scroll to bottom when new messages arrive
   const scrollToBottom = () => {
@@ -43,45 +41,10 @@ const Chat = ({ user, onToggle }) => {
     }
   }, [user]);
 
-  // Socket event listeners
-  useEffect(() => {
-    if (!socket) return;
-
-    const handleReceiveMessage = (message) => {
-      setMessages((prev) => [...prev, message]);
-      // Mark as read if chat is open
-      if (isOpen && conversation) {
-        markAsRead({ conversationId: conversation._id });
-      }
-    };
-
-    const handleMessageSent = (message) => {
-      setMessages((prev) => [...prev, message]);
-    };
-
-    const handleTyping = (data) => {
-      if (data.userId !== user.id) {
-        setIsTyping(data.isTyping);
-      }
-    };
-
-    socket.on("receive_message", handleReceiveMessage);
-    socket.on("message_sent", handleMessageSent);
-    socket.on("user_typing", handleTyping);
-
-    return () => {
-      socket.off("receive_message", handleReceiveMessage);
-      socket.off("message_sent", handleMessageSent);
-      socket.off("user_typing", handleTyping);
-    };
-  }, [socket, user.id, conversation]);
-
   const initializeChat = async () => {
     try {
       setIsLoading(true);
-
       const adminResponse = await getAdmin();
-
       if (adminResponse) {
         setAdminUser(adminResponse);
 
@@ -96,8 +59,11 @@ const Chat = ({ user, onToggle }) => {
           const messagesResponse = await chatService.getMessages(
             convResponse.data._id
           );
+
           if (messagesResponse.success) {
             setMessages(messagesResponse.data.messages);
+            markAsRead(convResponse.data._id, user.id);
+            await chatService.markAsRead(convResponse.data._id, user.id);
           }
         }
       }
@@ -204,11 +170,7 @@ const Chat = ({ user, onToggle }) => {
         <>
           {/* Messages */}
           <div className="flex-1 p-4 space-y-3 overflow-y-auto h-72">
-            {isLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-gray-500">Đang tải...</div>
-              </div>
-            ) : messages.length === 0 ? (
+            {messages && messages.length === 0 ? (
               <div className="text-sm text-center text-gray-500">
                 Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!
               </div>
@@ -269,7 +231,7 @@ const Chat = ({ user, onToggle }) => {
                 type="text"
                 value={newMessage}
                 onChange={handleInputChange}
-                onKeyPress={handleKeyPress}
+                onKeyDown={handleKeyPress}
                 placeholder="Nhập tin nhắn..."
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1  focus:border-transparent"
                 disabled={!isConnected || !adminUser}

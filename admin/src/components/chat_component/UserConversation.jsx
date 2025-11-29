@@ -1,4 +1,6 @@
+import { useSocket } from "@/hooks/useSocket";
 import { userService } from "@/services";
+import { chatService } from "@/services/chatService";
 import { useAuth } from "@/store/authStore";
 import { useChat } from "@/store/chatStore";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +9,7 @@ import React from "react";
 
 const UserConversation = ({ conversation }) => {
   const { user } = useAuth();
+
   const {
     onlineUsers,
     unreadCounts,
@@ -14,7 +17,9 @@ const UserConversation = ({ conversation }) => {
     setSelectedChat,
     setUnreadCounts,
     setSelectedUser,
+    setMessages,
   } = useChat();
+  const { markAsRead } = useSocket();
 
   const getOtherParticipantId = (conversation) => {
     return conversation.participants.find((p) => p !== user.id);
@@ -45,10 +50,24 @@ const UserConversation = ({ conversation }) => {
     }
   };
 
+  const loadMessages = async (conversationId) => {
+    try {
+      const response = await chatService.getMessages(conversationId);
+      if (response.success) {
+        setMessages(response.data.messages);
+        // Mark messages as read
+        markAsRead(conversationId, user.id);
+        await chatService.markAsRead(conversationId, user.id);
+      }
+    } catch (error) {
+      console.error("Error loading messages:", error);
+    }
+  };
+
   const handleSelectChat = (conversation) => {
     setSelectedChat(conversation);
-    // setMessages([]);
-    // loadMessages(conversation._id);
+    setMessages([]);
+    loadMessages(conversation._id);
 
     // Reset unread count for this conversation
     setUnreadCounts((prev) => ({
