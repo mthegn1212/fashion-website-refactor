@@ -15,8 +15,8 @@ jspm_packages/
 .npm
 
 # dotenv environment variable files
-# .env
-# .env.*
+.env
+.env.*
 
 
 # vuepress v2.x temp and cache directory

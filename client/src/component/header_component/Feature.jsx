@@ -11,7 +11,6 @@ import { useState } from "react";
 const Feature = () => {
   const { totalQuantity, navigate } = useContext(ShopContext);
   const { logout, accessToken, user } = useAuth();
-  const [showChat, setShowChat] = useState(false);
   return (
     <>
       <div className="flex flex-row justify-end w-full items-center gap-6 ">
@@ -67,7 +66,7 @@ const Feature = () => {
           </p>
         </Link>
 
-        {user && <ChatProvider user={user} setShowChat={true} />}
+        {user && <ChatProvider />}
       </div>
     </>
   );

@@ -1,125 +1,155 @@
 # Fashion Website – Microservices E-commerce Platform
 
-## 1. Thông tin đánh giá (Accounts & Links)
+## Giới thiệu dự án
 
-### **URLs**
-
-- **Client (User):** [http://localhost:5173](http://localhost:5173)
-- **Admin Dashboard:** [http://localhost:5174](http://localhost:5174)
-- **API Gateway:** [http://localhost:8000](http://localhost:8000)
-
-#### **Admin Account (Full quyền)**
-
-- Email: `admin@gmail.com`
-- Password: `Admin123@`
-  **Quyền:** truy cập CMS, quản lý sản phẩm, đơn hàng, xem thống kê.
-
-#### **User Account (Có dữ liệu mẫu)**
-
-- Email: `user@gmail.com`
-- Password: `User123@`
-  **Có sẵn:** lịch sử đơn hàng, địa chỉ, giỏ hàng.
-
-#### **User Account (Khách hàng mới)**
-
-- Email: `newuser@gmail.com`
-- Password: `User123@`
+Fashion Website là một nền tảng thương mại điện tử hiện đại xây dựng theo kiến trúc **Microservices**. Hệ thống bao gồm giao diện khách hàng (Client), giao diện quản trị viên (Admin), và các dịch vụ backend độc lập, tách biệt rõ ràng, dễ mở rộng và bảo trì.
 
 ---
 
-## 2. Các tính năng nâng cao & Điểm cộng
+## Các tính năng chính
 
-Nhóm đã tối ưu hóa hệ thống để đáp ứng các tiêu chí đánh giá nâng cao:
+- **Microservices Architecture:** Hệ thống tách biệt thành các dịch vụ độc lập (User, Commerce, Search, Interaction, Notification) cho phép mở rộng theo chiều ngang (Horizontal Scaling).
+- **API Gateway Pattern:** Quản lý tập trung các request, xác thực JWT, định tuyến thông minh.
+- **Real-time Chat:** Giao tiếp trực tuyến thời gian thực giữa Admin và User với Socket.io.
+- **Advanced Search:** Tích hợp Elasticsearch với Fuzzy Search, tìm kiếm cực nhanh.
+- **Responsive UI/UX:** Giao diện hiện đại, tương thích đầy đủ trên Mobile, Tablet, Desktop.
+- **Dockerization:** Toàn bộ backend được containerize, dễ dàng triển khai với một lệnh.
 
-- **Microservices Architecture & Horizontal Scaling:**
-  - Hệ thống thiết kế theo kiến trúc **Stateless**, tách biệt các module (User, Commerce, Search...) giúp dễ dàng mở rộng theo chiều ngang (Horizontal Scaling) để chịu tải cao mà không ảnh hưởng toàn bộ hệ thống.
-- **UI/UX & Fully Responsive:**
-  - Giao diện được thiết kế hiện đại, trực quan với **TailwindCSS**.
-  - Tương thích hoàn hảo trên mọi thiết bị (Mobile, Tablet, Desktop), đảm bảo trải nghiệm người dùng liền mạch (Seamless Experience).
-- **Advanced Search (Elasticsearch):**
-  - Tích hợp công cụ tìm kiếm chuyên dụng, hỗ trợ **Fuzzy Search** (tìm kiếm gần đúng) với tốc độ phản hồi cực nhanh.
-- **Asynchronous Processing (RabbitMQ):**
-  - Sử dụng Message Queue để xử lý bất đồng bộ các tác vụ nặng (như gửi Email xác nhận), giúp giảm tải cho server chính.
-- **Real-time Interaction (Socket.io):**
-  - Hệ thống Chat trực tuyến thời gian thực giữa Admin và User, có lưu trữ lịch sử hội thoại.
-- **DevOps (Dockerization):**
-  - Toàn bộ hệ thống Backend ecosystem được đóng gói hoàn chỉnh, chạy môi trường đồng nhất chỉ với 1 lệnh `docker-compose`.
+## Tài khoản Demo
 
----
+#### **Tài khoản Admin (Full quyền)**
 
-## 3. Kiến trúc hệ thống (API Gateway Pattern)
+- **Email:** `vominhtu1212004@gmail.com`
+- **Password:** `1234567`
+- **Quyền:** Quản lý sản phẩm, đơn hàng, người dùng, thống kê, chat hỗ trợ
 
-````
- API Gateway (Port: 8000)
-- Auth Middleware (JWT Validation)
-- User Service (Port: 8001)
-- Commerce Service (Port: 8002)
-- Search Service (Port: 8003)
-- Interaction Service (Port: 8004)
-- Notification Service (Port: 8005)
+#### **Tài khoản User (Có dữ liệu mẫu)**
 
+- **Email:** `vominhtu1@gmail.com`
+- **Password:** `123456`
+- **Lợi ích:** Lịch sử đơn hàng, địa chỉ, giỏ hàng
 
-##  4. Cài đặt và chạy dự án
+## Hướng dẫn cài đặt & chạy
 
-### **Yêu cầu**
+#### **Yêu cầu hệ thống**
 
-- Node.js ≥ 18
-- Docker Desktop
-- Git
+- **Node.js:** ≥ v18
+- **Docker Desktop:** v4.0+
+- **Git**
+- **RAM:** ≥ 4GB (cho các container)
 
 ---
 
-### **Bước 1 — Khởi chạy Backend (Docker)**
+#### **Bước 1: Clone Repository**
 
 ```bash
-cd Fashion-website-main/fas_server
+git clone https://github.com/TuMinhIT/Fashion-website.git
+cd Fashion-website
+```
+
+---
+
+#### **Bước 2: Khởi chạy Backend (Microservices)**
+
+```bash
+cd fas_server
 docker-compose up --build
-````
+```
 
-> Lưu ý: Docker sẽ tải images và khởi động các service (MongoD, RabbitMQ, Elasticsearch,…). Có thể mất vài phút.
+**Thời gian chờ:** 2-5 phút (lần đầu tải images)
+
+**Các service sẽ khởi động:**
+
+- API Gateway 8000: cổng giao tiếp chính
+- User Service 8001: Quản lý người dùng xác thực phân quyền.
+- Commerce Service 5002: Quản lí sản phẩm, đơn hàng, vận chuyển, coupon.
+- Search Service 8003: Tìm kiếm sản phẩm (Elastics search).
+- Interaction Service 8004: Chat real time
+- Notification Service 8005: Thông báo email
+- Elasticsearch 9200 : Search Engine
+- MongoDB 27017: Database (qua các service)
 
 ---
 
-### **Bước 2 — Khởi chạy Client**
+#### **Bước 3: Khởi chạy Client (Giao diện khách hàng)**
+
+Mở terminal mới, chuyển tới thư mục client:
 
 ```bash
-cd Fashion-website-main/client
+cd ../client
 npm install
 npm run dev
 ```
 
-Truy cập: **[http://localhost:5173](http://localhost:5173)**
+**Truy cập:** [http://localhost:5173](http://localhost:5173)
 
 ---
 
-### **Bước 3 — Khởi chạy Admin Dashboard**
+#### **Bước 4: Khởi chạy Admin Dashboard (Giao diện quản trị)**
+
+Mở terminal mới, chuyển tới thư mục admin:
 
 ```bash
-cd Fashion-website-main/admin
+cd ../admin
 npm install
 npm run dev
 ```
 
-Truy cập: **[http://localhost:5174](http://localhost:5174)**
+**Truy cập:** [http://localhost:5174](http://localhost:5174)
 
 ---
 
-## 5. Công nghệ sử dụng
+## Stack Công nghệ
 
-### **Frontend (Client & Admin)**
+#### **Frontend**
 
-- React 19
-- Vite
-- TailwindCSS
-- React Query
-- Socket.io Client
+- **React 19** - UI Library
+- **Vite** - Build tool
+- **CSS Modules / TailwindCSS** - Styling
+- **React Query / Zustand** - State management
+- **SocketIO Client** - Real-time communication
+- **Axios** - HTTP client
 
-### **Backend Ecosystem**
+#### **Backend**
 
-- Node.js & Express
-- MongoDB (Database per Service)
-- Redis
-- RabbitMQ
-- Elasticsearch
-- Socket.io
-- Docker
+- **Node.js & Express** - Server runtime & framework
+- **MongoDB** - NoSQL Database (per service)
+- **Elasticsearch** - Full-text search engine
+- **SocketIO** - Real-time bidirectional communication
+- **JWT** - Authentication & authorization
+- **Bcrypt** - Password hashing
+- **Docker** - Containerization
+
+#### **DevOps**
+
+- **Docker** - Container platform
+- **Docker Compose** - Multi-container orchestration
+- **Nodemon** - Development auto-restart
+
+### **Frontend**
+
+```bash
+# Cài đặt dependencies
+npm install
+
+# Chạy development server
+npm run dev
+
+# Build production
+npm run build
+
+# Xem preview production build
+npm run preview
+```
+
+### Liên hệ & Support
+
+- **GitHub:** [github.com/TuMinhIT/Fashion-website](https://github.com/TuMinhIT/Fashion-website)
+- **Email:** vominhtu1212004@gmail.com
+- **Issues:** Báo cáo bug hoặc yêu cầu feature via GitHub Issues
+
+---
+
+## License
+
+MIT License - Tự do sử dụng cho mục đích học tập
