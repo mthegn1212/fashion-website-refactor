@@ -142,6 +142,11 @@ npm run build
 npm run preview
 ```
 
+### Contributors
+- **Võ Minh Tú (Leader):** TuMinhIT
+- **Trịnh Minh Thắng:** mthegn3003/mthegn1212
+- **Nguyễn Đình Hoàng:** hoangdinh-34
+
 ### Liên hệ & Support
 
 - **GitHub:** [github.com/TuMinhIT/Fashion-website](https://github.com/TuMinhIT/Fashion-website)
