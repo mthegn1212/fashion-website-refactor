@@ -3,6 +3,7 @@ import Variant from "../models/variant.model.js";
 import ApiError from "../utils/ApiError.js";
 import cloudinary from "../config/cloudinary.js";
 import UploadService from "./upload.service.js";
+import RabbitMQ from "../messaging/rabbitmq.js";
 
 class ProductService {
   async getProducts(req) {
@@ -101,7 +102,6 @@ class ProductService {
     }
 
     // Cập nhật cached price nếu cần
-    // If cachedPrice is empty, attempt to update from variants
     if (product.cachedPrice?.min === 0 && product.cachedPrice?.max === 0) {
       await product.updateCachedPrice();
       await product.populate("variants");
@@ -126,7 +126,6 @@ class ProductService {
   // Get product by slug
   async getProductBySlug(slug) {
     const product = await Product.findOne({ slug })
-      // , isActive: true
       .populate("brand category tags")
       .populate({
         path: "variants",
@@ -152,7 +151,6 @@ class ProductService {
       throw new ApiError(404, "Product not found");
     }
 
-    // return this.getProductById(product._id);
     return product;
   }
 
@@ -175,6 +173,14 @@ class ProductService {
         await product.updateCachedPrice();
       }
       console.log("Product created successfully:", product._id);
+
+      // Publish event để Search Service tạo index ElasticSearch
+      try {
+        await RabbitMQ.publishEvent("product.events", "product.created", product);
+      } catch (mqErr) {
+        console.error("RabbitMQ error on product create:", mqErr);
+      }
+
       return product;
     } catch (error) {
       throw error;
@@ -191,29 +197,18 @@ class ProductService {
 
       const updateData = this.prepareProductData(data);
 
-      // Kiểm tra nếu ảnh mới khác ảnh cũ
-      // if (updateData.image && updateData.image !== product.image) {
-      //   const deleteImage = [product.image];
-
-      // Xóa ảnh cũ song song (không chặn response)
-      // (async () => {
-      //   try {
-      //     await UploadService.deleteImages(deleteImage);
-      //   } catch (bgErr) {
-      //     console.error(
-      //       "Background image deletion failed for product",
-      //       id,
-      //       bgErr
-      //     );
-      //   }
-      // })();
-      // }
-
       // Cập nhật product
       const updatedProduct = await Product.findByIdAndUpdate(id, updateData, {
         new: true,
         runValidators: true,
       });
+
+      // Publish event để Search Service cập nhật index
+      try {
+        await RabbitMQ.publishEvent("product.events", "product.updated", updatedProduct);
+      } catch (mqErr) {
+        console.error("RabbitMQ error on product update:", mqErr);
+      }
 
       return updatedProduct;
     } catch (error) {
@@ -226,16 +221,9 @@ class ProductService {
     if (!product) {
       throw new ApiError(404, "Product not found");
     }
-    // Product chỉ có 1 ảnh duy nhất (string)
     const productImage = product.image ? [product.image] : [];
-
-    // Lấy các variant của product
     const variants = await Variant.find({ product: id });
-
-    // Mỗi variant cũng chỉ có 1 ảnh duy nhất (string)
     const variantImages = variants.map((v) => v.image).filter(Boolean);
-
-    // Hợp nhất tất cả ảnh và loại trùng
     const allImages = Array.from(new Set([...productImage, ...variantImages]));
 
     // Xóa ảnh song song (không chặn response)
@@ -245,11 +233,7 @@ class ProductService {
           await UploadService.deleteImages(allImages);
         }
       } catch (bgErr) {
-        console.error(
-          "Background image deletion failed for product",
-          id,
-          bgErr
-        );
+        console.error("Background image deletion failed for product", id, bgErr);
       }
     })();
 
@@ -263,6 +247,14 @@ class ProductService {
     // Xóa document product chính
     try {
       await Product.findByIdAndDelete(id);
+
+      // Publish event để Search Service xóa index
+      try {
+        await RabbitMQ.publishEvent("product.events", "product.deleted", { productId: id });
+      } catch (mqErr) {
+        console.error("RabbitMQ error on product delete:", mqErr);
+      }
+
     } catch (err) {
       console.error("Failed to delete product document", id, err);
       throw err;
@@ -339,7 +331,6 @@ class ProductService {
     console.log("Cleaning up Cloudinary images:", imageUrls);
 
     try {
-      // Lấy public_ids từ URLs
       const publicIds = imageUrls
         .map((url) => {
           const matches = url.match(/\/upload\/(?:v\d+\/)?(.+?)\.\w+$/);
@@ -348,13 +339,11 @@ class ProductService {
         .filter(Boolean);
 
       if (publicIds.length > 0) {
-        // Xóa hàng loạt trên Cloudinary
         const result = await cloudinary.api.delete_resources(publicIds);
         console.log("Cleaned up images from Cloudinary:", result);
       }
     } catch (error) {
       console.error("Error cleaning up images from Cloudinary:", error);
-      // Không throw error để không ảnh hưởng đến flow chính
     }
   }
 }

@@ -1,6 +1,7 @@
 import Order from "../models/order.model.js";
 import ApiError from "../utils/ApiError.js";
 import Variant from "../models/variant.model.js";
+import RabbitMQ from "../messaging/rabbitmq.js";
 
 class OrderService {
   async createOrder(orderData) {
@@ -8,8 +9,6 @@ class OrderService {
       if (!orderData.items || orderData.items.length === 0) {
         throw new ApiError(400, "Order must have at least one item");
       }
-
-      let variantPrice = 0;
 
       // Kiểm tra tồn kho và tính tổng giá
       for (const item of orderData.items) {
@@ -39,8 +38,15 @@ class OrderService {
       });
 
       const createdOrder = await order.save();
+
+      // [THÊM MỚI] Publish event order created
+      try {
+        await RabbitMQ.publishEvent("order.events", "order.created", createdOrder);
+      } catch (mqErr) {
+        console.error("RabbitMQ error on order create:", mqErr);
+      }
+
       return createdOrder;
-      return order;
     } catch (err) {
       throw err;
     }
@@ -111,51 +117,50 @@ class OrderService {
         throw new ApiError(400, `Invalid status: ${newStatus}`);
       }
 
-      // Logic trừ kho khi chuyển sang "confirmed"
+      // Trừ kho khi chuyển sang "confirmed"
       if (newStatus === "confirmed" && oldStatus !== "confirmed") {
         for (const item of order.items) {
           if (!item.variantId) {
             throw new ApiError(400, `Variant not found for item: ${item.name}`);
           }
 
-          const variant = await Variant.findById(item.variantId);
+          // Atomic Update: Tìm và cập nhật nguyên tử, điều kiện stock >= quantity
+          const updatedVariant = await Variant.findOneAndUpdate(
+            { 
+              _id: item.variantId._id, // item.variantId đã được populate nên lấy _id
+              stock: { $gte: item.quantity } 
+            },
+            { 
+              $inc: { stock: -item.quantity } 
+            },
+            { new: true }
+          );
 
-          if (!variant) {
-            throw new ApiError(404, `Variant not found: ${item.variantId}`);
-          }
-
-          // Kiểm tra tồn kho
-          if (variant.stock < item.quantity) {
+          if (!updatedVariant) {
             throw new ApiError(
               400,
-              `Sản phẩm "${item.name}" không đủ hàng. Còn lại: ${variant.stock}, yêu cầu: ${item.quantity}`
+              `Sản phẩm "${item.name}" không đủ số lượng (có thể khách hàng khác vừa đặt mua hết).`
             );
           }
 
-          // Trừ kho
-          console.log("đã trừ kho " + item.quantity);
-          variant.stock -= item.quantity;
-          await variant.save();
+          console.log(`[Atomic Update] Đã trừ nguyên tử kho: -${item.quantity} cho ${item.name}`);
         }
       }
 
-      // Logic cộng lại kho khi hủy đơn
+      // Cộng lại kho khi hủy đơn
       if (newStatus === "cancelled" && oldStatus === "confirmed") {
         for (const item of order.items) {
           if (!item.variantId) continue;
 
-          const variant = await Variant.findById(item.variantId);
-
-          if (variant) {
-            // Cộng lại kho
-            console.log("đã cộng kho " + item.quantity);
-            variant.stock += item.quantity;
-            await variant.save();
-          }
+          await Variant.updateOne(
+            { _id: item.variantId._id },
+            { $inc: { stock: item.quantity } }
+          );
+          console.log(`[Atomic Update] Đã cộng lại kho: +${item.quantity} cho ${item.name}`);
         }
       }
 
-      // Trường hợp đặc biệt: Hủy đơn đang giao hoặc đã giao
+      // Trường hợp đặc biệt: Hủy đơn đang giao hoặc đã giao (Cộng lại kho)
       if (
         newStatus === "cancelled" &&
         (oldStatus === "shipped" || oldStatus === "delivered")
@@ -163,13 +168,11 @@ class OrderService {
         for (const item of order.items) {
           if (!item.variantId) continue;
 
-          const variant = await Variant.findById(item.variantId);
-
-          if (variant) {
-            console.log("đã cộng kho " + item.quantity);
-            variant.stock += item.quantity;
-            await variant.save();
-          }
+          await Variant.updateOne(
+            { _id: item.variantId._id },
+            { $inc: { stock: item.quantity } }
+          );
+          console.log(`[Atomic Update] Đã cộng lại kho (đơn đang giao): +${item.quantity} cho ${item.name}`);
         }
       }
 
@@ -177,11 +180,24 @@ class OrderService {
       order.status = newStatus;
       await order.save();
 
+      // Publish event order updated để Notification Service gửi mail/báo cho User
+      try {
+        await RabbitMQ.publishEvent("order.events", "order.updated", {
+          orderId: order._id,
+          status: newStatus,
+          email: order.email,
+          userId: order.userId
+        });
+      } catch (mqErr) {
+        console.error("RabbitMQ error on order update:", mqErr);
+      }
+
       return order;
     } catch (error) {
       throw error;
     }
   }
+
   /**
    * Claim guest orders by email when user logs in
    * Updates userId for all orders with matching email where userId is null

@@ -43,3 +43,27 @@ export const consumeQueue = async (queueName, handler) => {
   });
   console.log(` Listening on queue '${queueName}'`);
 };
+
+export const subscribeEvent = async (exchange, routingKey, queueName, handler) => {
+  const ch = getChannel();
+  
+  await ch.assertExchange(exchange, 'topic', { durable: true });
+  
+  await ch.assertQueue(queueName, { durable: true });
+  
+  await ch.bindQueue(queueName, exchange, routingKey);
+  
+  ch.prefetch(10);
+  await ch.consume(queueName, async (msg) => {
+    if (!msg) return;
+    try {
+      const payload = JSON.parse(msg.content.toString());
+      await handler(payload);
+      ch.ack(msg);
+    } catch (err) {
+      console.error(`[X] Lỗi xử lý event ${routingKey}:`, err);
+      ch.nack(msg, false, false); 
+    }
+  });
+  console.log(`[*] Đang chờ sự kiện: ${exchange} -> ${routingKey} (Queue: ${queueName})`);
+};
